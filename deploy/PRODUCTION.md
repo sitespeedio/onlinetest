@@ -276,10 +276,10 @@ Pin the sitespeed.io Docker image used by the testrunner:
 
 ```
 # Use latest within major version (auto-updates on pull)
-SITESPEED_IO_CONTAINER=sitespeedio/sitespeed.io:39
+SITESPEED_IO_CONTAINER=sitespeedio/sitespeed.io:44
 
 # Pin to exact version (recommended for production)
-SITESPEED_IO_CONTAINER=sitespeedio/sitespeed.io:39.0.0
+SITESPEED_IO_CONTAINER=sitespeedio/sitespeed.io:44.0.0
 ```
 
 ### Connectivity throttling (Linux only)

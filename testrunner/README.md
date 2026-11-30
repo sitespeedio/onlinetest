@@ -36,7 +36,7 @@ You can choose to either run the tests using the sitespeed.io container or insta
 
 If you choose to use Docker, set `useDocker` to true in the configuration. Then all you need to do is to make sure to have Docker installed on the server.
 
-You can configure which Docker container to use. Normally when you run sitespeed.io you should configure the exact sitespeed.io version like *sitespeedio/sitespeed.io:36.0.0* to know exact which version you are using. However if you want to deploy your testrunner and then let it auto update to a stable release, you can use *sitespeedio/sitespeed.io:36* as the tag and then make sure that you once per day update the container `docker pull sitespeedio/sitespeed.io:36`.
+You can configure which Docker container to use. Normally when you run sitespeed.io you should configure the exact sitespeed.io version like *sitespeedio/sitespeed.io:44.0.0* to know exact which version you are using. However if you want to deploy your testrunner and then let it auto update to a stable release, you can use *sitespeedio/sitespeed.io:44* as the tag and then make sure that you once per day update the container `docker pull sitespeedio/sitespeed.io:44`.
 
 ```yaml
 docker:
