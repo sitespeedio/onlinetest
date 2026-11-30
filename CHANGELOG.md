@@ -2,6 +2,17 @@
 
 This changelog combines the server and testrunner changes. The changelog do [semantic versioning](https://semver.org).
 
+## 7.1.0 - 2026-11-30
+
+### Added
+* A testrunner can take tests only from the API. Set `LOCATION_API_ONLY=true` in its `.env` and the web GUI does not show that location and does not accept tests for it. Use it to keep your own monitoring tests, for example the ones that send metrics to Graphite, on another machine than the tests from the users of the web GUI [#316](https://github.com/sitespeedio/onlinetest/pull/316).
+* `DOCKER_BASELINEDIR` sets the directory on the testrunner machine where tests with compare keep their baselines [#315](https://github.com/sitespeedio/onlinetest/pull/315).
+* More testrunners can share a location to get more capacity. The server no longer logs that as a queue collision, and the web GUI shows the location one time. The server warns if the testrunners on a location have a different setup [#316](https://github.com/sitespeedio/onlinetest/pull/316).
+
+### Fixed
+* The 7.0.0 testrunner did not start in the multi-server setup when `SITESPEEDIO_CONFIG_FILE` was not set [#315](https://github.com/sitespeedio/onlinetest/pull/315).
+* Tests with compare always failed in the Docker testrunner, because Docker got the text `"$(pwd)"` as the baseline directory. A test with compare now needs `DOCKER_BASELINEDIR`, and without it the test fails with a message that tells you to set it [#315](https://github.com/sitespeedio/onlinetest/pull/315).
+
 ## 7.0.0 - 2026-11-27
 
 Before you update, [back up PostgreSQL](deploy/PRODUCTION.md#back-up-postgresql) and follow [Upgrading to a new major version](deploy/PRODUCTION.md#upgrading-to-a-new-major-version).
