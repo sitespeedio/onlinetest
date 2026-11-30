@@ -2,6 +2,9 @@
 location:
   # The name of this location
   name: "default"
+  # Set apiOnly to true to hide this location in the web GUI. Then only
+  # tests from the API can use it, for example monitoring tests.
+  # apiOnly: false
   # The type of tests that you can run
   setup:
     - name: "Desktop Browsers"
