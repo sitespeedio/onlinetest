@@ -2,6 +2,14 @@
 
 This changelog combines the server and testrunner changes. The changelog do [semantic versioning](https://semver.org).
 
+## 7.2.0 - 2026-11-30
+
+### Added
+* The testrunner uses sitespeed.io 44, and the command line picker in the web GUI knows its new options, for example the trend plugin that finds pages that get slower over time. New installs get `sitespeedio/sitespeed.io:44` from `.env.example`. An existing install keeps the sitespeed.io version in its own `.env`: update the server and the testrunners first, then change `SITESPEED_IO_CONTAINER` to `sitespeedio/sitespeed.io:44` and run `./deploy/update.sh` again [#317](https://github.com/sitespeedio/onlinetest/pull/317).
+
+### Changed
+* Command line options from the web GUI can not send the result to another host (`--opensearch`, `--webhook`), start another Geckodriver (`--firefox.geckodriverPath`) or write the trend history to another folder (`--trend.path`). These options are new in sitespeed.io 44, and the testrunner removes them like the Graphite, Slack and `binaryPath` options. Update onlinetest before you change to sitespeed.io 44, or the old testrunner lets these options through [#317](https://github.com/sitespeedio/onlinetest/pull/317).
+
 ## 7.1.0 - 2026-11-30
 
 ### Added
