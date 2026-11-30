@@ -16,6 +16,7 @@ services:
     environment:
       redis_host: ${REDIS_HOST}
       location_name: ${LOCATION_NAME}
+      location_apiOnly: ${LOCATION_API_ONLY:-false}
       docker_container: ${SITESPEED_IO_CONTAINER}
       docker_extraparameters: ${DOCKER_EXTRAPARAMETERS:---cap-add=NET_ADMIN}
       docker_baselinedir: ${DOCKER_BASELINEDIR:-}

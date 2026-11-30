@@ -5,6 +5,7 @@ const logger = getLogger('sitespeedio.server');
 
 import { getText } from '../util/text.js';
 import { isQueueFullForGui } from '../util/queuelimit.js';
+import { isApiOnlyLocation } from '../testrunners.js';
 
 function getQueueName(location, deviceId) {
   return getDeviceQueue(deviceId, location);
@@ -23,7 +24,10 @@ export const validateQueue = async (request, response, next) => {
 
     const testRunnerQueue = getExistingQueue(queueName);
 
-    if (!testRunnerQueue) {
+    if (
+      !testRunnerQueue ||
+      (request.baseUrl !== '/api' && isApiOnlyLocation(location))
+    ) {
       logger.info(
         'Access to a non existing queue %s for location %s deviceId %s',
         queueName,

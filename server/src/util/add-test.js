@@ -27,6 +27,7 @@ import { getText } from './text.js';
 import { isScriptingAllowed } from './scripting.js';
 import { isCommandLineAllowed } from './commandline.js';
 import { isQueueFullForGui } from './queuelimit.js';
+import { isApiOnlyLocation } from '../testrunners.js';
 
 const logger = getLogger('sitespeedio.server');
 
@@ -61,6 +62,9 @@ export async function reRunTest(request) {
   // limits of the web GUI.
   if (oldTest?.from_api) {
     throw new Error(getText('error.apitestlocked'));
+  }
+  if (isApiOnlyLocation(oldTest?.location)) {
+    throw new Error(getText('error.nonexistingqueue'));
   }
   // A rerun comes from the web GUI
   if (oldTest?.scripting && !isScriptingAllowed(false)) {

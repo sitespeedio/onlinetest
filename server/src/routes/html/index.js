@@ -4,7 +4,7 @@ import { createRequire } from 'node:module';
 import { nconf } from '../../config.js';
 import { getLogger } from '@sitespeed.io/log';
 
-import { getTestRunners } from '../../testrunners.js';
+import { getGuiTestRunners } from '../../testrunners.js';
 import { addTest, reRunTest } from '../../util/add-test.js';
 import { updateLabel } from '../../database/index.js';
 import { getText } from '../../util/text.js';
@@ -24,7 +24,7 @@ const version = require('../../../package.json').version;
 index.get('/', async function (request, response) {
   try {
     const testDomain = nconf.any('valid:test:domains', 'validTestDomains');
-    const testRunners = getTestRunners();
+    const testRunners = getGuiTestRunners();
     const queueNamesAndSize = {};
     for (const runner of testRunners) {
       for (const setup of runner.setup) {

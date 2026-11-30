@@ -124,7 +124,7 @@ If the reverse proxy runs on the server machine, or port 3000 is already in use,
     SITESPEED_IO_S3_ENDPOINT=http://<server-machine-ip>:9000
     MINIO_USER=sitespeedio
     MINIO_PASSWORD=<same-minio-password-as-server>
-    LOCATION_NAME=<unique-per-testrunner>
+    LOCATION_NAME=<location-name>
     RESULT_BASE_URL=https://yourdomain.com/sitespeedio
     ```
     Every variable in `.env.example` is documented in-file; only the ones above need changing on a fresh testrunner box.
@@ -151,7 +151,12 @@ If the reverse proxy runs on the server machine, or port 3000 is already in use,
 
 ### Adding a third (or Nth) testrunner
 
-Each testrunner machine follows the same recipe as the first — clone the repo, write the same `.env` (point at the same `REDIS_HOST`, share the same `REDIS_PASSWORD`/`MINIO_*` secrets), then `docker compose -f deploy/docker-compose.production-testrunner.yml up -d`. The only thing that **must** differ between machines is `LOCATION_NAME` (or, on Android farms, the `deviceId` in `testrunner/config/testrunner.yaml`).
+Each testrunner machine follows the same recipe as the first — clone the repo, write the same `.env` (point at the same `REDIS_HOST`, share the same `REDIS_PASSWORD`/`MINIO_*` secrets), then `docker compose -f deploy/docker-compose.production-testrunner.yml up -d`. `LOCATION_NAME` decides what the new machine does:
+
+- **A new `LOCATION_NAME`** adds a new location that users can choose.
+- **The same `LOCATION_NAME` as an existing testrunner** adds capacity to that location. The machines share the queue and each test runs on one of them. Give them the same setup, so a test gives the same result on each of them.
+
+On Android farms, each phone is connected to one machine, so the `deviceId` in `testrunner/config/testrunner.yaml` must be unique.
 
 Don't forget the firewall step: the server machine needs to accept Redis (6379) and SeaweedFS (9000) traffic from each new testrunner IP. Add the new IP to your provider firewall, or repeat the `ACCEPT` rules from the lock-down step for every additional runner.
 
@@ -159,7 +164,12 @@ A few minutes after a runner boots it should appear under **Connected testrunner
 
 - **Nothing in the table** — the testrunner couldn't reach Redis. Check `REDIS_HOST`/`REDIS_PASSWORD` and the firewall.
 - **Row shows up but stays "stale"** — the runner registered once but stopped heartbeating. Check the testrunner logs for Redis errors.
-- **Server logs `Testrunner queue collision: <hostA> and <hostB> both claim queue <name>`** — two runners chose the same `LOCATION_NAME` (plus `deviceId`, on Android). Bull hands work to whichever machine wins the race; results from one run can come from either host. Fix it by giving the new machine a unique `LOCATION_NAME` and restarting.
+- **Server logs `Testrunner queue collision: <hostA> and <hostB> both claim queue <name>`** — two runners claim the same Android `deviceId` on the same location. Give each phone its own `deviceId` and restart.
+- **Server logs `Testrunners <hostA> and <hostB> share queue <name> but have a different setup`** — two runners use the same `LOCATION_NAME` but offer different test types or browsers, or only one of them has `LOCATION_API_ONLY=true`. Give them the same setup, or give one of them another `LOCATION_NAME`.
+
+### A testrunner only for API tests
+
+To keep a testrunner for your own tests, for example monitoring tests that send metrics to Graphite, set `LOCATION_API_ONLY=true` in its `.env`. The web GUI does not show that location and does not accept tests for it. Tests from the API use it with `--api.location <its LOCATION_NAME>`. Users of the web GUI use your other testrunners, so their tests do not wait for your monitoring tests or change their measurements.
 
 ### Reverse proxy examples
 

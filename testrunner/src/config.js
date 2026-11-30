@@ -35,6 +35,7 @@ const ENV_LIST = [
   'docker_baselinedir',
   'docker_container',
   'location_name',
+  'location_apiOnly',
   'test_timeout',
   'sitespeed.io_s3_endpoint',
   'sitespeed.io_s3_bucketname',
@@ -82,6 +83,10 @@ function initConfig() {
         }
         case 'sitespeed.io_resultbaseurl': {
           object.key = 'sitespeed.io_resultBaseURL';
+          break;
+        }
+        case 'location_apionly': {
+          object.key = 'location_apiOnly';
           break;
         }
         case 'sitespeedioconfigfile': {

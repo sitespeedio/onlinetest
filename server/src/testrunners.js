@@ -72,10 +72,18 @@ function updateTestRunnerMetrics() {
   }
 }
 
-// Warn when a new registration claims a queue name that a different
-// hostname is already serving. Bull will hand the work to whichever worker
-// it sees first and the operator gets no signal that two boxes are racing
-// for the same jobs.
+function queueSignature(config, queue) {
+  const setups = (config.setup || [])
+    .filter(s => s.queue === queue)
+    .map(s => setupIdentity(s))
+    .toSorted();
+  return [Boolean(config.apiOnly), ...setups].join(';');
+}
+
+// More testrunners can share a location to run more tests at the same
+// time. Bull hands each job to one of them, so they must have the same
+// setup. A phone is connected to one machine only, so a device queue on
+// two hostnames is always an error.
 function warnOnQueueCollision(incoming) {
   const incomingQueues = queueNamesForConfig(incoming);
   if (incomingQueues.size === 0) return;
@@ -83,10 +91,24 @@ function warnOnQueueCollision(incoming) {
     if (existing.hostname === incoming.hostname) continue;
     const existingQueues = queueNamesForConfig(existing);
     for (const queue of incomingQueues) {
-      if (existingQueues.has(queue)) {
+      if (!existingQueues.has(queue)) continue;
+      const hasDevice = (incoming.setup || []).some(
+        s => s.queue === queue && s.deviceId
+      );
+      if (hasDevice) {
         logger.error(
           'Testrunner queue collision: %s and %s both claim queue %s. ' +
             'Change LOCATION_NAME (or deviceId) on one of them.',
+          existing.hostname,
+          incoming.hostname,
+          queue
+        );
+      } else if (
+        queueSignature(existing, queue) !== queueSignature(incoming, queue)
+      ) {
+        logger.warn(
+          'Testrunners %s and %s share queue %s but have a different setup. ' +
+            'Give them the same setup (including LOCATION_API_ONLY) or a different LOCATION_NAME.',
           existing.hostname,
           incoming.hostname,
           queue
@@ -136,6 +158,32 @@ export function pruneStaleTestRunners(now = Date.now()) {
 
 export function getTestRunners() {
   return Object.values(testRunners);
+}
+
+// A location with apiOnly takes tests only from the API, for example
+// monitoring tests that send metrics to Graphite. The web GUI shows each
+// location one time, also when more testrunners share it.
+export function getGuiTestRunners() {
+  const byLocation = new Map();
+  for (const runner of getTestRunners()) {
+    if (runner.apiOnly) continue;
+    const location = byLocation.get(runner.name);
+    if (location) {
+      const known = new Set(location.setup.map(s => setupIdentity(s)));
+      location.setup.push(
+        ...runner.setup.filter(s => !known.has(setupIdentity(s)))
+      );
+    } else {
+      byLocation.set(runner.name, { ...runner, setup: [...runner.setup] });
+    }
+  }
+  return [...byLocation.values()];
+}
+
+export function isApiOnlyLocation(location) {
+  return getTestRunners().some(
+    runner => runner.name === location && runner.apiOnly
+  );
 }
 
 export function getTestRunnersConfiguration(name) {

@@ -31,6 +31,7 @@ const setupSchema = Joi.array().items(
 // Location schema
 const locationSchema = Joi.object({
   name: Joi.string().required(),
+  apiOnly: Joi.boolean().optional(),
   setup: setupSchema.required()
 });
 
