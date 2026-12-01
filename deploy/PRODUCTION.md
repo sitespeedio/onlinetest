@@ -83,6 +83,8 @@ SeaweedFS also listens on 9333 (master), 8080 (volume) and 8888 (filer) inside t
 
 You will want to put a reverse proxy (Caddy, nginx, etc.) in front of port 3000 and 9000 for HTTPS — see [Reverse proxy examples](#reverse-proxy-examples) below.
 
+If your testrunners upload the results with scp (see the testrunner steps below), the server machine does not need SeaweedFS. Set `SITESPEED_IO_S3_ENDPOINT=` (empty) in the `.env` of the server machine too, and `update.sh` does not start SeaweedFS, or stops it if it runs. Then only Redis (6379) must be open to the testrunners, and the reverse proxy only needs port 3000. Serve the result files from your own web server with the same `Content-Security-Policy: sandbox` header as in the examples.
+
 If the reverse proxy runs on the server machine, or port 3000 is already in use, set `SERVER_PUBLISH` in `.env` to the address and port that the server publishes. For example, `SERVER_PUBLISH=127.0.0.1:3001` uses port 3001 and accepts connections only from the machine itself, so the web GUI is reachable only through the reverse proxy.
 
 3. **Lock down the ports.** Redis and SeaweedFS must only be reachable from your testrunner machine(s), not from the public internet. PostgreSQL is not published, because only the server uses it.
