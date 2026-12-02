@@ -19,8 +19,14 @@ function checkURL(request, next, checkDomain) {
   }
 
   if (url) {
-    if (url != 'undefined' && !url.includes('http')) {
+    if (url != 'undefined' && !/^https?:\/\//i.test(url)) {
       url = 'https://' + url;
+      // sitespeed.io reads a value without a protocol as a file name
+      if (request.body.url) {
+        request.body.url = url;
+      } else {
+        request.body._[0] = url;
+      }
     }
 
     if (url === 'undefined' || !isURL(url)) {
