@@ -116,7 +116,8 @@ async function reconcileStaleActiveRows() {
 
     let state;
     try {
-      state = await job.getState();
+      // Bull marks the job completed also when sitespeed.io fails
+      state = job.returnvalue?.status || (await job.getState());
     } catch (error) {
       logger.error('Reconcile: getState for %s failed: %s', id, error.message);
       continue;

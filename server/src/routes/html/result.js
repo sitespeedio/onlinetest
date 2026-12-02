@@ -18,9 +18,11 @@ result.get('/:id', async function (request, response) {
   if (workQueue) {
     const job = await workQueue.getJob(id);
     if (job) {
-      const status = await job.getState();
+      // When sitespeed.io fails, Bull still marks the job completed. The
+      // testrunner returns the real status.
+      const status = job.returnvalue?.status || (await job.getState());
       if (status === 'completed' || status === 'failed') {
-        const pageSummaryUrl = safeResultUrl(job.returnvalue.pageSummaryUrl);
+        const pageSummaryUrl = safeResultUrl(job.returnvalue?.pageSummaryUrl);
         if (pageSummaryUrl) {
           return response.redirect(pageSummaryUrl);
         } else if (status === 'failed') {
