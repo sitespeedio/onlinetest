@@ -211,8 +211,20 @@ if [ "$MODE" != "server" ]; then
   fi
 fi
 
+# The testrunners can upload the results with scp instead of to S3. Then
+# the server box does not need SeaweedFS, and a running SeaweedFS stops.
+UP_OPTIONS=()
+if [ "$MODE" = "server" ]; then
+  # Only an empty value turns SeaweedFS off. A .env without the setting
+  # keeps SeaweedFS.
+  if grep -qE '^SITESPEED_IO_S3_ENDPOINT=("")?[[:space:]]*$' .env; then
+    echo ">> SITESPEED_IO_S3_ENDPOINT is empty: SeaweedFS does not run"
+    UP_OPTIONS=(--scale seaweedfs=0 --scale seaweedfs-init=0)
+  fi
+fi
+
 echo ">> Restarting services…"
-docker compose "${COMPOSE_FILES[@]}" up -d --remove-orphans
+docker compose "${COMPOSE_FILES[@]}" up -d --remove-orphans ${UP_OPTIONS[@]+"${UP_OPTIONS[@]}"}
 
 echo ">> Container status:"
 docker compose "${COMPOSE_FILES[@]}" ps
