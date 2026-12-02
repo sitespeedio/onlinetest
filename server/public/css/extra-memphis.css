@@ -1371,6 +1371,15 @@ kbd {
   margin-left: 4px;
 }
 
+/* The text from html.intro under the logo on the start page */
+.start-intro {
+  max-width: 640px;
+  margin: 0 auto 20px;
+  text-align: center;
+  color: var(--ink);
+  line-height: 1.5;
+}
+
 /* Small caption below an input row */
 .help-line {
   margin: -4px 0 14px;
