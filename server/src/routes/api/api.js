@@ -159,7 +159,9 @@ api.get('/status/:testId', async function (request, response) {
           message: getText('error.validation.nomatchingtestwithid', id)
         });
   }
-  const status = await job.getState();
+  // When sitespeed.io fails, Bull still marks the job completed. The
+  // testrunner returns the real status.
+  const status = job.returnvalue?.status || (await job.getState());
   const testConfig = getConfigByTestId(id);
 
   const { logs } = await workQueue.getJobLogs(id);
@@ -202,6 +204,8 @@ api.get('/status/:testId', async function (request, response) {
     }
     case 'failed': {
       message = `Test ${id} failed.`;
+      // A failed test can have a result, for example when a budget fails
+      resultUrl = safeResultUrl(job.returnvalue?.pageSummaryUrl);
       break;
     }
     // No default
@@ -217,7 +221,7 @@ api.get('/status/:testId', async function (request, response) {
     url: testConfig.url,
     scriptingName: testConfig.scriptingName,
     message: message,
-    result: status === 'completed' ? resultUrl : ''
+    result: resultUrl || ''
   });
 });
 
