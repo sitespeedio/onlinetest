@@ -2,6 +2,14 @@
 
 This changelog combines the server and testrunner changes. The changelog do [semantic versioning](https://semver.org).
 
+## 7.3.1 - 2026-12-02
+
+### Fixed
+* A failed test showed "Missing resultBaseURL setup for sitespeed.io" instead of the error, so a bad URL, a firewall or a broken mount looked like a configuration problem. The result page now shows that the test failed, with the log. `/api/status` now answers `failed` for a test where sitespeed.io failed, also when the test has a result, for example when a budget fails. Before, it answered `completed` [#323](https://github.com/sitespeedio/onlinetest/pull/323).
+* A URL without a protocol, for example `www.example.com` from the API, was sent to sitespeed.io without `https://`. sitespeed.io read it as a file name and the test failed. A host that starts with "http", like `httpbin.org`, also did not get the protocol [#322](https://github.com/sitespeedio/onlinetest/pull/322).
+* With more than one location, the start page listed a test type one time for each Android phone, and showed `emulatedMobile` instead of its label after you changed location. Two scripts changed the same dropdowns. Now one script does it, and it still shows only the browsers of the phone that you choose [#324](https://github.com/sitespeedio/onlinetest/pull/324).
+* With `MAXITERATIONS` set, the start page offered more runs than the server accepts, and the server refused the test. The dropdown now only shows the numbers within the limit [#321](https://github.com/sitespeedio/onlinetest/pull/321).
+
 ## 7.3.0 - 2026-12-02
 
 ### Added
