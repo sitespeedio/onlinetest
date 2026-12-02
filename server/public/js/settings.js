@@ -42,17 +42,19 @@
   }
 
   function pickSetup(loc, testType) {
-    return (loc.setup || []).find(function (s) { return s.type === testType; });
+    var setups = (loc.setup || []).filter(function (s) { return s.type === testType; });
+    // Each Android phone is its own setup, with its own browsers
+    var device = deviceEl && deviceEl.value;
+    return setups.find(function (s) { return s.deviceId === device; }) || setups[0];
+  }
+
+  function refreshBrowsers(setup) {
+    setOptions(browserEl, (setup && setup.browsers) || []);
+    setOptions(connectivityEl, (setup && setup.connectivity) || []);
   }
 
   function refreshForSetup(setup) {
-    if (!setup) {
-      setOptions(browserEl, []);
-      setOptions(connectivityEl, []);
-    } else {
-      setOptions(browserEl, setup.browsers || []);
-      setOptions(connectivityEl, setup.connectivity || []);
-    }
+    refreshBrowsers(setup);
     refreshDevices(setup);
   }
 
@@ -88,6 +90,13 @@
     refreshForSetup(pickSetup(loc, testTypeEl.value));
   }
 
+  function applyDevice() {
+    var loc = byName[locationEl.value];
+    if (!loc) return;
+    refreshBrowsers(pickSetup(loc, testTypeEl.value));
+  }
+
   locationEl.addEventListener('change', applyLocation);
   testTypeEl.addEventListener('change', applyTestType);
+  if (deviceEl) deviceEl.addEventListener('change', applyDevice);
 })();
