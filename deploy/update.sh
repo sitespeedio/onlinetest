@@ -171,7 +171,9 @@ elif [ -n "$DOMAIN" ]; then
 fi
 
 # A new release can add settings to .env.example, but it does not change .env
-MISSING="$(comm -23 <(grep -oE '^[A-Za-z_.]+=' .env.example | sort -u) <(grep -oE '^[A-Za-z_.]+=' .env | sort -u) | tr -d =)"
+# sort and comm must use the same order. On Ubuntu 26.04 (Rust coreutils)
+# they do not agree in en_US.UTF-8, and comm then stops the script (set -e).
+MISSING="$(LC_ALL=C comm -23 <(grep -oE '^[A-Za-z_.]+=' .env.example | LC_ALL=C sort -u) <(grep -oE '^[A-Za-z_.]+=' .env | LC_ALL=C sort -u) | tr -d =)"
 if [ -n "$MISSING" ]; then
   echo "Warning: these settings from .env.example are not in .env. Copy them over:" >&2
   echo "   ${MISSING//$'\n'/$'\n'   }" >&2
