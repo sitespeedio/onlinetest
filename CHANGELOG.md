@@ -6,6 +6,7 @@ This changelog combines the server and testrunner changes. The changelog do [sem
 
 ### Added
 * The server machine in the multi-server setup can run without SeaweedFS. When your testrunners upload the results with scp, set `SITESPEED_IO_S3_ENDPOINT=` (empty) in the `.env` of the server machine too: `./deploy/update.sh --mode server` then does not start SeaweedFS and stops it if it runs, so port 9000 does not need to be open. A `.env` without the setting keeps SeaweedFS, so existing installs do not lose their result storage [#318](https://github.com/sitespeedio/onlinetest/pull/318).
+* `HTML_INTRO` in `.env` (`html.intro` in `server.yaml`) shows a text under the logo on the start page, for example which domains the server can test and how long it keeps the results. It is plain text, so it cannot add HTML to the page [#320](https://github.com/sitespeedio/onlinetest/pull/320).
 
 ### Fixed
 * `./deploy/update.sh` stopped before it started anything on Ubuntu 26.04 with an English locale. Ubuntu 26.04 has the Rust coreutils, where `sort` and `comm` do not agree on the order of the setting names, so the check for settings missing in `.env` failed and ended the script. The check now uses byte order [#319](https://github.com/sitespeedio/onlinetest/pull/319).
