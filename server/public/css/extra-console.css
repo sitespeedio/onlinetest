@@ -1240,6 +1240,15 @@ form#analyze-form .level > div .subtitle {
   .ace-github .ace_paren { color: var(--text-2); }
 }
 
+/* The text from html.intro under the logo on the start page */
+.start-intro {
+  max-width: 640px;
+  margin: 0 auto 20px;
+  text-align: center;
+  color: var(--text-muted);
+  line-height: 1.5;
+}
+
 /* Small caption below an input row */
 .help-line {
   margin: -8px 0 14px;

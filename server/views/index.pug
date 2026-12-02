@@ -8,6 +8,9 @@ block content
         .level-item.has-text-centered
           img(src=nconf.get('html:logo:path') width=nconf.get('html:logo:width') alt=nconf.get('html:logo:alt'))
 
+      if nconf.get('html:intro')
+        p.start-intro= nconf.get('html:intro')
+
       if serverConfig.length > 0
         script(src='/js/index-tabs.js?v=' + assetVersion)
 

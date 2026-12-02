@@ -111,6 +111,9 @@ html:
   showRandomAIImage: false
   # Show the Lighthouse box
   useLighthouse: false
+  # A text under the logo on the start page, for example what this server
+  # can test. Plain text, no HTML.
+  intro:
 
 # How to format dates
 dateformat: "YYYY-MM-DD HH:mm:ss"
