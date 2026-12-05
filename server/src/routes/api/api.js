@@ -268,6 +268,7 @@ api.post(
         priority,
         container
       );
+      logger.info('API key %s added test %s', request.apiKeyName, id);
       response.json({ id });
     } catch (error) {
       // make sure we catch everything and return some kind of error message
