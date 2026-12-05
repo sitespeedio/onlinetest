@@ -108,7 +108,7 @@ If the reverse proxy runs on the server machine, or port 3000 is already in use,
 
     The rules are gone after a reboot. To add them again, put the commands in a script and run it from a systemd service that starts after Docker (`After=docker.service`).
 
-4. **Set `QUEUE_SECRET`.** A test in Redis holds the sitespeed.io configuration, the script and the Docker image to run, and the testrunner runs what it finds there. With the same `QUEUE_SECRET` in the `.env` of the server and every testrunner, the server signs each test and the testrunners run only signed tests, so someone who gets into Redis cannot make them run anything. A first install with `update.sh` generates it. On an existing install, set it on the server first and then on the testrunners: a testrunner with the secret does not run tests from a server without it.
+4. **Set `QUEUE_SECRET`.** A test in Redis holds the sitespeed.io configuration, the script and the Docker image to run, and the testrunner runs what it finds there. With the same `QUEUE_SECRET` in the `.env` of the server and every testrunner, the server signs each test and the testrunners run only signed tests, so someone who gets into Redis cannot make them run anything. Make one with `openssl rand -hex 24`. On an existing install, set it on the server first and then on the testrunners: a testrunner with the secret does not run tests from a server without it. (In the all-in-one setup, `update.sh` makes the secret for you.)
 
 ### Testrunner machine
 

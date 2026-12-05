@@ -128,12 +128,28 @@ set_env() {
   mv "$tmp" .env
 }
 
+# The server signs the tests with QUEUE_SECRET and the testrunner runs only
+# signed tests. All-in-one and local have one .env for both, so an existing
+# install gets a secret here. A placeholder copied from .env.example must not
+# start the first install below again. A multi-server setup needs the same
+# value on every machine, so the operator sets it there.
+has_queue_secret() {
+  grep -qE '^QUEUE_SECRET="?[A-Za-z0-9]' .env && ! grep -qE '^QUEUE_SECRET="?CHANGE_ME_' .env
+}
+if [ -f .env ] && { [ "$MODE" = "all-in-one" ] || [ "$MODE" = "local" ]; } && ! has_queue_secret; then
+  set_env QUEUE_SECRET "$(head -c 24 /dev/urandom | od -An -tx1 | tr -d " \n")"
+  echo ">> Generated QUEUE_SECRET in .env: the testrunner now runs only tests from the server"
+fi
+
 INSTALL=0
 # A local .env copied by hand can keep its CHANGE_ME values, because the
 # PostgreSQL volume only reads the password when it is created.
 if [ ! -f .env ] || { [ "$MODE" != "local" ] && grep -qE '^[A-Z_]+=CHANGE_ME_' .env; }; then
   if [ "$MODE" = "server" ] || [ "$MODE" = "testrunner" ]; then
     echo "Error: .env is missing or still has CHANGE_ME values." >&2
+    if [ -f .env ]; then
+      echo "       Change: $(grep -oE '^[A-Z_]+=CHANGE_ME_' .env | cut -d= -f1 | tr '\n' ' ')" >&2
+    fi
     echo "       For multi-server setups, copy .env from the server box and" >&2
     echo "       adjust it per deploy/PRODUCTION.md before running this script." >&2
     exit 1
@@ -177,6 +193,12 @@ MISSING="$(LC_ALL=C comm -23 <(grep -oE '^[A-Za-z_.]+=' .env.example | LC_ALL=C 
 if [ -n "$MISSING" ]; then
   echo "Warning: these settings from .env.example are not in .env. Copy them over:" >&2
   echo "   ${MISSING//$'\n'/$'\n'   }" >&2
+fi
+
+if { [ "$MODE" = "server" ] || [ "$MODE" = "testrunner" ]; } && ! has_queue_secret; then
+  echo "Warning: QUEUE_SECRET is not set, so the testrunners run every test in Redis, also tests that did not come from the server." >&2
+  echo "   Make one with: openssl rand -hex 24" >&2
+  echo "   Put the same value in .env on the server and on every testrunner, the server first, and run update.sh again." >&2
 fi
 
 if [ -n "$VERSION" ]; then
