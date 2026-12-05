@@ -146,6 +146,11 @@ queue:
   removeOnComplete: 50
   removeOnFail: 100
   attempts: 2
+  # The server signs each test with this secret, and a testrunner with the
+  # same secret runs only signed tests. Without it, anyone who can use Redis
+  # can make the testrunners run any test, script and Docker image.
+  # Set QUEUE_SECRET in .env for both the server and the testrunners.
+  secret:
 
 
 # The default sitspeed.io configuration file that will be merged to all tests.

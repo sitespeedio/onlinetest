@@ -6,6 +6,7 @@ import run from './testrunners/testrunner.js';
 import runDocker from './testrunners/docker-testrunner.js';
 import { queueHandler } from './queue/queuehandler.js';
 import { nconf } from './config.js';
+import { onlySignedJobs, hasQueueSecret } from './jobsignature.js';
 
 const require = createRequire(import.meta.url);
 const version = require('../package.json').version;
@@ -37,6 +38,11 @@ export class SitespeedioTestRunner {
     }
 
     logger.info(`Starting testrunner ${hostname} version ${version}`);
+    if (!hasQueueSecret()) {
+      logger.warn(
+        'QUEUE_SECRET is not set, so this testrunner runs every test in Redis, also tests that did not come from the server. Set the same QUEUE_SECRET for the server and the testrunners.'
+      );
+    }
 
     const testRunners = [];
     // Setup the queues for each job
@@ -64,14 +70,14 @@ export class SitespeedioTestRunner {
       internalTestRunner.queueName = testRunnerName;
       if (internalTestRunner.useDocker) {
         logger.info('Setup Docker testrunner for %s', testRunnerName);
-        jobQueue.process(runDocker);
+        jobQueue.process(onlySignedJobs(runDocker));
       } else {
         logger.info('Setup testrunner for %s', testRunnerName);
         logger.warn(
           '%s runs tests without Docker, so the code in scripting tests runs directly on this machine. On a public instance, set useDocker: true or turn on disableScripting on the server.',
           testRunnerName
         );
-        jobQueue.process(run);
+        jobQueue.process(onlySignedJobs(run));
       }
     }
 
