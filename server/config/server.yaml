@@ -116,7 +116,7 @@ html:
   # Show the Lighthouse box
   useLighthouse: false
   # A text under the logo on the start page, for example what this server
-  # can test. Plain text, no HTML.
+  # can test. HTML is allowed, for example a link.
   intro:
 
 # How to format dates
