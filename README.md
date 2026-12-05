@@ -148,6 +148,17 @@ api:
 
 Or set `API_KEY` in your `.env` file. Then pass the key when adding tests: `--api.key YOUR_SECRET_KEY`.
 
+To give some users access to the API, give each user a key of their own. Then you can stop one user without changing the key for everyone. In the configuration file:
+
+```yaml
+api:
+  keys:
+    alice: ALICES_SECRET_KEY
+    bob: BOBS_SECRET_KEY
+```
+
+Or in `.env`, one line for each user: `API_KEYS_ALICE=ALICES_SECRET_KEY`. The name cannot have an underscore, because `.env` uses it to split the name. The server logs which key added each test. `API_KEY` keeps working next to them.
+
 ### Different settings for API tests
 Every test extends the sitespeed.io configuration file in `sitespeedioConfigFile` in the [testrunner configuration](https://github.com/sitespeedio/onlinetest/blob/main/testrunner/config/testrunner.yaml). Set `sitespeedioApiConfigFile` to use another file for tests added through the API. Then you can, for example, send the metrics from your own scheduled tests to Graphite, and keep the tests from the web GUI out of Graphite. The secrets stay in the file on the testrunner and are not sent through the API. A re-run from the web GUI is a web GUI test, also when the first test came from the API.
 
