@@ -108,6 +108,8 @@ If the reverse proxy runs on the server machine, or port 3000 is already in use,
 
     The rules are gone after a reboot. To add them again, put the commands in a script and run it from a systemd service that starts after Docker (`After=docker.service`).
 
+4. **Set `QUEUE_SECRET`.** A test in Redis holds the sitespeed.io configuration, the script and the Docker image to run, and the testrunner runs what it finds there. With the same `QUEUE_SECRET` in the `.env` of the server and every testrunner, the server signs each test and the testrunners run only signed tests, so someone who gets into Redis cannot make them run anything. A first install with `update.sh` generates it. On an existing install, set it on the server first and then on the testrunners: a testrunner with the secret does not run tests from a server without it.
+
 ### Testrunner machine
 
 1. **Clone the repository and checkout the same release tag:**
@@ -125,6 +127,7 @@ If the reverse proxy runs on the server machine, or port 3000 is already in use,
     ```
     REDIS_HOST=<server-machine-ip>
     REDIS_PASSWORD=<same-password-as-server>
+    QUEUE_SECRET=<same-secret-as-server>
     SITESPEED_IO_S3_ENDPOINT=http://<server-machine-ip>:9000
     MINIO_USER=sitespeedio
     MINIO_PASSWORD=<same-minio-password-as-server>
@@ -155,7 +158,7 @@ If the reverse proxy runs on the server machine, or port 3000 is already in use,
 
 ### Adding a third (or Nth) testrunner
 
-Each testrunner machine follows the same recipe as the first — clone the repo, write the same `.env` (point at the same `REDIS_HOST`, share the same `REDIS_PASSWORD`/`MINIO_*` secrets), then `docker compose -f deploy/docker-compose.production-testrunner.yml up -d`. `LOCATION_NAME` decides what the new machine does:
+Each testrunner machine follows the same recipe as the first — clone the repo, write the same `.env` (point at the same `REDIS_HOST`, share the same `REDIS_PASSWORD`/`QUEUE_SECRET`/`MINIO_*` secrets), then `docker compose -f deploy/docker-compose.production-testrunner.yml up -d`. `LOCATION_NAME` decides what the new machine does:
 
 - **A new `LOCATION_NAME`** adds a new location that users can choose.
 - **The same `LOCATION_NAME` as an existing testrunner** adds capacity to that location. The machines share the queue and each test runs on one of them. Give them the same setup, so a test gives the same result on each of them.

@@ -28,6 +28,7 @@ import { isScriptingAllowed } from './scripting.js';
 import { isCommandLineAllowed } from './commandline.js';
 import { isQueueFullForGui } from './queuelimit.js';
 import { isApiOnlyLocation } from '../testrunners.js';
+import { signJob } from './jobsignature.js';
 
 const logger = getLogger('sitespeedio.server');
 
@@ -105,14 +106,14 @@ export async function reRunTest(request) {
       logger.info(`Adding test with id ${jobId} in queue ${queueName} (rerun)`);
 
       await testRunnerQueue.add(
-        {
+        signJob({
           url: url || oldTest.url,
           config: oldTest.configuration,
           extras,
           scripting: oldTest.scripting,
           scriptingName: oldTest.scripting_name,
           label: label || oldTest.label
-        },
+        }),
         {
           jobId,
           removeOnComplete,
@@ -242,14 +243,14 @@ export async function addTest(request) {
 
     try {
       await testRunnerQueue.add(
-        {
+        signJob({
           url: url,
           config,
           extras,
           scripting,
           scriptingName,
           label
-        },
+        }),
         {
           jobId,
           removeOnComplete,
@@ -342,7 +343,7 @@ export async function addTestFromAPI(
 
   try {
     await testRunnerQueue.add(
-      {
+      signJob({
         url,
         config,
         scripting,
@@ -350,7 +351,7 @@ export async function addTestFromAPI(
         label,
         dockerContainer,
         fromAPI: true
-      },
+      }),
       jobConfig
     );
   } catch (error) {

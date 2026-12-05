@@ -37,7 +37,12 @@ const locationSchema = Joi.object({
 
 const queueSchema = Joi.object({
   removeOnComplete: Joi.number().allow(null).optional(),
-  removeOnFail: Joi.number().allow(null).optional()
+  removeOnFail: Joi.number().allow(null).optional(),
+  // A secret of only digits is parsed as a number from .env
+  secret: Joi.alternatives()
+    .try(Joi.string(), Joi.number())
+    .allow(null, '')
+    .optional()
 });
 
 // Redis schema

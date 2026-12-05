@@ -30,6 +30,7 @@ const ENV_LIST = [
   'redis_host',
   'redis_port',
   'redis_password',
+  'queue_secret',
   'minio_password',
   'docker_extraparameters',
   'docker_baselinedir',
