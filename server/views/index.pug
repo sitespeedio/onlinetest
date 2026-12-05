@@ -6,7 +6,7 @@ block content
       h1.sr-only Run a web performance test
       .level
         .level-item.has-text-centered
-          img(src=nconf.get('html:logo:path') width=nconf.get('html:logo:width') alt=nconf.get('html:logo:alt'))
+          img(src=nconf.get('html:logo:path') + '?v=' + assetVersion width=nconf.get('html:logo:width') alt=nconf.get('html:logo:alt'))
 
       if nconf.get('html:intro')
         //- HTML on purpose: only the person who sets up the server writes
