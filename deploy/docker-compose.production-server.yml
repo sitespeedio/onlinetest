@@ -14,7 +14,7 @@ services:
     command: ["redis-server", "/usr/local/etc/redis/redis.conf", "--requirepass", "${REDIS_PASSWORD:?Set REDIS_PASSWORD in .env}"]
     restart: always
     ports:
-      - "6379:6379"
+      - "${REDIS_PUBLISH:-6379}:6379"
     networks:
       - skynet
     volumes:

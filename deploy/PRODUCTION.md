@@ -76,7 +76,7 @@ This exposes:
 | Port | Service    |
 |------|------------|
 | 3000 | Server (change it with `SERVER_PUBLISH`) |
-| 6379 | Redis      |
+| 6379 | Redis (change it with `REDIS_PUBLISH`) |
 | 9000 | SeaweedFS  |
 
 SeaweedFS also listens on 9333 (master), 8080 (volume) and 8888 (filer) inside the Docker network. Those ports have no authentication, so never publish them. Only port 9000 (the S3 API) should ever leave the `skynet` network.
@@ -87,7 +87,9 @@ If your testrunners upload the results with scp (see the testrunner steps below)
 
 If the reverse proxy runs on the server machine, or port 3000 is already in use, set `SERVER_PUBLISH` in `.env` to the address and port that the server publishes. For example, `SERVER_PUBLISH=127.0.0.1:3001` uses port 3001 and accepts connections only from the machine itself, so the web GUI is reachable only through the reverse proxy.
 
-3. **Lock down the ports.** Redis and SeaweedFS must only be reachable from your testrunner machine(s), not from the public internet. PostgreSQL is not published, because only the server uses it.
+3. **Lock down the ports.** Redis and SeaweedFS must only be reachable from your testrunner machine(s), not from the public internet. PostgreSQL is not published, because only the server uses it. Anyone who can use Redis can add a test straight to a queue, and the testrunner runs it without the checks of the server, scripts too.
+
+    If all testrunners run on the server machine, set `REDIS_PUBLISH=127.0.0.1:6379` in `.env`. The testrunners reach Redis in the Docker network (`REDIS_HOST=redis`), so Redis does not have to be reachable from other machines, and a firewall that stops working after a reboot cannot open it.
 
     The easiest and safest way is the firewall of your hosting provider (for example Hetzner Cloud Firewall, AWS security groups or DigitalOcean Cloud Firewalls): allow 6379 and 9000 only from the IP of each testrunner. If both machines are on a private network, use the private IPs, so that Redis traffic does not go over the internet.
 
