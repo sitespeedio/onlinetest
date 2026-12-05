@@ -98,13 +98,13 @@ function getFilteredHelp() {
 }
 
 /**
- * A short hash of all files in public/js and public/css. Use it as the
- * cache buster for these files, so a browser gets new files when the
- * content changes, also when the server version stays the same.
+ * A short hash of all files in public/js, public/css and public/img. Use
+ * it as the cache buster for these files, so a browser gets new files when
+ * the content changes, also when the server version stays the same.
  */
 export function getAssetVersion() {
   const hash = createHash('sha256');
-  for (const directory of ['js', 'css']) {
+  for (const directory of ['js', 'css', 'img']) {
     const base = getBaseFilePath(path.join('public', directory));
     const files = fs
       .readdirSync(base, { recursive: true, withFileTypes: true })

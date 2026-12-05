@@ -33,7 +33,7 @@ block content
       h1.sr-only Search test runs
       .level
         .level-item.has-text-centered
-          img(src=nconf.get('html:logo:path') width=nconf.get('html:logo:width') alt=nconf.get('html:logo:alt'))
+          img(src=nconf.get('html:logo:path') + '?v=' + assetVersion width=nconf.get('html:logo:width') alt=nconf.get('html:logo:alt'))
 
       form#search-form(method='get' action='/search/' role='search')
         input(type='hidden' name='page' value='1' id='page')

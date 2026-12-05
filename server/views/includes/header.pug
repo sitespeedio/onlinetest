@@ -3,7 +3,7 @@ script(src='/js/header.js?v=' + assetVersion)
 nav.navbar(role='navigation' aria-label='main navigation')
     .navbar-brand
       a.navbar-item(href='/' aria-label='onlinetest — home')
-        img(src=nconf.get('html:logoHeader:path') width=nconf.get('html:logoHeader:width') height=nconf.get('html:logoHeader:height') alt='' aria-hidden='true')
+        img(src=nconf.get('html:logoHeader:path') + '?v=' + assetVersion width=nconf.get('html:logoHeader:width') height=nconf.get('html:logoHeader:height') alt='' aria-hidden='true')
       a.navbar-burger(role='button' aria-label='menu' data-target='navMenu' aria-expanded='false')
         span(aria-hidden='true')
         span(aria-hidden='true')
