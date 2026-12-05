@@ -10,14 +10,14 @@
 
 [Website](https://www.sitespeed.io/) | [Documentation](https://www.sitespeed.io/documentation/onlinetest/) | [Changelog](https://github.com/sitespeedio/onlinetest/blob/main/CHANGELOG.md)
 
-# Onlinetest (sometimes referred to as **One Piece**) - deploy your own version of sitespeed.io online.
+# Onlinetest - deploy your own version of sitespeed.io online.
 
-Setup your own online version of sitespeed.io. You get:
+Set up your own online version of sitespeed.io. You get:
 
 * **A server with GUI and API**:
    - Add tests using a HTML frontend (you can style the frontend using your own CSS)
    ![Start screen](https://raw.githubusercontent.com/sitespeedio/onlinetest/refs/heads/main/img/startscreen.png)
-   - Add tests using [the command line](https://www.sitespeed.io/documentation/onlinetest/#using-the-api) (using `sitespeed.io --api.hostname my.host.com --api.location default https://www.sitespeed.io`)
+   - Add tests using [the command line](https://www.sitespeed.io/documentation/onlinetest/#using-the-api) (using `sitespeed.io --api.hostname my.host.com --api.location default --api.key YOUR_SECRET_KEY https://www.sitespeed.io`)
 
 * **Test Runners**:
    - Run your tests on different platforms: desktop, emulated mobile and Android.
@@ -26,10 +26,23 @@ Setup your own online version of sitespeed.io. You get:
    - Easily find the results of your tests.
       ![Search screen](https://raw.githubusercontent.com/sitespeedio/onlinetest/refs/heads/main/img/search.png)
 
+## Try it on online.sitespeed.io
+
+You can try onlinetest at [online.sitespeed.io](https://online.sitespeed.io). It is our own server, and it runs the newest, not yet released version of sitespeed.io (the `main` branch, updated every night), so it is also where new features are tested before a release.
+
+The server has limits, because anyone can use it:
+
+* **You can only test pages on wikipedia.org and sitespeed.io.** A server that tests any URL can be used to send traffic to web sites that did not ask for it, and that traffic comes from our server.
+* **A test has at most 3 runs.** One testrunner runs one test at a time, so a long test makes everyone else wait.
+* **Scripting tests and command line options are turned off.** A script runs Node.js code on the testrunner, and command line options can make it open URLs that it is not allowed to test.
+* **The API needs an API key.**
+* **Results are kept for 7 days.**
+
+To test your own web site, set up your own server with the steps below. Then you decide which pages you can test and how long you keep the results. The server is paid for by the people and companies that support us on [Open Collective](https://opencollective.com/sitespeedio).
 
 ## Quick setup on your local machine (using Docker)
 
-Follow these steps to quickly set up and run the online version of sitespeed.io on your local Linux or Mac OS machine. Make sure you have [Docker](https://www.docker.com) and [docker compose](https://docs.docker.com/compose/) installed. The default Docker compose setup use the same Docker network and have only the ports open that is needed.
+Follow these steps to quickly set up and run the online version of sitespeed.io on your local Linux or Mac OS machine. Make sure you have [Docker](https://www.docker.com) and [docker compose](https://docs.docker.com/compose/) installed. The default Docker compose setup uses one Docker network and only opens the ports that are needed.
 
 1. **Clone the repository:**
 
@@ -97,6 +110,7 @@ The server exposes a REST API that the CLI uses under the hood. You can also cal
 | GET | `/api/testRunners` | List available test runners and their configurations |
 | GET | `/api/status/:testId` | Get test status (`waiting`, `active`, `completed`, or `failed`) |
 | GET | `/api/har/:testId` | Get the HAR file for a completed test |
+| GET | `/api/result/:testId` | Get the browsertime result for a completed test |
 | POST | `/api/add` | Add a new test (used by the sitespeed.io CLI) |
 
 ## Configuration
