@@ -2,6 +2,13 @@
 
 This changelog combines the server and testrunner changes. The changelog do [semantic versioning](https://semver.org).
 
+## 7.4.0 - 2026-12-05
+
+### Added
+* The server can sign each test, and the testrunners then run only signed tests. A test in Redis holds the sitespeed.io configuration, the script and the Docker image to run, and the testrunner ran whatever it found there. The checks for scripting, test domains and iterations are in the server, so anyone who got into Redis could make every testrunner run their own code and Docker image. In the all-in-one setup, `./deploy/update.sh` generates the secret, also for an existing install, so you do not need to do anything. In the multi-server setup, make one with `openssl rand -hex 24` and set the same `QUEUE_SECRET` in the `.env` of the server and every testrunner, the server first: a testrunner with the secret does not run tests from a server without it. Without `QUEUE_SECRET` everything works as before, and the testrunner and `update.sh` warn about it [#326](https://github.com/sitespeedio/onlinetest/pull/326).
+* `REDIS_PUBLISH` sets the address where the multi-server setup publishes Redis, like `SERVER_PUBLISH` does for the server. The default is still 6379 on all interfaces. When all testrunners run on the server machine, they reach Redis in the Docker network, so set `REDIS_PUBLISH=127.0.0.1:6379`, and a firewall that stops working cannot open Redis to the internet [#325](https://github.com/sitespeedio/onlinetest/pull/325).
+* Give API users a key each with `API_KEYS_<NAME>` in `.env` (`api.keys` in `server.yaml`). Then you can stop one user without changing the key for everyone, and the server logs which key added each test. `API_KEY` works as before [#327](https://github.com/sitespeedio/onlinetest/pull/327).
+
 ## 7.3.1 - 2026-12-02
 
 ### Fixed
