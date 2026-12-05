@@ -9,7 +9,9 @@ block content
           img(src=nconf.get('html:logo:path') width=nconf.get('html:logo:width') alt=nconf.get('html:logo:alt'))
 
       if nconf.get('html:intro')
-        p.start-intro= nconf.get('html:intro')
+        //- HTML on purpose: only the person who sets up the server writes
+        //- the text, and a link (for example to sponsors) is a common need.
+        p.start-intro!= nconf.get('html:intro')
 
       if serverConfig.length > 0
         script(src='/js/index-tabs.js?v=' + assetVersion)

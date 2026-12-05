@@ -296,12 +296,14 @@ body::after {
   font-weight: 400;
   font-size: 20px;
 }
-.footer a {
+.footer a,
+.start-intro a {
   color: var(--ink);
   text-decoration: underline wavy var(--grape);
   text-underline-offset: 4px;
 }
-.footer a:hover { color: var(--pink); }
+.footer a:hover,
+.start-intro a:hover { color: var(--pink); }
 
 /* --- Layout primitives --------------------------------------------------- */
 .section {
