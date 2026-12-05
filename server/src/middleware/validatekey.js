@@ -33,19 +33,46 @@ function getKeyFromRequest(request) {
   );
 }
 
+function isSet(value) {
+  return value !== null && value !== undefined && value !== '';
+}
+
+// api.key is one key for everyone. api.keys has a key per user
+// (API_KEYS_<NAME> in .env), so you can give the API to some users and
+// take it away from one of them.
+function getKeys() {
+  const keys = [];
+  if (isSet(nconf.get('api:key'))) {
+    keys.push({ name: 'default', key: nconf.get('api:key') });
+  }
+  for (const [name, key] of Object.entries(nconf.get('api:keys') ?? {})) {
+    if (isSet(key)) {
+      keys.push({ name, key });
+    }
+  }
+  return keys;
+}
+
 export const validateKey = (request, response, next) => {
-  const key = nconf.get('api:key');
+  const keys = getKeys();
   // Without a key anyone could choose the Docker image and the
   // sitespeed.io configuration, so the API stays closed.
-  if (key === null || key === undefined || key === '') {
-    logger.info('API call refused because api.key is not set');
+  if (keys.length === 0) {
+    logger.info('API call refused because no API key is set');
     return response.status(403).json({
       message: getText('error.apidisabled')
     });
   }
   // If a key is setup, verify it
   const keyFromRequest = getKeyFromRequest(request);
-  if (!safeCompare(keyFromRequest, key)) {
+  // Compare with every key, so the time does not tell which key matched.
+  let keyName;
+  for (const { name, key } of keys) {
+    if (safeCompare(keyFromRequest, key)) {
+      keyName = name;
+    }
+  }
+  if (keyName === undefined) {
     // Don't log the supplied key — typos and stale secrets used to land
     // in long-lived log aggregation. Don't echo it back in the response
     // either; the client already knows what they sent.
@@ -54,6 +81,7 @@ export const validateKey = (request, response, next) => {
       message: getText('error.invalidkey')
     });
   }
+  request.apiKeyName = keyName;
   next();
 };
 
