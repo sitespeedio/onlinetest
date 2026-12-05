@@ -19,6 +19,10 @@ log:
 # The API does not accept new tests until you set a key.
 api:
   key:
+  # A key for each user, so you can remove the key of one user. In .env:
+  # API_KEYS_ALICE=<key>. The server logs which key added each test.
+  # keys:
+  #   alice: ALICES_SECRET_KEY
   # If true, the API key (configured above) is also required to read HAR and
   # browsertime result data via /api/har/:id and /api/result/:id. Default is
   # false to preserve the historical public-results behaviour. The key can be
