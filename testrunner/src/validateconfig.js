@@ -84,13 +84,15 @@ const configSchema = Joi.object({
 
 export function validate(config) {
   const { error } = configSchema.validate(config);
-  if (error) {
-    console.error(
-      'The configuration includes errors:',
-      error.details.map(error_ => error_.message)
-    );
-    console.log('Your configuration:');
-    console.log(JSON.stringify(config, undefined, 2));
-    throw error;
+  if (!error) {
+    return;
   }
+
+  console.error(
+    'The configuration includes errors:',
+    error.details.map(error_ => error_.message)
+  );
+  console.log('Your configuration:');
+  console.log(JSON.stringify(config, undefined, 2));
+  throw error;
 }

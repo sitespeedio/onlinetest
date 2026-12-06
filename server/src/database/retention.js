@@ -25,13 +25,12 @@ let running = false;
  */
 export async function removeOldTestData() {
   const days = nconf.get('retention:days') ?? 0;
-  const remove = nconf.get('retention:remove') ?? 'test';
-
   if (days === 0) return;
-  if (!Number.isInteger(days) || days < 0) {
+  if (!Number.isSafeInteger(days) || days < 0) {
     logger.error('retention.days must be a whole number of days, got %s', days);
     return;
   }
+  const remove = nconf.get('retention:remove') ?? 'test';
   if (remove !== 'data' && remove !== 'test') {
     logger.error('retention.remove must be data or test, got %s', remove);
     return;

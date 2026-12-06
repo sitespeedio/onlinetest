@@ -178,9 +178,8 @@ api.get('/status/:testId', async function (request, response) {
         for (let job of jobs) {
           if (job.opts.jobId === id) {
             break;
-          } else {
-            placeInQueue++;
           }
+          placeInQueue++;
         }
       }
       message =

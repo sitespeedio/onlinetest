@@ -35,7 +35,7 @@ function fixScriptName(name) {
 
 search.get('/', async function (request, response) {
   const limit = request.query.limit || nconf.get('search:resultPerPage') || 100;
-  const currentPage = Number.parseInt(request.query.page, 10) || 1;
+  const currentPage = Math.trunc(Number(request.query.page)) || 1;
   let result = await (request.query.search === '' ||
   request.query.search === undefined
     ? getLatestTests(limit, currentPage)

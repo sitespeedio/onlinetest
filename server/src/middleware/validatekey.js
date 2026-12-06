@@ -9,6 +9,8 @@ import { getText } from '../util/text.js';
 // Compare two strings without leaking the prefix length through timing.
 // timingSafeEqual requires equal-length buffers, so pad both to the same
 // length first and then xor in a length-equality flag.
+// A default parameter does not change null, and null must be ''.
+// eslint-disable-next-line unicorn/prefer-default-parameters
 function safeCompare(a, b) {
   const aBuf = Buffer.from(String(a ?? ''));
   const bBuf = Buffer.from(String(b ?? ''));
@@ -34,7 +36,7 @@ function getKeyFromRequest(request) {
 }
 
 function isSet(value) {
-  return value !== null && value !== undefined && value !== '';
+  return value != undefined && value !== '';
 }
 
 // api.key is one key for everyone. api.keys has a key per user
@@ -45,7 +47,8 @@ function getKeys() {
   if (isSet(nconf.get('api:key'))) {
     keys.push({ name: 'default', key: nconf.get('api:key') });
   }
-  for (const [name, key] of Object.entries(nconf.get('api:keys') ?? {})) {
+  const keysPerUser = nconf.get('api:keys') ?? {};
+  for (const [name, key] of Object.entries(keysPerUser)) {
     if (isSet(key)) {
       keys.push({ name, key });
     }
@@ -90,8 +93,7 @@ export const validateKey = (request, response, next) => {
 // API key on read endpoints (status / har / result / testRunners) without
 // breaking deployments that have always served results publicly.
 export const validateKeyForReads = (request, response, next) => {
-  if (!nconf.any('api:protectreads', 'api:protectReads')) {
-    return next();
-  }
-  return validateKey(request, response, next);
+  return nconf.any('api:protectreads', 'api:protectReads')
+    ? validateKey(request, response, next)
+    : next();
 };

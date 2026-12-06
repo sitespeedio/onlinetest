@@ -50,7 +50,7 @@ export class SitespeedioTestRunner {
       // If we haven't configured specific queues, we give them names
       if (!internalTestRunner.queue) {
         internalTestRunner.queue =
-          `${serverConfig.name}` +
+          String(serverConfig.name) +
           (internalTestRunner.deviceId
             ? `-${internalTestRunner.deviceId}`
             : '');

@@ -9,6 +9,8 @@ const logger = getLogger('sitespeedio.testrunner');
 const delay = ms => new Promise(response => setTimeout(response, ms));
 
 class QueueHandler {
+  redis;
+
   constructor() {
     this.queues = {};
   }
@@ -66,24 +68,25 @@ class QueueHandler {
 
     // If the server comes online, lets tell it that we are ready
     this.redis.on('message', (channel, message) => {
-      if (channel === 'server' && message === 'start') {
-        logger.info('Got message that server is starting');
-        testRunnersQueue.add({
-          type: 'start',
-          serverConfig: serverConfig
-        });
+      if (channel !== 'server' || message !== 'start') {
+        return;
       }
+
+      logger.info('Got message that server is starting');
+      testRunnersQueue.add({
+        type: 'start',
+        serverConfig: serverConfig
+      });
     });
   }
 
   async getQueue(name) {
+    if (Object.hasOwn(this.queues, name)) {
+      return this.queues[name];
+    }
     const port = nconf.get('redis:port') ?? 6379;
     const host = nconf.get('redis:host') ?? '127.0.0.1';
     const password = nconf.get('redis:password');
-
-    if (this.queues[name]) {
-      return this.queues[name];
-    }
     logger.info(`Connecting queue ${name} on ${host}:${port}`);
 
     const queue = new Queue(name, {

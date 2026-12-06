@@ -24,11 +24,11 @@ export const validateScripting = (request, response, next) => {
 
   if (request.body.scripting) {
     try {
-      const matches = [
-        ...request.body.scripting.matchAll(
+      const matches = request.body.scripting
+        .matchAll(
           /commands\.(?:measure\.start|navigate)\(\s*(['"])(https?:\/\/[^\s'"]+)\1/g
         )
-      ];
+        .toArray();
       const urls = matches.map(match => match[2]);
       for (let url of urls) {
         if (isURL(url)) {

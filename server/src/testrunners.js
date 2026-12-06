@@ -46,15 +46,16 @@ function setupIdentity(s) {
 
 function mergeByHostname(target, source) {
   const now = Date.now();
-  if (target[source.hostname]) {
+  if (Object.hasOwn(target, source.hostname)) {
     const bySetup = new Map();
-    for (const s of target[source.hostname].setup) {
+    const knownSetups = target[source.hostname].setup;
+    for (const s of knownSetups) {
       bySetup.set(setupIdentity(s), s);
     }
     for (const s of source.setup) {
       bySetup.set(setupIdentity(s), s);
     }
-    target[source.hostname].setup = [...bySetup.values()];
+    target[source.hostname].setup = bySetup.values().toArray();
     target[source.hostname].lastSeenAt = now;
   } else {
     target[source.hostname] = { ...source, firstSeenAt: now, lastSeenAt: now };
@@ -144,14 +145,16 @@ export function touchTestRunner(hostname) {
 
 export function pruneStaleTestRunners(now = Date.now()) {
   for (const [hostname, runner] of Object.entries(testRunners)) {
-    if (now - (runner.lastSeenAt ?? 0) > STALE_AFTER_MS) {
-      logger.warn(
-        'Pruning stale testrunner %s (no heartbeat for %ds)',
-        hostname,
-        Math.round((now - runner.lastSeenAt) / 1000)
-      );
-      removeByHostname(hostname);
+    if (now - (runner.lastSeenAt ?? 0) <= STALE_AFTER_MS) {
+      continue;
     }
+
+    logger.warn(
+      'Pruning stale testrunner %s (no heartbeat for %ds)',
+      hostname,
+      Math.round((now - runner.lastSeenAt) / 1000)
+    );
+    removeByHostname(hostname);
   }
   updateTestRunnerMetrics();
 }
@@ -177,7 +180,7 @@ export function getGuiTestRunners() {
       byLocation.set(runner.name, { ...runner, setup: [...runner.setup] });
     }
   }
-  return [...byLocation.values()];
+  return byLocation.values().toArray();
 }
 
 export function isApiOnlyLocation(location) {
