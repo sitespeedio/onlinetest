@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url';
 
 import dotenv from 'dotenv';
 import nconf from 'nconf';
-import yaml from 'js-yaml';
+import { load as loadYaml } from 'js-yaml';
 
 import { getBaseFilePath } from './util/fileutil.js';
 
@@ -45,7 +45,7 @@ try {
   if (fileExtension === '.json') {
     configFromFile = JSON.parse(fileContent);
   } else if (fileExtension === '.yaml' || fileExtension === '.yml') {
-    configFromFile = yaml.load(fileContent);
+    configFromFile = loadYaml(fileContent);
   } else {
     throw new Error(
       'Unsupported configuration file type. Only JSON and YAML are supported.'

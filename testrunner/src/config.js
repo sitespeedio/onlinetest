@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url';
 
 import dotenv from 'dotenv';
 import nconf from 'nconf';
-import yaml from 'js-yaml';
+import { load as loadYaml } from 'js-yaml';
 
 import { getBaseFilePath } from './utility.js';
 
@@ -59,7 +59,7 @@ function readConfigFile(configFilePath) {
   }
 
   if (fileExtension === '.yaml' || fileExtension === '.yml') {
-    return yaml.load(fileContent);
+    return loadYaml(fileContent);
   }
 
   throw new Error(
