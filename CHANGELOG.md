@@ -2,6 +2,18 @@
 
 This changelog combines the server and testrunner changes. The changelog do [semantic versioning](https://semver.org).
 
+## 7.5.0 - 2026-12-06
+
+### Added
+* `HTML_INTRO` (`html.intro` in `server.yaml`) can now contain HTML, for example a link to the people who pay for the server. Before, it was shown as plain text. Only the person who sets up the server writes the text. In the Memphis theme the link looks like the links in the footer [#328](https://github.com/sitespeedio/onlinetest/pull/328).
+
+### Changed
+* The logo says "online" instead of "beta". The images in `/img` now get the same `?v=` cache buster as the CSS and JavaScript, so a browser gets a changed image right away. Before, it could keep the old image for up to a year [#329](https://github.com/sitespeedio/onlinetest/pull/329).
+* Updated dependencies in the server and the testrunner, among them dotenv 18, execa 10 and js-yaml 5. js-yaml 5 reads `server.yaml` and `testrunner.yaml` the same way as before, but no longer reads YAML merge keys (`<<: *anchor`) or turns dates into dates by default. If your own configuration file uses merge keys, write the values out [#330](https://github.com/sitespeedio/onlinetest/pull/330).
+
+### Fixed
+* The server looked up queues by name in a plain object, so a location named like a built-in object property, for example `constructor`, found that property instead of no queue. Lookups now only match real queues, testrunners and locations [#331](https://github.com/sitespeedio/onlinetest/pull/331).
+
 ## 7.4.0 - 2026-12-05
 
 ### Added
