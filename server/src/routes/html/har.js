@@ -10,13 +10,13 @@ har.post('/', async function (request, response) {
         '&har2=/api/har/' +
         hars[1]
     );
-  } else if (Array.isArray(hars)) {
-    return response.redirect('/compare/index.html');
-  } else {
-    // compare=1 compares the runs in the HAR, else compare only fills
-    // in the URL field.
-    return response.redirect(
-      '/compare/index.html?compare=1&har1=/api/har/' + hars
-    );
   }
+  if (Array.isArray(hars)) {
+    return response.redirect('/compare/index.html');
+  }
+  // compare=1 compares the runs in the HAR, else compare only fills
+  // in the URL field.
+  return response.redirect(
+    '/compare/index.html?compare=1&har1=/api/har/' + hars
+  );
 });

@@ -12,7 +12,14 @@ import {
 
 const logger = getLogger('sitespeedio.database.query');
 
-class DatabaseHelper {
+export default class DatabaseHelper {
+  static getInstance() {
+    if (!this.instance) {
+      new this();
+    }
+    return this.instance;
+  }
+
   constructor() {
     const DATABASE_USER = nconf.get('postgresql:user');
     const DATABASE_SERVER = nconf.get('postgresql:server') ?? '127.0.0.1';
@@ -31,12 +38,6 @@ class DatabaseHelper {
     DatabaseHelper.instance = this;
   }
 
-  static getInstance() {
-    if (!DatabaseHelper.instance) {
-      new DatabaseHelper();
-    }
-    return DatabaseHelper.instance;
-  }
   /**
    * Helper function to query the datanase. Will automatically
    * mesure the time the query takes and log it to the query log.
@@ -73,5 +74,3 @@ class DatabaseHelper {
     return this.pool.end();
   }
 }
-
-export default DatabaseHelper;

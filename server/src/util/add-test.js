@@ -39,7 +39,8 @@ async function getDefaultSitespeedConfiguration() {
     );
     logger.info('Using configiguration from defaultSitespeedioConfigFile');
     return JSON.parse(result.toString());
-  } else return nconf.get('sitespeed.io') || {};
+  }
+  return nconf.get('sitespeed.io') || {};
 }
 
 const uniqueNamesConfig = {
@@ -140,9 +141,8 @@ export async function reRunTest(request) {
     } catch (error) {
       throw new Error('Could not connect to queue' + error, { cause: error });
     }
-  } else {
-    throw new Error('Non existing queue ' + queueName);
   }
+  throw new Error('Non existing queue ' + queueName);
 }
 
 export async function addTest(request) {
@@ -276,9 +276,8 @@ export async function addTest(request) {
       location
     });
     return jobId;
-  } else {
-    throw new Error('Non existing queue');
   }
+  throw new Error('Non existing queue');
 }
 
 export async function addTestFromAPI(

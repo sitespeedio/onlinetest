@@ -18,8 +18,8 @@ export async function getTestByText(text, limit, page) {
   const offset = (page - 1) * limit;
 
   if (
-    parameters.length === 0 && // actually we should always have some text
-    text
+    text &&
+    parameters.length === 0 // actually we should always have some text
   ) {
     where.push('url ILIKE $1 OR scripting_name ILIKE $1');
     parameters.push(`%${text}%`);

@@ -68,8 +68,7 @@ function isBlockedFlag(token) {
   const eq = token.indexOf('=');
   const name = eq === -1 ? token : token.slice(0, eq);
   for (const p of BLOCKED_FLAG_PATTERNS) {
-    if (name === p) return true;
-    if (name.startsWith(p + '.')) return true;
+    if (name === p || name.startsWith(p + '.')) return true;
   }
   return false;
 }
@@ -83,8 +82,8 @@ function getFilteredHelp() {
       'utf8'
     );
     const entries = JSON.parse(raw);
-    const filtered = entries.filter(
-      entry => !(entry.flags || []).some(f => isBlockedFlag(f))
+    const filtered = entries.filter(entry =>
+      (entry.flags || []).every(f => !isBlockedFlag(f))
     );
     cachedFilteredHelp = JSON.stringify(filtered);
     logger.info(
@@ -159,15 +158,17 @@ export function setupStatic(app) {
     response.type('application/json').send(getFilteredHelp());
   });
 
-  if (nconf.get('html:extras:path')) {
-    logger.info(
-      'Setting up extra folder /extras to ' + nconf.get('html:extras:path')
-    );
-    app.use(
-      '/extras',
-      express.static(nconf.get('html:extras:path'), {
-        maxAge: '10 minutes'
-      })
-    );
+  if (!nconf.get('html:extras:path')) {
+    return;
   }
+
+  logger.info(
+    'Setting up extra folder /extras to ' + nconf.get('html:extras:path')
+  );
+  app.use(
+    '/extras',
+    express.static(nconf.get('html:extras:path'), {
+      maxAge: '10 minutes'
+    })
+  );
 }

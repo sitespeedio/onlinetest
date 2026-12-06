@@ -51,13 +51,11 @@ async function buildAdminView() {
   const queueToHostname = {};
   const queueToLocation = {};
   for (const runner of testRunners) {
-    for (const setup of runner.setup || []) {
-      if (setup.queue && !queueToHostname[setup.queue]) {
-        queueToHostname[setup.queue] = runner.hostname;
-      }
-      if (setup.queue && !queueToLocation[setup.queue]) {
-        queueToLocation[setup.queue] = runner.location;
-      }
+    const setups = runner.setup || [];
+    for (const setup of setups) {
+      if (!setup.queue) continue;
+      queueToHostname[setup.queue] ??= runner.hostname;
+      queueToLocation[setup.queue] ??= runner.location;
     }
   }
   // A queue is "served" if any currently-registered testrunner advertises
@@ -90,7 +88,7 @@ async function buildAdminView() {
 
   const failureRows = await getRecentFailures(25);
   const recentFailures = failureRows.map(row => {
-    let reason = (row.failed_reason || '').split('\n')[0].trim();
+    let reason = (row.failed_reason || '').split('\n', 1)[0].trim();
     if (reason.length > 160) reason = reason.slice(0, 157) + '…';
     const finishedAt = row.finished_date
       ? new Date(row.finished_date).getTime()

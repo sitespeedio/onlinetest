@@ -12,10 +12,11 @@ export class BasicAuth {
       return next();
     }
 
-    const b64auth = (request.headers.authorization || '').split(' ')[1] || '';
+    const b64auth =
+      (request.headers.authorization || '').split(' ', 2)[1] || '';
     const [login, password] = Buffer.from(b64auth, 'base64')
       .toString()
-      .split(':');
+      .split(':', 2);
 
     if (login === this.login && password === this.password) {
       return next();

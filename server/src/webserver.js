@@ -173,7 +173,11 @@ function setupExpressServer() {
     'admin:basicAuth:password'
   );
 
-  if (adminLogin != undefined && adminPassword != undefined) {
+  if (adminLogin == undefined || adminPassword == undefined) {
+    logger.warn(
+      'Running /admin without basic auth. Anyone can open /admin and empty the queues. Set ADMIN_BASICAUTH_LOGIN and ADMIN_BASICAUTH_PASSWORD in .env.'
+    );
+  } else {
     if (adminPassword === '' || String(adminPassword).startsWith('CHANGE_ME')) {
       logger.warn(
         'The /admin password is empty or still the example value from .env.example. Change ADMIN_BASICAUTH_PASSWORD.'
@@ -188,10 +192,6 @@ function setupExpressServer() {
 
     app.use('/admin', (request, response, next) =>
       adminAuth.authenticate(request, response, next)
-    );
-  } else {
-    logger.warn(
-      'Running /admin without basic auth. Anyone can open /admin and empty the queues. Set ADMIN_BASICAUTH_LOGIN and ADMIN_BASICAUTH_PASSWORD in .env.'
     );
   }
 
@@ -232,6 +232,9 @@ function setupExpressServer() {
 }
 
 export class WebServer {
+  app;
+  server;
+
   constructor() {}
 
   async start() {
@@ -239,9 +242,14 @@ export class WebServer {
     const port = nconf.get('server:port');
 
     if (
-      nconf.get('server:ssl:key') != undefined &&
-      nconf.get('server:ssl:cert') != undefined
+      nconf.get('server:ssl:key') == undefined ||
+      nconf.get('server:ssl:cert') == undefined
     ) {
+      this.server = http.createServer(this.app);
+      this.server.listen(port, () => {
+        logger.info('Web app listening on :%s', port);
+      });
+    } else {
       const sslOptions = {
         key: fs.readFileSync(nconf.get('server:ssl:key')),
         cert: fs.readFileSync(nconf.get('server:ssl:cert'))
@@ -249,11 +257,6 @@ export class WebServer {
       this.server = createSecureServer(sslOptions, this.app);
       this.server.listen(port, () => {
         logger.info('Web app listening on HTTPS :%s', port);
-      });
-    } else {
-      this.server = http.createServer(this.app);
-      this.server.listen(port, () => {
-        logger.info('Web app listening on :%s', port);
       });
     }
   }

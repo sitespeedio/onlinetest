@@ -160,17 +160,17 @@ async function setupResultQueue() {
     );
 
     const test = await getTest(job.data.id);
-    if (test) {
-      const labels = {
-        test_type: test.test_type,
-        browser: test.browser_name,
-        location: test.location
-      };
-      if (job.data.status === 'completed') {
-        testsCompletedTotal.inc(labels);
-      } else {
-        testsFailedTotal.inc(labels);
-      }
+    if (!test) return;
+
+    const labels = {
+      test_type: test.test_type,
+      browser: test.browser_name,
+      location: test.location
+    };
+    if (job.data.status === 'completed') {
+      testsCompletedTotal.inc(labels);
+    } else {
+      testsFailedTotal.inc(labels);
     }
   });
 }
@@ -182,12 +182,14 @@ function registerTestRunner(serverConfig) {
 
     const queue = getExistingQueue(queueName);
     // We only add queue that do not exist
-    if (!queue) {
-      onMessage(queueName, 'global:active', setActiveStatus);
-      onMessage(queueName, 'global:failed', setFailedStatus);
-      onMessage(queueName, 'global:stalled', setStalledStatus);
-      addDeviceToQueue(setup.deviceId, serverConfig.name, queueName);
+    if (queue) {
+      continue;
     }
+
+    onMessage(queueName, 'global:active', setActiveStatus);
+    onMessage(queueName, 'global:failed', setFailedStatus);
+    onMessage(queueName, 'global:stalled', setStalledStatus);
+    addDeviceToQueue(setup.deviceId, serverConfig.name, queueName);
   }
 }
 
@@ -223,27 +225,32 @@ async function setupTestRunnerQueue() {
 
         registerTestRunner(job.data.serverConfig);
         return resolve();
-      } else {
-        logger.info('TestRunner %s is shutting down', job.data.name);
-
-        removeTestRunner(job.data.serverConfig);
-
-        for (let setup of job.data.serverConfig.setup) {
-          let queueName = setup.queue;
-          const queue = getExistingQueue(queueName);
-          if (queue) {
-            // TODO this will break if many works on the same queue
-            // off(queueName, 'global:active', setActiveStatus);
-            // off(queueName, 'global:failed', setFailedStatus);
-          }
-        }
-        return resolve();
       }
+      logger.info('TestRunner %s is shutting down', job.data.name);
+
+      removeTestRunner(job.data.serverConfig);
+
+      for (let setup of job.data.serverConfig.setup) {
+        let queueName = setup.queue;
+        const queue = getExistingQueue(queueName);
+        if (queue) {
+          // TODO this will break if many works on the same queue
+          // off(queueName, 'global:active', setActiveStatus);
+          // off(queueName, 'global:failed', setFailedStatus);
+        }
+      }
+      return resolve();
     });
   });
 }
 
 export class SitespeedioServer {
+  webserver;
+  pruneTimer;
+  reconcileTimer;
+  retentionFirstTimer;
+  retentionTimer;
+
   constructor() {
     setupLogging();
   }

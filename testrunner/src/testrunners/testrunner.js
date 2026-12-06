@@ -47,14 +47,11 @@ export default async function runJob(job) {
     logger.info('Finished job with exitCode %s', testResult.exitCode);
     const resultQueue = await queueHandler.getQueue('result');
 
-    let runTime = testResult.result.timestamp;
-    if (
-      testResult.result.browsertime &&
-      testResult.result.browsertime.length > 0
-    ) {
-      // The timestamp from Browsertime is more exact
-      runTime = testResult.result.browsertime[0].info.timestamp;
-    }
+    // The timestamp from Browsertime is more exact
+    const runTime =
+      testResult.result.browsertime?.length > 0
+        ? testResult.result.browsertime[0].info.timestamp
+        : testResult.result.timestamp;
     await resultQueue.add(
       {
         result: testResult.result,
@@ -239,7 +236,8 @@ async function setupParameters(job, workingDirectory, configFileName) {
 async function handleScriptingAndUrl(job, workingDirectory) {
   if (job.data.scripting) {
     return [await handleScriptingFile(job, workingDirectory)];
-  } else if (job.data.url) {
+  }
+  if (job.data.url) {
     return [job.data.url];
   }
   return [];

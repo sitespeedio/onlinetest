@@ -16,10 +16,9 @@ import { removeFlags, safeMerge } from '../utility.js';
 const { join } = path;
 
 const parseDockerExtraParameters = parameters => {
-  if (!parameters) {
-    return [];
-  }
-  return parameters.split(' ').map(parameter => parameter.trim());
+  return parameters
+    ? parameters.split(' ').map(parameter => parameter.trim())
+    : [];
 };
 
 export default async function runJob(job) {
@@ -31,7 +30,6 @@ export default async function runJob(job) {
   const removeOnComplete = nconf.get('queue:removeOnComplete') || 200;
   const removeOnFail = nconf.get('queue:removeOnFail') || 200;
 
-  let workingDirectory;
   try {
     logger.info(`Start with job ${job.id}`);
     const baseWorkingDirectory = os.tmpdir();
@@ -42,7 +40,7 @@ export default async function runJob(job) {
       nconf.get('docker:extraparameters')
     );
 
-    workingDirectory = join(baseWorkingDirectory, job.queue.name, job.id);
+    const workingDirectory = join(baseWorkingDirectory, job.queue.name, job.id);
     await mkdir(workingDirectory, { recursive: true });
     const configFileName = `${job.queue.name}-${job.id}-config.json`;
     const resultFileName = `${job.queue.name}-${job.id}-result.json`;
@@ -126,14 +124,11 @@ export default async function runJob(job) {
       `Finished with job ${job.id} with exit code ${testResult.exitCode}`
     );
     const resultQueue = await queueHandler.getQueue('result');
-    let runTime = testResult.result.timestamp;
-    if (
-      testResult.result.browsertime &&
-      testResult.result.browsertime.length > 0
-    ) {
-      // The timestamp from Browsertime is more exact
-      runTime = testResult.result.browsertime[0].info.timestamp;
-    }
+    // The timestamp from Browsertime is more exact
+    const runTime =
+      testResult.result.browsertime?.length > 0
+        ? testResult.result.browsertime[0].info.timestamp
+        : testResult.result.timestamp;
 
     await resultQueue.add(
       {

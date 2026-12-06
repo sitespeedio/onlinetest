@@ -18,11 +18,10 @@ function isPlainObject(value) {
 
 export function safeMerge(target, ...sources) {
   for (const source of sources) {
-    if (source === null || source === undefined) continue;
-    if (typeof source !== 'object') continue;
-    for (const key of Object.keys(source)) {
+    if (source === null || source === undefined || typeof source !== 'object')
+      continue;
+    for (const [key, sourceValue] of Object.entries(source)) {
       if (DANGEROUS_KEYS.has(key)) continue;
-      const sourceValue = source[key];
       const targetValue = target[key];
       if (isPlainObject(sourceValue) && isPlainObject(targetValue)) {
         safeMerge(targetValue, sourceValue);

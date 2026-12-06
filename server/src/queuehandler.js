@@ -39,36 +39,35 @@ export async function publish(channel, message) {
 }
 
 export function processJob(queueName, process) {
-  if (queues[queueName]) {
-    return queues(queueName).process(process);
-  } else {
-    const REDIS_PORT = nconf.get('redis:port');
-    const REDIS_HOST = nconf.get('redis:host');
-    const REDIS_PASSWORD = nconf.get('redis:password');
-    const queue = new Queue(queueName, {
-      redis: {
-        port: REDIS_PORT,
-        host: REDIS_HOST,
-        password: REDIS_PASSWORD,
-        retryStrategy: times => {
-          const delay = Math.min(times * 100, 3000);
-          logger.info(`Retry attempt ${times}: Retrying in ${delay} ms`);
-          return delay;
-        },
-        reconnectOnError: error => {
-          logger.error(`Reconnect on error: ${error.message}`);
-          // Decide whether to reconnect based on error message content
-          if (error.message.includes('ECONNRESET')) {
-            logger.info('Reconnecting again, got a ECONNRESET');
-            return true;
-          }
-          return false;
-        }
-      }
-    });
-    queues[queueName] = queue;
+  if (Object.hasOwn(queues, queueName)) {
     return queues[queueName].process(process);
   }
+  const REDIS_PORT = nconf.get('redis:port');
+  const REDIS_HOST = nconf.get('redis:host');
+  const REDIS_PASSWORD = nconf.get('redis:password');
+  const queue = new Queue(queueName, {
+    redis: {
+      port: REDIS_PORT,
+      host: REDIS_HOST,
+      password: REDIS_PASSWORD,
+      retryStrategy: times => {
+        const delay = Math.min(times * 100, 3000);
+        logger.info(`Retry attempt ${times}: Retrying in ${delay} ms`);
+        return delay;
+      },
+      reconnectOnError: error => {
+        logger.error(`Reconnect on error: ${error.message}`);
+        // Decide whether to reconnect based on error message content
+        if (error.message.includes('ECONNRESET')) {
+          logger.info('Reconnecting again, got a ECONNRESET');
+          return true;
+        }
+        return false;
+      }
+    }
+  });
+  queues[queueName] = queue;
+  return queues[queueName].process(process);
 }
 
 export function off(queueName, message, process) {
@@ -76,40 +75,39 @@ export function off(queueName, message, process) {
 }
 
 export function onMessage(queueName, message, process) {
-  if (queues[queueName]) {
+  if (Object.hasOwn(queues, queueName)) {
     return queues[queueName].on(message, process);
-  } else {
-    const REDIS_PORT = nconf.get('redis:port');
-    const REDIS_HOST = nconf.get('redis:host');
-    const REDIS_PASSWORD = nconf.get('redis:password');
-    let queue = new Queue(queueName, {
-      redis: {
-        port: REDIS_PORT,
-        host: REDIS_HOST,
-        password: REDIS_PASSWORD,
-        retryStrategy: times => {
-          const delay = Math.min(times * 100, 3000);
-          logger.info(`Retry attempt ${times}: Retrying in ${delay} ms`);
-          return delay;
-        },
-        reconnectOnError: error => {
-          logger.error(`Reconnect on error: ${error.message}`);
-          // Decide whether to reconnect based on error message content
-          if (error.message.includes('ECONNRESET')) {
-            logger.info('Reconnecting again, got a ECONNRESET');
-            return true;
-          }
-          return false;
-        }
-      }
-    });
-    queues[queueName] = queue;
-
-    queue.on('error', error => {
-      logger.error('Error in %s queue: %s', queueName, error);
-    });
-    return queue.on(message, process);
   }
+  const REDIS_PORT = nconf.get('redis:port');
+  const REDIS_HOST = nconf.get('redis:host');
+  const REDIS_PASSWORD = nconf.get('redis:password');
+  let queue = new Queue(queueName, {
+    redis: {
+      port: REDIS_PORT,
+      host: REDIS_HOST,
+      password: REDIS_PASSWORD,
+      retryStrategy: times => {
+        const delay = Math.min(times * 100, 3000);
+        logger.info(`Retry attempt ${times}: Retrying in ${delay} ms`);
+        return delay;
+      },
+      reconnectOnError: error => {
+        logger.error(`Reconnect on error: ${error.message}`);
+        // Decide whether to reconnect based on error message content
+        if (error.message.includes('ECONNRESET')) {
+          logger.info('Reconnecting again, got a ECONNRESET');
+          return true;
+        }
+        return false;
+      }
+    }
+  });
+  queues[queueName] = queue;
+
+  queue.on('error', error => {
+    logger.error('Error in %s queue: %s', queueName, error);
+  });
+  return queue.on(message, process);
 }
 
 export async function getJob(jobId) {
@@ -201,41 +199,38 @@ export function getExistingQueue(name) {
 }
 
 export function getQueue(name) {
-  if (queues[name]) {
+  if (Object.hasOwn(queues, name)) {
     return queues[name];
-  } else {
-    let queue;
-    const REDIS_PORT = nconf.get('redis:port');
-    const REDIS_HOST = nconf.get('redis:host');
-    const REDIS_PASSWORD = nconf.get('redis:password');
-    logger.info(
-      `Connecting to KeyValue backend on ${REDIS_HOST}:${REDIS_PORT}`
-    );
-
-    queue = new Queue(name, {
-      redis: {
-        port: REDIS_PORT,
-        host: REDIS_HOST,
-        password: REDIS_PASSWORD,
-        retryStrategy: times => {
-          const delay = Math.min(times * 100, 3000);
-          logger.info(`Retry attempt ${times}: Retrying in ${delay} ms`);
-          return delay;
-        },
-        reconnectOnError: error => {
-          logger.error(`Reconnect on error: ${error.message}`);
-          // Decide whether to reconnect based on error message content
-          if (error.message.includes('ECONNRESET')) {
-            logger.info('Reconnecting again, got a ECONNRESET');
-            return true;
-          }
-          return false;
-        }
-      }
-    });
-    queues[name] = queue;
-    return queue;
   }
+  let queue;
+  const REDIS_PORT = nconf.get('redis:port');
+  const REDIS_HOST = nconf.get('redis:host');
+  const REDIS_PASSWORD = nconf.get('redis:password');
+  logger.info(`Connecting to KeyValue backend on ${REDIS_HOST}:${REDIS_PORT}`);
+
+  queue = new Queue(name, {
+    redis: {
+      port: REDIS_PORT,
+      host: REDIS_HOST,
+      password: REDIS_PASSWORD,
+      retryStrategy: times => {
+        const delay = Math.min(times * 100, 3000);
+        logger.info(`Retry attempt ${times}: Retrying in ${delay} ms`);
+        return delay;
+      },
+      reconnectOnError: error => {
+        logger.error(`Reconnect on error: ${error.message}`);
+        // Decide whether to reconnect based on error message content
+        if (error.message.includes('ECONNRESET')) {
+          logger.info('Reconnecting again, got a ECONNRESET');
+          return true;
+        }
+        return false;
+      }
+    }
+  });
+  queues[name] = queue;
+  return queue;
 }
 
 export function addDeviceToQueue(deviceId, location, queueName) {
@@ -247,7 +242,7 @@ export function addDeviceToQueue(deviceId, location, queueName) {
 }
 
 export function getDeviceQueue(deviceId, location) {
-  return deviceId ? deviceToQueue[deviceId] : deviceToQueue[location];
+  return deviceToQueue[deviceId || location];
 }
 export function getQueueById(id) {
   const name = idToQueue.get(id);

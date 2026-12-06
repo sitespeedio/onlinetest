@@ -342,7 +342,7 @@ function buildHourlyByLocation(rows) {
     if (!loc) continue;
     const t = row.hour instanceof Date ? row.hour : new Date(row.hour);
     const key = t.toISOString();
-    if (!byLocHour[loc]) byLocHour[loc] = {};
+    byLocHour[loc] ??= {};
     byLocHour[loc][key] = (byLocHour[loc][key] || 0) + (Number(row.count) || 0);
   }
   const startHour = new Date();
@@ -364,9 +364,7 @@ function buildHourlyBuckets(rows) {
   for (const row of rows) {
     const t = row.hour instanceof Date ? row.hour : new Date(row.hour);
     const key = t.toISOString();
-    if (!byHour[key]) {
-      byHour[key] = { completed: 0, failed: 0, other: 0 };
-    }
+    byHour[key] ??= { completed: 0, failed: 0, other: 0 };
     const n = Number(row.count) || 0;
     switch (row.status) {
       case 'completed': {
@@ -509,8 +507,7 @@ export async function testConnection(retries = 3, delay = 5000) {
       );
       await new Promise(resolve => setTimeout(resolve, delay));
       return testConnection(retries - 1, delay);
-    } else {
-      throw error;
     }
+    throw error;
   }
 }

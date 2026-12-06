@@ -74,8 +74,7 @@ export function isBlockedFlag(token) {
   const eq = token.indexOf('=');
   const name = eq === -1 ? token : token.slice(0, eq);
   for (const p of BLOCKED_FLAG_PATTERNS) {
-    if (name === p) return true;
-    if (name.startsWith(p + '.')) return true;
+    if (name === p || name.startsWith(p + '.')) return true;
   }
   return false;
 }
@@ -92,8 +91,8 @@ export function removeFlags(arguments_) {
       // its own value, nothing else to skip.
       const next = arguments_[index + 1];
       if (
-        !token.includes('=') &&
         typeof next === 'string' &&
+        !token.includes('=') &&
         !next.startsWith('-')
       ) {
         index++;
@@ -122,11 +121,10 @@ function isPlainObject(value) {
 
 export function safeMerge(target, ...sources) {
   for (const source of sources) {
-    if (source === null || source === undefined) continue;
-    if (typeof source !== 'object') continue;
-    for (const key of Object.keys(source)) {
+    if (source === null || source === undefined || typeof source !== 'object')
+      continue;
+    for (const [key, sourceValue] of Object.entries(source)) {
       if (DANGEROUS_KEYS.has(key)) continue;
-      const sourceValue = source[key];
       const targetValue = target[key];
       if (isPlainObject(sourceValue) && isPlainObject(targetValue)) {
         safeMerge(targetValue, sourceValue);
