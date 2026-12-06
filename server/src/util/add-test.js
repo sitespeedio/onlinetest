@@ -138,7 +138,7 @@ export async function reRunTest(request) {
       });
       return jobId;
     } catch (error) {
-      throw new Error('Could not connect to queue' + error);
+      throw new Error('Could not connect to queue' + error, { cause: error });
     }
   } else {
     throw new Error('Non existing queue ' + queueName);
@@ -265,7 +265,7 @@ export async function addTest(request) {
         error
       );
       await updateStatus(jobId, 'failed', error.message);
-      throw new Error('Could not connect to queue');
+      throw new Error('Could not connect to queue', { cause: error });
     }
 
     setConfigById(jobId, url, scriptingName, config, queueName);
@@ -360,7 +360,7 @@ export async function addTestFromAPI(
       error
     );
     await updateStatus(jobId, 'failed', error.message);
-    throw new Error('Could not connect to queue');
+    throw new Error('Could not connect to queue', { cause: error });
   }
 
   setConfigById(jobId, url, scriptingName, config, queue);
