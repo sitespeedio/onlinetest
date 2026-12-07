@@ -11,6 +11,10 @@ services:
   sitespeed.io-server:
     logging: *logging
     image: sitespeedio/server:${SITESPEED_IO_SERVER_VERSION}
+    # Node as PID 1 ignores SIGTERM, so Docker waited 10 seconds before it
+    # killed the server and the site was down that much longer on each
+    # update. With an init process, SIGTERM stops the server at once.
+    init: true
     env_file:
       - .env
     environment:
