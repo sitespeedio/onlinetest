@@ -124,6 +124,9 @@ html:
   # A text under the logo on the start page, for example what this server
   # can test. HTML is allowed, for example a link.
   intro:
+  # The placeholder of the URL field on the start page, for example a URL
+  # that the server can test. Empty shows the regex for valid test domains.
+  urlPlaceholder:
 
 # How to format dates
 dateformat: "YYYY-MM-DD HH:mm:ss"

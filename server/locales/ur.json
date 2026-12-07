@@ -84,6 +84,7 @@
   "error.apitestlocked": "یہ ٹیسٹ API کے ذریعے شامل کیا گیا تھا۔ آپ اسے ویب GUI میں تبدیل یا دوبارہ نہیں چلا سکتے۔ اس کے بجائے نیا ٹیسٹ شامل کریں۔",
   "error.urlnotvalid": "URL %s درست نہیں",
   "error.nonmatchingdomain": "URL %s ہوسٹ نیم %s کے regex سے نہیں ملا",
+  "error.domainnotallowed": "یہ سرور %s کی جانچ نہیں کر سکتا۔",
   "error.invalidkey": "غلط API key۔",
   "error.apidisabled": "API بند ہے۔ اسے چالو کرنے کے لیے سرور کنفیگریشن میں api.key سیٹ کریں۔",
   "error.missinglocation": "مقام نہیں",
