@@ -32,11 +32,15 @@ block content
               include includes/index/tabs/commandLine.pug
             else
               p.help-line #{getText('index.tab.cli.disabled')}
+              p.help-line
+                a.ext-link(href='https://www.sitespeed.io/documentation/onlinetest/' target='_blank' rel='noopener noreferrer') www.sitespeed.io/documentation/onlinetest/
           .content-tab#scripting(role='tabpanel' aria-labelledby='tab-scripting' hidden)
             if isScriptingAllowed(false)
               include includes/index/tabs/scripting.pug
             else
               p.help-line #{getText('index.tab.scripting.disabled')}
+              p.help-line
+                a.ext-link(href='https://www.sitespeed.io/documentation/onlinetest/' target='_blank' rel='noopener noreferrer') www.sitespeed.io/documentation/onlinetest/
             
       else
         .level

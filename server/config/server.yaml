@@ -60,8 +60,8 @@ maxIterations: 21
 maxQueueSize: 0
 
 # Let a user add sitespeed.io options to a test in the Command line tab of
-# the GUI. When it is off, the tab tells how to turn it on and the server
-# ignores the options. Turn it on only if you trust everyone who can use the
+# the GUI. When it is off, the tab says so and links to how to run your own
+# server, and the server ignores the options. Turn it on only if you trust everyone who can use the
 # GUI: the options can make the testrunner open URLs that do not match
 # validTestDomains. The API is not affected.
 allowCommandLine: false
