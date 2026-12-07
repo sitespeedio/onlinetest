@@ -173,8 +173,8 @@ async function buildAdminView() {
 function renderAdmin(response, view) {
   response.render('admin/index', {
     bodyId: 'index',
-    title: getText('index.title'),
-    description: getText('index.descripton'),
+    title: getText('index.pagetitle'),
+    description: getText('index.pagedescription'),
     nconf,
     getText,
     ...view
