@@ -52,7 +52,11 @@ export async function saveTest(
   ];
 
   try {
-    const result = await DatabaseHelper.getInstance().query(insert, values);
+    const result = await DatabaseHelper.getInstance().query(
+      insert,
+      values,
+      'saveTest'
+    );
     return result.rows[0].id;
   } catch (error) {
     logError('Could not save the test', error);
@@ -84,7 +88,7 @@ export async function updateStatus(id, status, reason) {
     values = [status, id];
   }
   try {
-    await DatabaseHelper.getInstance().query(update, values);
+    await DatabaseHelper.getInstance().query(update, values, 'updateStatus');
   } catch (error) {
     logError('Could not update test status by id', error);
   }
@@ -102,9 +106,11 @@ export async function getStaleActiveTestIds(graceMinutes) {
                    WHERE status = 'active'
                      AND added_date < NOW() - ($1 || ' minutes')::interval`;
   try {
-    const result = await DatabaseHelper.getInstance().query(select, [
-      String(graceMinutes)
-    ]);
+    const result = await DatabaseHelper.getInstance().query(
+      select,
+      [String(graceMinutes)],
+      'getStaleActiveTestIds'
+    );
     return result.rows.map(row => row.id);
   } catch (error) {
     logError('Could not list stale active tests', error);
@@ -124,8 +130,16 @@ export async function getLatestTests(limit, page) {
   const offset = (page - 1) * limit;
   const values = [limit, offset];
   try {
-    const result = await DatabaseHelper.getInstance().query(select, values);
-    const numberOfHits = await DatabaseHelper.getInstance().query(count);
+    const result = await DatabaseHelper.getInstance().query(
+      select,
+      values,
+      'getLatestTests'
+    );
+    const numberOfHits = await DatabaseHelper.getInstance().query(
+      count,
+      undefined,
+      'getLatestTests count'
+    );
     return { result: result.rows, count: numberOfHits.rows[0].count };
   } catch (error) {
     logError('Could not get the latest tests', error);
@@ -143,7 +157,11 @@ export async function updateLabel(id, label) {
 
   const values = [label, id];
   try {
-    const result = await DatabaseHelper.getInstance().query(update, values);
+    const result = await DatabaseHelper.getInstance().query(
+      update,
+      values,
+      'updateLabel'
+    );
     return result.rowCount;
   } catch (error) {
     logError('Could not update label for id', error);
@@ -180,7 +198,11 @@ export async function updateTest(
     id
   ];
   try {
-    const result = await DatabaseHelper.getInstance().query(update, values);
+    const result = await DatabaseHelper.getInstance().query(
+      update,
+      values,
+      'updateTest'
+    );
     return result.rows[0];
   } catch (error) {
     logError('Could not update test by id', error);
@@ -194,7 +216,11 @@ export async function getTest(id) {
   const insert = 'SELECT * FROM sitespeed_io_test_runs WHERE id = $1';
   const values = [id];
   try {
-    const result = await DatabaseHelper.getInstance().query(insert, values);
+    const result = await DatabaseHelper.getInstance().query(
+      insert,
+      values,
+      'getTest'
+    );
     return result.rows[0];
   } catch (error) {
     logError('Could not get test by id', error);
@@ -209,7 +235,11 @@ export async function getTestBrowsertime(id) {
     'SELECT browsertime_result FROM sitespeed_io_test_runs WHERE id = $1';
   const values = [id];
   try {
-    const result = await DatabaseHelper.getInstance().query(query, values);
+    const result = await DatabaseHelper.getInstance().query(
+      query,
+      values,
+      'getTestBrowsertime'
+    );
     return result.rows[0];
   } catch (error) {
     logError('Could not get the browsertime result by id', error);
@@ -223,7 +253,11 @@ export async function getTestHar(id) {
   const getHar = 'SELECT har FROM sitespeed_io_test_runs WHERE id = $1';
   const values = [id];
   try {
-    const result = await DatabaseHelper.getInstance().query(getHar, values);
+    const result = await DatabaseHelper.getInstance().query(
+      getHar,
+      values,
+      'getTestHar'
+    );
     return result.rows[0];
   } catch (error) {
     logError('Could not get the HAR by id', error);
@@ -240,7 +274,11 @@ export async function getRecentFailures(limit) {
   const select =
     "SELECT id, location, url, scripting_name, label, failed_reason, finished_date FROM sitespeed_io_test_runs WHERE status = 'failed' AND finished_date >= NOW() - INTERVAL '24 hours' ORDER BY finished_date DESC LIMIT $1";
   try {
-    const result = await DatabaseHelper.getInstance().query(select, [limit]);
+    const result = await DatabaseHelper.getInstance().query(
+      select,
+      [limit],
+      'getRecentFailures'
+    );
     return result.rows;
   } catch (error) {
     logError('Could not get recent failures', error);
@@ -255,7 +293,7 @@ export async function getRecentFailures(limit) {
 export async function isDatabaseHealthy() {
   try {
     const databaseHelper = DatabaseHelper.getInstance();
-    await databaseHelper.query('SELECT 1');
+    await databaseHelper.query('SELECT 1', undefined, 'isDatabaseHealthy');
     return true;
   } catch {
     return false;
@@ -416,25 +454,33 @@ export async function getStatistics() {
         `SELECT status, COUNT(*)::int AS count
            FROM sitespeed_io_test_runs
           WHERE added_date >= NOW() - INTERVAL '1 hour'
-          GROUP BY status`
+          GROUP BY status`,
+        undefined,
+        'getStatistics'
       ),
       databaseHelper.query(
         `SELECT status, COUNT(*)::int AS count
            FROM sitespeed_io_test_runs
           WHERE added_date >= NOW() - INTERVAL '24 hours'
-          GROUP BY status`
+          GROUP BY status`,
+        undefined,
+        'getStatistics'
       ),
       databaseHelper.query(
         `SELECT status, COUNT(*)::int AS count
            FROM sitespeed_io_test_runs
           WHERE added_date >= NOW() - INTERVAL '7 days'
-          GROUP BY status`
+          GROUP BY status`,
+        undefined,
+        'getStatistics'
       ),
       databaseHelper.query(
         `SELECT status, COUNT(*)::int AS count
            FROM sitespeed_io_test_runs
           WHERE added_date >= NOW() - INTERVAL '30 days'
-          GROUP BY status`
+          GROUP BY status`,
+        undefined,
+        'getStatistics'
       ),
       databaseHelper.query(
         `SELECT date_trunc('hour', added_date) AS hour,
@@ -444,7 +490,9 @@ export async function getStatistics() {
            FROM sitespeed_io_test_runs
           WHERE added_date >= NOW() - INTERVAL '24 hours'
           GROUP BY hour, location, status
-          ORDER BY hour`
+          ORDER BY hour`,
+        undefined,
+        'getStatistics'
       )
     ]);
     statsCache = {
@@ -474,7 +522,9 @@ const REQUIRED_COLUMNS = [
 
 export async function checkDatabaseSchema() {
   const result = await DatabaseHelper.getInstance().query(
-    "SELECT column_name, data_type FROM information_schema.columns WHERE table_name = 'sitespeed_io_test_runs'"
+    "SELECT column_name, data_type FROM information_schema.columns WHERE table_name = 'sitespeed_io_test_runs'",
+    undefined,
+    'checkDatabaseSchema'
   );
   const types = new Map(
     result.rows.map(row => [row.column_name, row.data_type])
@@ -493,7 +543,11 @@ export async function testConnection(retries = 3, delay = 5000) {
   const test = 'SELECT 1 FROM sitespeed_io_test_runs';
   try {
     const databaseHelper = DatabaseHelper.getInstance();
-    const result = await databaseHelper.query(test);
+    const result = await databaseHelper.query(
+      test,
+      undefined,
+      'testConnection'
+    );
     return result.rows[0];
   } catch (error) {
     logError(
