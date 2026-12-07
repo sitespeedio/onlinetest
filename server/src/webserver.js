@@ -71,12 +71,17 @@ function setupExpressServer() {
   app.use(responseTime());
 
   app.use((request, response, next) => {
-    if (request.path === '/metrics') {
+    // The Docker healthcheck loads the start page every few seconds. Do not
+    // count it as traffic.
+    if (request.path === '/metrics' || request.get('x-healthcheck')) {
       return next();
     }
     const end = httpRequestDuration.startTimer();
     response.on('finish', () => {
-      const route = request.route?.path || normalizeRoute(request.path);
+      // A route in a router does not have the path of the router
+      const route = request.route
+        ? request.baseUrl + request.route.path
+        : normalizeRoute(new URL(request.originalUrl, 'http://x').pathname);
       const labels = {
         method: request.method,
         route,
