@@ -154,6 +154,12 @@ export function setupStatic(app) {
     })
   );
 
+  // Browsers and crawlers ask for /favicon.ico when a page has no icon link,
+  // for example the JSON from the API.
+  app.get('/favicon.ico', (request, response) => {
+    response.redirect(301, nconf.get('html:favicon-32:path'));
+  });
+
   app.get('/sitespeed-help.json', (request, response) => {
     response.type('application/json').send(getFilteredHelp());
   });
