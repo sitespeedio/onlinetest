@@ -23,12 +23,36 @@ dotenv.config({
 
 const defaultConfig = getBaseFilePath('./config/server.yaml');
 
+// Map each lower case key path (html_uselighthouse) to its name in
+// server.yaml (html_useLighthouse).
+function getKeyNames(config, prefix = '') {
+  const names = new Map();
+  const entries = Object.entries(config ?? {});
+  for (const [key, value] of entries) {
+    const name = prefix + key;
+    names.set(name.toLowerCase(), name);
+    if (!value || typeof value !== 'object' || Array.isArray(value)) continue;
+    const childNames = getKeyNames(value, name + '_');
+    for (const [lowerCase, original] of childNames) {
+      names.set(lowerCase, original);
+    }
+  }
+  return names;
+}
+
+const keyNames = getKeyNames(loadYaml(fs.readFileSync(defaultConfig, 'utf8')));
+
 nconf.argv();
 
+// nconf makes the name of each variable lower case, but some keys in
+// server.yaml have upper case letters. Give the variable the name of the
+// key, so that each setting in server.yaml can come from .env
+// (HTML_USELIGHTHOUSE=true).
 nconf.env({
   parseValues: true,
   separator: '_',
-  lowerCase: true
+  lowerCase: true,
+  transform: ({ key, value }) => ({ key: keyNames.get(key) ?? key, value })
 });
 
 const configFile = nconf.get('config')
