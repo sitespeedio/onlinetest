@@ -95,8 +95,9 @@ sitespeed.io --api.hostname 127.0.0.1 --api.location default --api.key YOUR_SECR
 The required parameters are:
 * `--api.hostname` — the hostname of your server, without `http://`. The port is 3000 by default. If the server uses HTTPS, add `--api.port 443`.
 * `--api.location` — the testrunner location name (e.g. `default`)
-* `--api.testType` — one of `desktop`, `emulatedMobile`, or `android`
 * `--api.key` — the key configured on the server (see [Secure the API with a key](#secure-the-api-with-a-key))
+
+`--api.testType` (`desktop`, `emulatedMobile` or `android`) is optional. Without it, sitespeed.io sets the type from your options: `--mobile` is `emulatedMobile`, `--android` is `android`, and else it is `desktop`.
 
 You can pass any normal sitespeed.io flags (like `-b`, `-n`, `--slug`, `--browsertime.*`, etc.) and they will be forwarded to the test runner.
 
