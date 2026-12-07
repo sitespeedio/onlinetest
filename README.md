@@ -209,6 +209,20 @@ ADMIN_BASICAUTH_PASSWORD=CHANGE_ME_ADMIN_PASSWORD
 ### Multiple locations
 You can run test runners on different machines, each with a unique `location.name` in the [testrunner configuration](https://github.com/sitespeedio/onlinetest/blob/main/testrunner/config/testrunner.yaml). The server automatically aggregates all connected runners and shows their locations in the GUI. This is useful for testing from different geographic locations or on different device types (desktop, mobile, Android). See [PRODUCTION.md](deploy/PRODUCTION.md) for multi-server setup details.
 
+### Monitor the server
+The server has Prometheus metrics at `/metrics`: the connected testrunners per location, the waiting and running tests, the added, completed and failed tests, HTTP and database response times, and the memory and CPU of the server. Let Prometheus read them, for example in the Docker network of the server:
+
+```yaml
+scrape_configs:
+  - job_name: onlinetest
+    static_configs:
+      - targets: ['sitespeed.io-server:3000']
+```
+
+[grafana/onlinetest.json](grafana/onlinetest.json) is a Grafana dashboard for the metrics. Import it in Grafana and choose your Prometheus data source. Alert when `test_runners_connected` is 0 for a location (no testrunner can run its tests) and when `tests_failed_total` grows fast (for example a broken sitespeed.io Docker image).
+
+Everyone who can open the server can read `/metrics`. On a public server, block `/metrics` in your proxy.
+
 ## Using Node.js
 
 If you want to run the server and testrunner directly with Node.js (useful for development), you run the dependencies in Docker and the server/testrunner on your host.

@@ -94,7 +94,7 @@ export const testsFailedTotal = new Counter({
 // Infrastructure metrics
 export const testRunnersConnected = new Gauge({
   name: 'test_runners_connected',
-  help: 'Number of currently connected test runners',
+  help: 'Number of connected test runners per location',
   labelNames: ['location'],
   registers: [register]
 });

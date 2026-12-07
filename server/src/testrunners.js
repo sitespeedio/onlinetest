@@ -1,6 +1,11 @@
 import { getLogger } from '@sitespeed.io/log';
 
-import { testRunnersConnected } from './metrics.js';
+import {
+  testRunnersConnected,
+  testsSubmittedTotal,
+  testsCompletedTotal,
+  testsFailedTotal
+} from './metrics.js';
 
 const logger = getLogger('sitespeedio.server');
 
@@ -66,10 +71,20 @@ function removeByHostname(hostnameToRemove) {
   delete testRunners[hostnameToRemove];
 }
 
+// Keep a location at 0 when its last testrunner goes away, so that the
+// metric shows it and an alert can fire on 0.
+const knownLocations = new Set();
+
 function updateTestRunnerMetrics() {
   testRunnersConnected.reset();
   for (const runner of Object.values(testRunners)) {
-    testRunnersConnected.set({ location: runner.name }, 1);
+    knownLocations.add(runner.name);
+  }
+  for (const location of knownLocations) {
+    testRunnersConnected.set({ location }, 0);
+  }
+  for (const runner of Object.values(testRunners)) {
+    testRunnersConnected.inc({ location: runner.name });
   }
 }
 
@@ -119,10 +134,27 @@ function warnOnQueueCollision(incoming) {
   }
 }
 
+// Prometheus only sees an increase from the second value of a counter, so
+// the first test after a start would not count. Start the test counters
+// at 0 for each test that the testrunner can run.
+function startTestCounters(config) {
+  const setups = config.setup || [];
+  for (const setup of setups) {
+    const browsers = setup.browsers || [];
+    for (const browser of browsers) {
+      const labels = { test_type: setup.type, browser, location: config.name };
+      testsSubmittedTotal.inc(labels, 0);
+      testsCompletedTotal.inc(labels, 0);
+      testsFailedTotal.inc(labels, 0);
+    }
+  }
+}
+
 export function addTestRunner(config) {
   warnOnQueueCollision(config);
   mergeByHostname(testRunners, config);
   updateTestRunnerMetrics();
+  startTestCounters(config);
 }
 
 export function removeTestRunner(config) {
