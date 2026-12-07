@@ -4,7 +4,8 @@
 meta(charset='utf-8')
 meta(name='viewport' content='width=device-width, initial-scale=1')
 meta(name='color-scheme' content='light dark')
-title #{title}
+block title
+  title #{title}
 link(rel='preload' as='font' type='font/woff2' href=fontPreload crossorigin)
 if (theme === 'memphis')
   link(rel='preload' as='font' type='font/woff2' href='/fonts/archivo-black-400.woff2' crossorigin)

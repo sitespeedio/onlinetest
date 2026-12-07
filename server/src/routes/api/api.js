@@ -169,10 +169,11 @@ api.get('/status/:testId', async function (request, response) {
   logger.debug(`Status of job ${id} is ${status}`);
   let message = '';
   let resultUrl;
+  let placeInQueue;
   switch (status) {
     case 'waiting': {
       const count = await workQueue.count();
-      let placeInQueue = 1;
+      placeInQueue = 1;
       if (count > 1) {
         const jobs = await workQueue.getWaiting(0, 100);
         for (let job of jobs) {
@@ -220,6 +221,7 @@ api.get('/status/:testId', async function (request, response) {
     url: testConfig.url,
     scriptingName: testConfig.scriptingName,
     message: message,
+    placeInQueue,
     result: resultUrl || ''
   });
 });

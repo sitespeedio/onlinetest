@@ -96,21 +96,36 @@ function renderResults(results) {
   document.getElementById('iteration-results').hidden = false;
 }
 
-function renderProgress(status, logs, testName) {
+// The host is shorter than the URL and tells two tabs apart.
+function getTitle(testName) {
+  try {
+    return new URL(testName).host + ' – sitespeed.io';
+  } catch {
+    return testName + ' – sitespeed.io';
+  }
+}
+
+function renderProgress(status, logs, testName, placeInQueue) {
   const progress = parseProgress(logs);
   let step = 'starting';
   let stage = 'Starting the test';
+  let titleStage = 'Starting';
   if (status === 'waiting') {
     step = 'queued';
     stage = 'Waiting in the queue';
+    titleStage = placeInQueue > 1 ? 'Queued #' + placeInQueue : 'Queued';
   } else if (progress.report) {
     step = 'report';
     stage = 'Building the report';
+    titleStage = 'Report';
   } else if (progress.iteration > 0) {
     step = 'testing';
     stage = progress.iterations > 0
       ? 'Iteration ' + progress.iteration + ' of ' + progress.iterations
       : 'Iteration ' + progress.iteration;
+    titleStage = progress.iterations > 0
+      ? progress.iteration + '/' + progress.iterations
+      : 'Testing';
   }
   renderSteps(step);
   renderResults(progress.results);
@@ -123,20 +138,18 @@ function renderProgress(status, logs, testName) {
   bar.hidden = step !== 'testing' && step !== 'report';
   bar.value = progress.report ? 1 : progress.completed / (progress.iterations || 1);
 
-  document.title = (step === 'testing' && progress.iterations > 0
-    ? '(' + progress.iteration + '/' + progress.iterations + ') '
-    : '') + testName;
+  document.title = titleStage + ' · ' + getTitle(testName);
 }
 
 // When the tab is hidden, stay on this page until the user comes back,
 // so the finished state is visible in the tab title.
-function finish(url) {
+function finish(url, failed, testName) {
   if (document.visibilityState === 'visible') {
     window.location.href = url;
     return;
   }
   resultUrl = url;
-  document.title = '✓ ' + document.title.replace(/^\(\d+\/\d+\) /, '');
+  document.title = (failed ? '✗ Failed · ' : '✓ Done · ') + getTitle(testName);
 }
 
 function worker() {
@@ -174,7 +187,7 @@ function worker() {
       });
       if (atBottom) messageElement.scrollTop = messageElement.scrollHeight;
     }
-    renderProgress(serverResponse.status, serverResponse.logs, testName);
+    renderProgress(serverResponse.status, serverResponse.logs, testName, serverResponse.placeInQueue);
     if (serverResponse.status === 'waiting') {
       document.getElementById('title').textContent = "Waiting to run tests " + testName;
       document.getElementById('message').textContent = serverResponse.message;
@@ -185,7 +198,7 @@ function worker() {
     }
     else if (serverResponse.status === 'completed' || serverResponse.status === 'failed') {
       if (serverResponse.result) {
-          finish(serverResponse.result);
+          finish(serverResponse.result, serverResponse.status === 'failed', testName);
       } else location.reload();
       return;
     }
