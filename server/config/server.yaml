@@ -127,6 +127,9 @@ html:
   # The placeholder of the URL field on the start page, for example a URL
   # that the server can test. Empty shows the regex for valid test domains.
   urlPlaceholder:
+  # The image that chat and social media show in a link preview. Use an
+  # absolute URL, because the server does not know its public address.
+  ogImage:
 
 # How to format dates
 dateformat: "YYYY-MM-DD HH:mm:ss"
