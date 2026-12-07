@@ -2,6 +2,20 @@
 
 This changelog combines the server and testrunner changes. The changelog do [semantic versioning](https://semver.org).
 
+## 7.6.0 - 2026-12-07
+
+### Added
+* You can set each setting in `server.yaml` in `.env`. Write the path of the key in upper case, with `_` between the parts, for example `HTML_USELIGHTHOUSE=true` for `html.useLighthouse: true`. Before, a setting with an upper case letter in its name could not come from `.env`, so a Docker install had to mount its own copy of `server.yaml` to turn on, for example, Lighthouse [#332](https://github.com/sitespeedio/onlinetest/pull/332).
+* The title of the page you see while a test runs now shows the host and the step: `Queued #4`, `Starting`, `3/5` for the iterations and `Report`. People keep that page open in a background tab, and before, the tab showed only the URL. `/api/status` now also returns `placeInQueue` as a number when the test waits in the queue [#335](https://github.com/sitespeedio/onlinetest/pull/335).
+
+### Changed
+* The start page has a shorter title and description that say what a test measures, and every page has Open Graph tags, so a link in chat or on social media gets a preview. The old title did not name sitespeed.io and was cut off in search results. The new texts are in English only: the other languages keep their translations [#334](https://github.com/sitespeedio/onlinetest/pull/334).
+* The search, 404 and 500 pages say in their title that they belong to sitespeed.io [#335](https://github.com/sitespeedio/onlinetest/pull/335).
+
+### Fixed
+* The admin page and the error page had an empty title. The admin page asked for texts that do not exist [#334](https://github.com/sitespeedio/onlinetest/pull/334). The error page now uses the error message as its title [#335](https://github.com/sitespeedio/onlinetest/pull/335).
+* A test that failed while its tab was in the background showed the same ✓ in the tab title as a test that passed. It now shows ✗ Failed [#335](https://github.com/sitespeedio/onlinetest/pull/335).
+
 ## 7.5.0 - 2026-12-06
 
 ### Added
