@@ -2,6 +2,16 @@
 
 This changelog combines the server and testrunner changes. The changelog do [semantic versioning](https://semver.org).
 
+## 7.8.0 - 2026-12-07
+
+### Added
+* A Grafana dashboard for the Prometheus metrics of the server, in `grafana/onlinetest.json`: the testrunners per location, the waiting and running tests, the added, completed and failed tests, and the health of the server. The README tells how to let Prometheus read `/metrics` and what to alert on. Everyone who can open the server can read `/metrics`, so block it in your proxy on a public server [#344](https://github.com/sitespeedio/onlinetest/pull/344).
+
+### Fixed
+* The server stopped 10 seconds late on each update, so the site was down that much longer. Node.js ran as PID 1 in the container, which ignores SIGTERM, and Docker waited before it killed it. The server container now has an init process, and the server stops at once [#342](https://github.com/sitespeedio/onlinetest/pull/342).
+* A test that was running when the testrunner restarted failed instead of running again. Bull gave the test to the new testrunner, but the container of the first try still had the same name, so Docker did not start the test (exit code 125). The testrunner now removes a leftover container with the same name first. The failure reason also showed Docker's "Run 'docker run --help'" line instead of the error; it now shows the error [#343](https://github.com/sitespeedio/onlinetest/pull/343).
+* `test_runners_connected` was 1 for a location with any number of testrunners, and disappeared when the last one stopped. It now counts the testrunners per location and shows 0 when none is left, so you can alert on it. The test counters start at 0 when a testrunner registers, so that Prometheus also counts the first test after a restart [#344](https://github.com/sitespeedio/onlinetest/pull/344).
+
 ## 7.7.0 - 2026-12-07
 
 ### Added
