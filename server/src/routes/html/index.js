@@ -105,6 +105,9 @@ index.post('/', async (request, response) => {
 });
 
 index.post('/update', async (request, response) => {
+  if (nconf.get('allowLabelEdit') === false) {
+    return response.sendStatus(403);
+  }
   const id = request.body.id;
   const label = request.body.label;
   try {
