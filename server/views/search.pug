@@ -24,7 +24,8 @@ block content
             .control
               input.input(type='text' name='label' id='rerunTestLabel' maxlength='100' placeholder='Enter label')
       footer.modal-card-foot
-        button.button.is-success#updateLabel(type='button') #{getText('edit.button.save')}
+        if nconf.get('allowLabelEdit') !== false
+          button.button.is-success#updateLabel(type='button') #{getText('edit.button.save')}
         button.button.is-success#confirmRerun(type='button') #{getText('edit.button.rerun')}
         button.button#cancelRerun(type='button') #{getText('edit.button.cancel')}
 

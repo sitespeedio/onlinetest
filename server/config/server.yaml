@@ -66,6 +66,12 @@ maxQueueSize: 0
 # validTestDomains. The API is not affected.
 allowCommandLine: false
 
+# Let a user change the label of a test on the search page. Everyone can see
+# the labels and change the label of every test that was added in the GUI,
+# so turn it off on a public server. A user can still give a label to a new
+# test and to a rerun.
+allowLabelEdit: true
+
 # Remove old test data from PostgreSQL once a day. Every test stores its HAR
 # and browsertime result there, so the database grows without this. The
 # result files in SeaweedFS expire after 30 days.
@@ -118,6 +124,9 @@ html:
   # A text under the logo on the start page, for example what this server
   # can test. HTML is allowed, for example a link.
   intro:
+  # The placeholder of the URL field on the start page, for example a URL
+  # that the server can test. Empty shows the regex for valid test domains.
+  urlPlaceholder:
 
 # How to format dates
 dateformat: "YYYY-MM-DD HH:mm:ss"

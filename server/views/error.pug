@@ -16,5 +16,8 @@ block content
           pre.message-body#logs #{logs.join('\n')}
         if message
           p.message-body #{message}
+      if showIntro && nconf.get('html:intro')
+        //- The intro tells what this server can test, and why.
+        p.start-intro!= nconf.get('html:intro')
       p.has-text-centered
         a.button.is-primary.is-medium(href='/') #{getText('index.button.backtostart')}

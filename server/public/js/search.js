@@ -67,11 +67,15 @@ function reRunTest(id, url, label) {
     e.preventDefault();
     document.getElementById("rerunForm").submit();
   };
-  document.getElementById("updateLabel").onclick = function (e) {
-    e.preventDefault();
-    document.getElementById("rerunForm").action = '/update';
-    document.getElementById("rerunForm").submit();
-  };
+  // The server can turn off the button with allowLabelEdit: false
+  const updateLabelButton = document.getElementById("updateLabel");
+  if (updateLabelButton) {
+    updateLabelButton.onclick = function (e) {
+      e.preventDefault();
+      document.getElementById("rerunForm").action = '/update';
+      document.getElementById("rerunForm").submit();
+    };
+  }
 }
 
 function closeRerunModal() {

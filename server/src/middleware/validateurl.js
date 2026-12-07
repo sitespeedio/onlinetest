@@ -49,10 +49,10 @@ function checkURL(request, next, checkDomain) {
           url
         );
         request.inputValidationError = getText(
-          'error.nonmatchingdomain',
-          url,
-          testDomain
+          'error.domainnotallowed',
+          urlObject.hostname
         );
+        request.domainNotAllowed = true;
 
         return next();
       }
