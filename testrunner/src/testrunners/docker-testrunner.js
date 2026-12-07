@@ -231,6 +231,10 @@ async function runDocker(
 ) {
   let exitCode = 0;
   let failedReason;
+  // When the testrunner restarts during a test, the test runs again with the
+  // same container name, and the first container can still run. Docker then
+  // does not start the test.
+  await execa('docker', ['rm', '--force', containerName]).catch(() => {});
   try {
     const process = execa('docker', parameters, {
       timeout: getTestTimeout() * 60 * 1000
@@ -279,7 +283,8 @@ function buildFailedReason(error) {
   const tail = (error.stderr || '')
     .split('\n')
     .map(line => line.trim())
-    .findLast(Boolean);
+    // Docker writes the error and then a line about docker run --help
+    .findLast(line => line && !line.includes('docker run --help'));
   let reason = `Test runner exited with code ${error.exitCode}`;
   if (tail) reason += `: ${tail}`;
   if (reason.length > 500) reason = reason.slice(0, 497) + '...';
