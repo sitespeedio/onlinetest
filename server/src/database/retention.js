@@ -43,9 +43,11 @@ export async function removeOldTestData() {
     let total = 0;
     let count;
     do {
-      ({ rowCount: count } = await DatabaseHelper.getInstance().query(query, [
-        days
-      ]));
+      ({ rowCount: count } = await DatabaseHelper.getInstance().query(
+        query,
+        [days],
+        'removeOldTestData'
+      ));
       total += count;
     } while (count === BATCH_SIZE);
 

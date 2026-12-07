@@ -42,7 +42,7 @@ export default class DatabaseHelper {
    * Helper function to query the datanase. Will automatically
    * mesure the time the query takes and log it to the query log.
    */
-  query(text, parameters) {
+  query(text, parameters, name) {
     const start = Date.now();
     return this.pool.query(text, parameters).then(result => {
       const duration = Date.now() - start;
@@ -52,7 +52,9 @@ export default class DatabaseHelper {
         duration,
         result.rowCount
       );
-      const queryLabel = text.split(' ').slice(0, 3).join(' ');
+      // The name tells which query it is. The first words of the SQL are
+      // the same for many queries, for example SELECT * FROM.
+      const queryLabel = name ?? text.split(' ').slice(0, 3).join(' ');
       databaseQueryDuration.observe({ query: queryLabel }, duration / 1000);
       this.updatePoolMetrics();
       return result;

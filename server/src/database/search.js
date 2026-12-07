@@ -41,10 +41,15 @@ export async function getTestByText(text, limit, page) {
   try {
     const numberOfHits = await DatabaseHelper.getInstance().query(
       count,
-      parameters
+      parameters,
+      'getTestByText count'
     );
     parameters.push(limit, offset);
-    const result = await DatabaseHelper.getInstance().query(select, parameters);
+    const result = await DatabaseHelper.getInstance().query(
+      select,
+      parameters,
+      'getTestByText'
+    );
     return { result: result.rows, count: numberOfHits.rows[0].count };
   } catch (error) {
     logger.error('Could not get test by text ', error);
