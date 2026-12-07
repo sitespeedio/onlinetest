@@ -84,6 +84,7 @@
   "error.apitestlocked": "এই টেস্টটি API দিয়ে যোগ করা হয়েছে। ওয়েব GUI থেকে এটি পরিবর্তন বা আবার চালানো যাবে না। এর বদলে একটি নতুন টেস্ট যোগ করুন।",
   "error.urlnotvalid": "URL %s বৈধ নয়",
   "error.nonmatchingdomain": "URL %s হোস্টনেম %s-এর regex মেলে না",
+  "error.domainnotallowed": "এই সার্ভার %s পরীক্ষা করতে পারে না।",
   "error.invalidkey": "অবৈধ API key।",
   "error.apidisabled": "API বন্ধ আছে। চালু করতে সার্ভার কনফিগারেশনে api.key সেট করুন।",
   "error.missinglocation": "অবস্থান",
