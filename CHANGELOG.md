@@ -2,6 +2,21 @@
 
 This changelog combines the server and testrunner changes. The changelog do [semantic versioning](https://semver.org).
 
+## 7.7.0 - 2026-12-07
+
+### Added
+* `allowLabelEdit: false` (`ALLOWLABELEDIT=false`) stops users from changing the label of a test on the search page. Everyone could change the label of every test that was added in the web GUI, and everyone sees the labels, so on a public server a stranger could write anything over other people's tests. Users can still give a label to a new test and to a rerun. The default is unchanged [#337](https://github.com/sitespeedio/onlinetest/pull/337).
+* `html.urlPlaceholder` (`HTML_URLPLACEHOLDER`) sets the placeholder of the URL field on the start page, for example a URL that the server can test. Without it, the field shows the regex in `validTestDomains` as before [#336](https://github.com/sitespeedio/onlinetest/pull/336).
+* `html.ogImage` (`HTML_OGIMAGE`) adds an image to the link preview in chat and on social media. Use an absolute URL: the server does not know its public address behind a proxy [#341](https://github.com/sitespeedio/onlinetest/pull/341).
+* The server answers `/robots.txt` and keeps search engines away from the search page, the results, the admin page and the API. Before, they could index tests that the server removes after some days [#339](https://github.com/sitespeedio/onlinetest/pull/339).
+
+### Changed
+* When a user tries a URL that the server cannot test, the error now says "This server can't test example.com." and shows the start page intro under it, so the user sees why and what to do instead. Before, it showed the regex in `validTestDomains`, also in the page title. The new text is in all languages [#336](https://github.com/sitespeedio/onlinetest/pull/336).
+* The Command line and Scripting tabs, when they are turned off, now tell the user what the feature does and that it works when you run your own server, with a link to the documentation. Before, they told every visitor which setting in `server.yaml` turns them on. The CrUX choice no longer says that it needs a key in the sitespeed.io configuration. Only the English texts changed [#338](https://github.com/sitespeedio/onlinetest/pull/338).
+
+### Fixed
+* The running page linked to five icons that do not exist, so the tab of a running test had no icon. It now uses the same icons as the other pages, also when you set your own. `/favicon.ico` was a 404 and now redirects to the icon [#340](https://github.com/sitespeedio/onlinetest/pull/340).
+
 ## 7.6.0 - 2026-12-07
 
 ### Added
