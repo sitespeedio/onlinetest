@@ -994,8 +994,8 @@
     },
     {
       "type": "timeseries",
-      "title": "Database query time (95th percentile)",
-      "description": "95 % of the PostgreSQL queries of each type are faster than this.",
+      "title": "Database query time (average)",
+      "description": "The average time of each database query, by the name of the query in the server code. The name is the function that runs the query, for example getTest or saveTest.",
       "id": 17,
       "datasource": {
         "type": "prometheus",
@@ -1003,7 +1003,7 @@
       },
       "gridPos": {
         "h": 8,
-        "w": 12,
+        "w": 8,
         "x": 0,
         "y": 34
       },
@@ -1013,7 +1013,7 @@
             "type": "prometheus",
             "uid": "${datasource}"
           },
-          "expr": "histogram_quantile(0.95, sum by (le, query) (rate(db_query_duration_seconds_bucket{job=\"$job\"}[$__rate_interval])))",
+          "expr": "sum by (query) (rate(db_query_duration_seconds_sum{job=\"$job\"}[$__rate_interval])) / (sum by (query) (rate(db_query_duration_seconds_count{job=\"$job\"}[$__rate_interval])) > 0)",
           "legendFormat": "{{query}}",
           "refId": "A"
         }
@@ -1021,6 +1021,65 @@
       "fieldConfig": {
         "defaults": {
           "unit": "s",
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 1,
+            "fillOpacity": 0,
+            "showPoints": "never",
+            "spanNulls": true,
+            "stacking": {
+              "mode": "none",
+              "group": "A"
+            }
+          },
+          "color": {
+            "mode": "palette-classic"
+          },
+          "min": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "type": "timeseries",
+      "title": "Database queries in the last hour",
+      "description": "How many times the server ran each database query in the hour before each point in time. It shows what keeps the database busy.",
+      "id": 22,
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 8,
+        "x": 8,
+        "y": 34
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "expr": "round(sum by (query) (increase(db_query_duration_seconds_count{job=\"$job\"}[1h])))",
+          "legendFormat": "{{query}}",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
           "custom": {
             "drawStyle": "line",
             "lineWidth": 1,
@@ -1062,8 +1121,8 @@
       },
       "gridPos": {
         "h": 8,
-        "w": 12,
-        "x": 12,
+        "w": 8,
+        "x": 16,
         "y": 34
       },
       "targets": [
