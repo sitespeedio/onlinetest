@@ -44,7 +44,7 @@ index.get('/', async function (request, response) {
     });
   } catch {
     response.render('500', {
-      title: '500: Something is broken?',
+      title: '500: Something is broken? – sitespeed.io',
       description: '500',
       message: 'The queue system is down, check your logs',
       nconf,
