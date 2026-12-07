@@ -158,6 +158,24 @@ export function setupStatic(app) {
     response.type('application/json').send(getFilteredHelp());
   });
 
+  // The tests are removed after some time, and the admin page and the API
+  // are not for search engines.
+  app.get('/robots.txt', (request, response) => {
+    response
+      .type('text/plain')
+      .send(
+        [
+          'User-agent: *',
+          'Disallow: /search/',
+          'Disallow: /result/',
+          'Disallow: /admin/',
+          'Disallow: /api/',
+          'Disallow: /compare-redirect',
+          ''
+        ].join('\n')
+      );
+  });
+
   if (!nconf.get('html:extras:path')) {
     return;
   }
