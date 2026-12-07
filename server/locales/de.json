@@ -84,6 +84,7 @@
   "error.apitestlocked": "Dieser Test wurde über die API hinzugefügt. Du kannst ihn in der Weboberfläche nicht ändern oder erneut ausführen. Füge stattdessen einen neuen Test hinzu.",
   "error.urlnotvalid": "Die URL %s ist keine valide URL",
   "error.nonmatchingdomain": "Die URL %s passt nicht zum konfigurierten regex für den Hostnamen %s",
+  "error.domainnotallowed": "Dieser Server kann %s nicht testen.",
   "error.invalidkey": "Ungültiger API-Schlüssel.",
   "error.apidisabled": "Die API ist deaktiviert. Setzen Sie api.key in der Serverkonfiguration, um sie zu aktivieren.",
   "error.missinglocation": "Fehlender Ort",

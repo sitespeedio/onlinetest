@@ -84,6 +84,7 @@
   "error.apitestlocked": "यह टेस्ट API से जोड़ा गया था। आप इसे वेब GUI में बदल या दोबारा नहीं चला सकते। इसके बजाय एक नया टेस्ट जोड़ें।",
   "error.urlnotvalid": "URL %s वैध नहीं है",
   "error.nonmatchingdomain": "URL %s होस्टनेम %s regex से नहीं मिला",
+  "error.domainnotallowed": "यह सर्वर %s का परीक्षण नहीं कर सकता।",
   "error.invalidkey": "अमान्य API key।",
   "error.apidisabled": "API बंद है। इसे चालू करने के लिए सर्वर कॉन्फ़िगरेशन में api.key सेट करें।",
   "error.missinglocation": "लोकेशन",

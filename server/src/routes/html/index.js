@@ -60,6 +60,7 @@ index.post(
     if (request.inputValidationError) {
       return response.render('error', {
         message: request.inputValidationError,
+        showIntro: request.domainNotAllowed,
         nconf,
         getText
       });
