@@ -340,8 +340,8 @@
     },
     {
       "type": "timeseries",
-      "title": "Tests per hour",
-      "description": "Tests that users added, and tests that completed or failed, per hour. The server starts the counters at 0 when it restarts; the graph handles that.",
+      "title": "Tests in the last hour",
+      "description": "Tests that users added, and tests that completed or failed, in the hour before each point in time. The server starts the counters at 0 when it restarts; the graph handles that.",
       "id": 6,
       "datasource": {
         "type": "prometheus",
@@ -359,7 +359,7 @@
             "type": "prometheus",
             "uid": "${datasource}"
           },
-          "expr": "sum(rate(tests_submitted_total{job=\"$job\"}[$__rate_interval])) * 3600",
+          "expr": "round(sum(increase(tests_submitted_total{job=\"$job\"}[1h])))",
           "legendFormat": "Added",
           "refId": "A"
         },
@@ -368,7 +368,7 @@
             "type": "prometheus",
             "uid": "${datasource}"
           },
-          "expr": "sum(rate(tests_completed_total{job=\"$job\"}[$__rate_interval])) * 3600",
+          "expr": "round(sum(increase(tests_completed_total{job=\"$job\"}[1h])))",
           "legendFormat": "Completed",
           "refId": "B"
         },
@@ -377,7 +377,7 @@
             "type": "prometheus",
             "uid": "${datasource}"
           },
-          "expr": "sum(rate(tests_failed_total{job=\"$job\"}[$__rate_interval])) * 3600",
+          "expr": "round(sum(increase(tests_failed_total{job=\"$job\"}[1h])))",
           "legendFormat": "Failed",
           "refId": "C"
         }
@@ -544,8 +544,8 @@
     },
     {
       "type": "timeseries",
-      "title": "Tests per location and browser",
-      "description": "Finished tests per hour, per location and browser.",
+      "title": "Tests in the last hour per location and browser",
+      "description": "Finished tests in the hour before each point in time, per location and browser.",
       "id": 9,
       "datasource": {
         "type": "prometheus",
@@ -563,7 +563,7 @@
             "type": "prometheus",
             "uid": "${datasource}"
           },
-          "expr": "(sum by (location, browser) (rate(tests_completed_total{job=\"$job\"}[$__rate_interval])) + sum by (location, browser) (rate(tests_failed_total{job=\"$job\"}[$__rate_interval]))) * 3600",
+          "expr": "round(sum by (location, browser) (increase(tests_completed_total{job=\"$job\"}[1h])) + sum by (location, browser) (increase(tests_failed_total{job=\"$job\"}[1h])))",
           "legendFormat": "{{location}} {{browser}}",
           "refId": "A"
         }
