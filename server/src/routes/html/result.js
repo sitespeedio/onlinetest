@@ -12,6 +12,12 @@ import { getTest } from '../../database/index.js';
 export const result = Router();
 const logger = getLogger('sitespeedio.server');
 
+// The host is shorter than the URL and tells two tabs apart.
+function getTitle(url, scriptingName) {
+  const name = URL.canParse(url) ? new URL(url).host : scriptingName;
+  return `${name} – sitespeed.io`;
+}
+
 result.get('/:id', async function (request, response) {
   const id = request.params.id;
   const workQueue = getQueueById(id);
@@ -96,6 +102,7 @@ result.get('/:id', async function (request, response) {
       response.header('Pragma', 'no-cache');
       response.header('Expires', 0);
       return response.render('running', {
+        title: getTitle(testConfig.url, testConfig.scriptingName),
         status: stalled ? 'stalled' : status,
         message,
         id: id,
@@ -149,6 +156,7 @@ result.get('/:id', async function (request, response) {
   response.header('Pragma', 'no-cache');
   response.header('Expires', 0);
   return response.render('running', {
+    title: getTitle(testResult.url, testResult.scripting_name),
     status: testResult.status,
     message: '',
     id: id,
