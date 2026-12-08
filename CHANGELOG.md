@@ -2,6 +2,13 @@
 
 This changelog combines the server and testrunner changes. The changelog do [semantic versioning](https://semver.org).
 
+## 7.8.1 - 2026-12-08
+
+### Fixed
+* The HTTP metrics labelled a route without the path of its router, so the start page, the search page and the admin page were all `/`, and a result was `/:id`. Routes now have their full path, for example `/search/` and `/result/:id`. The Docker healthcheck loads the start page every 5 seconds and was counted as traffic, so on a server with few visitors the HTTP graphs showed almost only the healthcheck. The healthcheck now sends a header, and the server does not count those requests [#346](https://github.com/sitespeedio/onlinetest/pull/346).
+* The database metrics named each query by the first three words of the SQL, so every SELECT was `SELECT * FROM`. Each query now has the name of the function that runs it, for example `getTest` or `saveTest`. The dashboard shows the average time of each query, which is exact also with few queries, and how many times each query ran in the last hour [#347](https://github.com/sitespeedio/onlinetest/pull/347).
+* The tests per hour panels in the dashboard scaled the rate over a minute or two up to an hour, so a server with 4 tests in an hour showed peaks of 80. The panels now count the tests in the last hour [#345](https://github.com/sitespeedio/onlinetest/pull/345).
+
 ## 7.8.0 - 2026-12-07
 
 ### Added
