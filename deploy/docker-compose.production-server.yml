@@ -109,6 +109,10 @@ services:
     ports:
       - "${SERVER_PUBLISH:-3000}:3000"
     restart: always
+    # Your own settings, see server.local.yaml. update.sh makes the file,
+    # because Docker makes a folder when the file does not exist.
+    volumes:
+      - ../server.local.yaml:/usr/src/app/config/server.local.yaml:ro
     networks:
       - skynet
     depends_on:

@@ -186,6 +186,18 @@ elif [ -n "$DOMAIN" ]; then
   echo "Warning: --domain is only used on the first install. To change the domain, edit DOMAIN, RESULT_BASE_URL and SITESPEED.IO_HTML_HOMEURL in .env." >&2
 fi
 
+# Your own settings for the server. Docker makes a folder when a file to
+# mount does not exist, so make the file before the server starts.
+if [ "$MODE" != "testrunner" ] && [ ! -e server.local.yaml ]; then
+  cat > server.local.yaml <<'LOCAL'
+# Your own settings for the onlinetest server, in the same format as
+# server/config/server.yaml. They override its defaults, and updates do not
+# change this file. A setting in .env overrides this file, so remove a
+# setting from .env when you move it here. Keep passwords and keys in .env.
+LOCAL
+  echo ">> Created server.local.yaml for your own settings"
+fi
+
 # A new release can add settings to .env.example, but it does not change .env
 # sort and comm must use the same order. On Ubuntu 26.04 (Rust coreutils)
 # they do not agree in en_US.UTF-8, and comm then stops the script (set -e).

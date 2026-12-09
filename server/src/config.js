@@ -55,6 +55,31 @@ nconf.env({
   transform: ({ key, value }) => ({ key: keyNames.get(key) ?? key, value })
 });
 
+// Your own settings in server.local.yaml override the defaults, and .env
+// overrides both. Look in the project root, like for .env, and next to
+// server.yaml, where Docker mounts the file. Updates do not change it.
+const localConfigFile = [
+  path.resolve(
+    path.dirname(fileURLToPath(import.meta.url)),
+    '../../server.local.yaml'
+  ),
+  getBaseFilePath('./config/server.local.yaml')
+  // A folder means that Docker mounted a file that did not exist
+].find(file => fs.existsSync(file) && fs.statSync(file).isFile());
+
+if (localConfigFile) {
+  try {
+    nconf.add('local', {
+      type: 'literal',
+      store: loadYaml(fs.readFileSync(localConfigFile, 'utf8')) ?? {}
+    });
+  } catch (error) {
+    console.error('Error reading the local configuration file:', error);
+    // eslint-disable-next-line unicorn/no-process-exit
+    process.exit(1);
+  }
+}
+
 const configFile = nconf.get('config')
   ? path.resolve(process.cwd(), nconf.get('config'))
   : defaultConfig;
