@@ -189,8 +189,9 @@ async function observeTestTimes(id, status, labels) {
     for (const name of getExistingQueueNames()) {
       const testJob = await getExistingQueue(name).getJob(id);
       if (!testJob?.processedOn) continue;
+      // Tests wait in the queue of the location, whatever the browser
       testQueueWaitSeconds.observe(
-        labels,
+        { location: labels.location },
         (testJob.processedOn - testJob.timestamp) / 1000
       );
       testDurationSeconds.observe(
