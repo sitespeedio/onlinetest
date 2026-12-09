@@ -223,6 +223,8 @@ scrape_configs:
 
 Each testrunner sends the numbers of its machine with its heartbeat every 30 seconds, so you do not need an agent on the testrunner machines. The numbers have the name of the testrunner: set `LOCATION_HOSTNAME` in the `.env` of the testrunner, for example `helsinki-1`. Without it, a testrunner in Docker uses the container ID, which changes on each update.
 
+The metrics of the server cannot show if visitors reach it: nginx, DNS and the HTTPS certificate are outside the server. Let the [Prometheus blackbox exporter](https://github.com/prometheus/blackbox_exporter) load your site in a job whose name starts with `blackbox`, and the *From the outside* section of the dashboard shows if the site answers, how fast, and when the certificate expires.
+
 Everyone who can open the server can read `/metrics`. On a public server, block `/metrics` in your proxy.
 
 ## Using Node.js
