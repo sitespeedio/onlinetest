@@ -9,7 +9,8 @@ import {
 export const register = new Registry();
 
 register.setDefaultLabels({ service: 'sitespeedio_server' });
-collectDefaultMetrics({ register });
+// The default precision of 10 ms makes 10 ms the lowest event loop lag
+collectDefaultMetrics({ register, eventLoopMonitoringPrecision: 1 });
 
 // HTTP metrics
 export const httpRequestDuration = new Histogram({
