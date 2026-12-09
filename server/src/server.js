@@ -14,7 +14,8 @@ import {
   addTestRunner,
   removeTestRunner,
   touchTestRunner,
-  pruneStaleTestRunners
+  pruneStaleTestRunners,
+  setMachineMetrics
 } from './testrunners.js';
 import {
   testConnection,
@@ -242,6 +243,7 @@ async function setupTestRunnerQueue() {
           );
           registerTestRunner(job.data.serverConfig);
         }
+        setMachineMetrics(job.data.hostname, job.data.machine);
         return resolve();
       }
       if (job.data.type === 'start') {

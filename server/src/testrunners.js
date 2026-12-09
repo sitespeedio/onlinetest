@@ -6,7 +6,8 @@ import {
   testsCompletedTotal,
   testsFailedTotal,
   testQueueWaitSeconds,
-  testDurationSeconds
+  testDurationSeconds,
+  machineMetrics
 } from './metrics.js';
 
 const logger = getLogger('sitespeedio.server');
@@ -70,6 +71,12 @@ function mergeByHostname(target, source) {
 }
 
 function removeByHostname(hostnameToRemove) {
+  const runner = testRunners[hostnameToRemove];
+  if (runner) {
+    for (const gauge of Object.values(machineMetrics)) {
+      gauge.remove({ location: runner.name, hostname: hostnameToRemove });
+    }
+  }
   delete testRunners[hostnameToRemove];
 }
 
@@ -171,6 +178,19 @@ export function removeTestRunner(config) {
 // hostname was known, so the caller can re-register an unknown runner from
 // the heartbeat's serverConfig (heartbeat before the start message lands,
 // after a server-side prune, or a start broadcast lost across a restart).
+// The machine numbers that a testrunner sends with its heartbeat. An older
+// testrunner does not send them.
+export function setMachineMetrics(hostname, machine) {
+  const runner = testRunners[hostname];
+  if (!runner || !machine) return;
+  const labels = { location: runner.name, hostname };
+  for (const [key, gauge] of Object.entries(machineMetrics)) {
+    if (Number.isFinite(machine[key])) {
+      gauge.set(labels, machine[key]);
+    }
+  }
+}
+
 export function touchTestRunner(hostname) {
   const runner = testRunners[hostname];
   if (runner) {

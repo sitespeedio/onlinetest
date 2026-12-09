@@ -721,6 +721,325 @@
     },
     {
       "type": "row",
+      "title": "Testrunner machines",
+      "id": 25,
+      "collapsed": false,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 29
+      },
+      "panels": []
+    },
+    {
+      "type": "timeseries",
+      "title": "CPU use",
+      "description": "The share of all CPU time that the testrunner machine used, from the heartbeat every 30 seconds. All processes on the machine count, also other services than the tests. High CPU use during a test can make the test slower and its metrics less stable.",
+      "id": 26,
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 8,
+        "x": 0,
+        "y": 30
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "expr": "testrunner_cpu_usage_ratio{job=\"$job\"}",
+          "legendFormat": "{{location}} {{hostname}}",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit",
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 1,
+            "fillOpacity": 0,
+            "showPoints": "never",
+            "spanNulls": true,
+            "stacking": {
+              "mode": "none",
+              "group": "A"
+            }
+          },
+          "color": {
+            "mode": "palette-classic"
+          },
+          "min": 0,
+          "max": 1
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "type": "timeseries",
+      "title": "Load per CPU",
+      "description": "The load average over 1 minute divided by the number of CPUs. Above 1, processes wait for a CPU.",
+      "id": 27,
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 8,
+        "x": 8,
+        "y": 30
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "expr": "testrunner_load1{job=\"$job\"} / testrunner_cpus{job=\"$job\"}",
+          "legendFormat": "{{location}} {{hostname}}",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 1,
+            "fillOpacity": 0,
+            "showPoints": "never",
+            "spanNulls": true,
+            "stacking": {
+              "mode": "none",
+              "group": "A"
+            }
+          },
+          "color": {
+            "mode": "palette-classic"
+          },
+          "min": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "type": "timeseries",
+      "title": "Disk wait and CPU steal",
+      "description": "Disk wait is CPU time that waited for the disk: a slow or busy disk makes tests slower. CPU steal is CPU time that the host of a virtual machine took for other machines. Only on Linux.",
+      "id": 28,
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 8,
+        "x": 16,
+        "y": 30
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "expr": "testrunner_cpu_iowait_ratio{job=\"$job\"}",
+          "legendFormat": "Disk wait {{location}} {{hostname}}",
+          "refId": "A"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "expr": "testrunner_cpu_steal_ratio{job=\"$job\"}",
+          "legendFormat": "Steal {{location}} {{hostname}}",
+          "refId": "B"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit",
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 1,
+            "fillOpacity": 0,
+            "showPoints": "never",
+            "spanNulls": true,
+            "stacking": {
+              "mode": "none",
+              "group": "A"
+            }
+          },
+          "color": {
+            "mode": "palette-classic"
+          },
+          "min": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "type": "timeseries",
+      "title": "Available memory",
+      "description": "Memory that the testrunner machine can give to new processes, for example a browser. When it is low, the machine swaps and tests get slow.",
+      "id": 29,
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 38
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "expr": "testrunner_memory_available_bytes{job=\"$job\"}",
+          "legendFormat": "{{location}} {{hostname}}",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "bytes",
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 1,
+            "fillOpacity": 0,
+            "showPoints": "never",
+            "spanNulls": true,
+            "stacking": {
+              "mode": "none",
+              "group": "A"
+            }
+          },
+          "color": {
+            "mode": "palette-classic"
+          },
+          "min": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "type": "timeseries",
+      "title": "Free disk space",
+      "description": "The share of the disk where the testrunner writes the test files that is free. Videos, results and Docker images fill the disk.",
+      "id": 30,
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 38
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "expr": "testrunner_disk_free_bytes{job=\"$job\"} / testrunner_disk_total_bytes{job=\"$job\"}",
+          "legendFormat": "{{location}} {{hostname}}",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit",
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 1,
+            "fillOpacity": 0,
+            "showPoints": "never",
+            "spanNulls": true,
+            "stacking": {
+              "mode": "none",
+              "group": "A"
+            }
+          },
+          "color": {
+            "mode": "palette-classic"
+          },
+          "min": 0,
+          "max": 1
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "type": "row",
       "title": "Server",
       "id": 10,
       "collapsed": false,
@@ -728,7 +1047,7 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 29
+        "y": 46
       },
       "panels": []
     },
@@ -745,7 +1064,7 @@
         "h": 4,
         "w": 6,
         "x": 0,
-        "y": 30
+        "y": 47
       },
       "targets": [
         {
@@ -811,7 +1130,7 @@
         "h": 4,
         "w": 6,
         "x": 6,
-        "y": 30
+        "y": 47
       },
       "targets": [
         {
@@ -877,7 +1196,7 @@
         "h": 4,
         "w": 6,
         "x": 12,
-        "y": 30
+        "y": 47
       },
       "targets": [
         {
@@ -932,7 +1251,7 @@
     },
     {
       "type": "stat",
-      "title": "Memory",
+      "title": "Server memory",
       "description": "The memory the server process uses (resident set size).",
       "id": 14,
       "datasource": {
@@ -943,7 +1262,7 @@
         "h": 4,
         "w": 6,
         "x": 18,
-        "y": 30
+        "y": 47
       },
       "targets": [
         {
@@ -1005,7 +1324,7 @@
         "h": 8,
         "w": 12,
         "x": 0,
-        "y": 34
+        "y": 51
       },
       "targets": [
         {
@@ -1064,7 +1383,7 @@
         "h": 8,
         "w": 12,
         "x": 12,
-        "y": 34
+        "y": 51
       },
       "targets": [
         {
@@ -1123,7 +1442,7 @@
         "h": 8,
         "w": 8,
         "x": 0,
-        "y": 42
+        "y": 59
       },
       "targets": [
         {
@@ -1182,7 +1501,7 @@
         "h": 8,
         "w": 8,
         "x": 8,
-        "y": 42
+        "y": 59
       },
       "targets": [
         {
@@ -1241,7 +1560,7 @@
         "h": 8,
         "w": 8,
         "x": 16,
-        "y": 42
+        "y": 59
       },
       "targets": [
         {
@@ -1307,7 +1626,7 @@
     },
     {
       "type": "timeseries",
-      "title": "CPU",
+      "title": "Server CPU",
       "description": "The CPU the server process uses. 1 is one full CPU core.",
       "id": 19,
       "datasource": {
@@ -1318,7 +1637,7 @@
         "h": 8,
         "w": 8,
         "x": 0,
-        "y": 50
+        "y": 67
       },
       "targets": [
         {
@@ -1366,7 +1685,7 @@
     },
     {
       "type": "timeseries",
-      "title": "Memory",
+      "title": "Server memory",
       "description": "The memory of the server process: resident set size and the used JavaScript heap.",
       "id": 20,
       "datasource": {
@@ -1377,7 +1696,7 @@
         "h": 8,
         "w": 8,
         "x": 8,
-        "y": 50
+        "y": 67
       },
       "targets": [
         {
@@ -1445,7 +1764,7 @@
         "h": 8,
         "w": 8,
         "x": 16,
-        "y": 50
+        "y": 67
       },
       "targets": [
         {
