@@ -107,6 +107,54 @@ export const testDurationSeconds = new Histogram({
   registers: [register]
 });
 
+// The machines of the testrunners, sent with each heartbeat
+const machineMetric = (name, help) =>
+  new Gauge({
+    name,
+    help,
+    labelNames: ['location', 'hostname'],
+    registers: [register]
+  });
+
+export const machineMetrics = {
+  cpuUsage: machineMetric(
+    'testrunner_cpu_usage_ratio',
+    'Share of all CPU time that the testrunner machine used since the last heartbeat'
+  ),
+  cpuIowait: machineMetric(
+    'testrunner_cpu_iowait_ratio',
+    'Share of all CPU time that waited for the disk since the last heartbeat'
+  ),
+  cpuSteal: machineMetric(
+    'testrunner_cpu_steal_ratio',
+    'Share of all CPU time that the virtual machine host took since the last heartbeat'
+  ),
+  load1: machineMetric(
+    'testrunner_load1',
+    'Load average over 1 minute of the testrunner machine'
+  ),
+  cpus: machineMetric(
+    'testrunner_cpus',
+    'Number of CPUs of the testrunner machine'
+  ),
+  memoryAvailableBytes: machineMetric(
+    'testrunner_memory_available_bytes',
+    'Memory that the testrunner machine can use for new processes'
+  ),
+  memoryTotalBytes: machineMetric(
+    'testrunner_memory_total_bytes',
+    'All memory of the testrunner machine'
+  ),
+  diskFreeBytes: machineMetric(
+    'testrunner_disk_free_bytes',
+    'Free space on the disk where the testrunner writes the test files'
+  ),
+  diskTotalBytes: machineMetric(
+    'testrunner_disk_total_bytes',
+    'Size of the disk where the testrunner writes the test files'
+  )
+};
+
 // Infrastructure metrics
 export const testRunnersConnected = new Gauge({
   name: 'test_runners_connected',

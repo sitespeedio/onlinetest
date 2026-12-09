@@ -7,6 +7,7 @@ import runDocker from './testrunners/docker-testrunner.js';
 import { queueHandler } from './queue/queuehandler.js';
 import { nconf } from './config.js';
 import { onlySignedJobs, hasQueueSecret } from './jobsignature.js';
+import { getMachineStats } from './machine.js';
 
 const require = createRequire(import.meta.url);
 const version = require('../package.json').version;
@@ -37,7 +38,9 @@ export class SitespeedioTestRunner {
       logger.info('No hostname found in configuration. Will use %s', hostname);
     }
 
-    logger.info(`Starting testrunner ${hostname} version ${version}`);
+    logger.info(
+      `Starting testrunner ${serverConfig.hostname} version ${version}`
+    );
     if (!hasQueueSecret()) {
       logger.warn(
         'QUEUE_SECRET is not set, so this testrunner runs every test in Redis, also tests that did not come from the server. Set the same QUEUE_SECRET for the server and the testrunners.'
@@ -95,7 +98,8 @@ export class SitespeedioTestRunner {
           {
             type: 'heartbeat',
             hostname: serverConfig.hostname,
-            serverConfig: serverConfig
+            serverConfig: serverConfig,
+            machine: getMachineStats()
           },
           // Heartbeats fire every 30s and carry the full serverConfig —
           // without cleanup the completed jobs pile up in Redis forever.
