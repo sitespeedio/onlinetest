@@ -91,6 +91,22 @@ export const testsFailedTotal = new Counter({
   registers: [register]
 });
 
+export const testQueueWaitSeconds = new Histogram({
+  name: 'test_queue_wait_seconds',
+  help: 'Time from when a test is added until a testrunner starts it',
+  labelNames: ['test_type', 'browser', 'location'],
+  buckets: [5, 15, 30, 60, 120, 300, 600, 1200, 1800, 3600],
+  registers: [register]
+});
+
+export const testDurationSeconds = new Histogram({
+  name: 'test_duration_seconds',
+  help: 'Time from when a testrunner starts a test until the result arrives',
+  labelNames: ['test_type', 'browser', 'location', 'status'],
+  buckets: [30, 60, 90, 120, 180, 300, 600, 900, 1800, 3600],
+  registers: [register]
+});
+
 // Infrastructure metrics
 export const testRunnersConnected = new Gauge({
   name: 'test_runners_connected',

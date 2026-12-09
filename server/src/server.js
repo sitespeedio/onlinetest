@@ -26,7 +26,12 @@ import {
 } from './database/index.js';
 import DatabaseHelper from './database/databasehelper.js';
 import { removeOldTestData } from './database/retention.js';
-import { testsCompletedTotal, testsFailedTotal } from './metrics.js';
+import {
+  testsCompletedTotal,
+  testsFailedTotal,
+  testQueueWaitSeconds,
+  testDurationSeconds
+} from './metrics.js';
 
 const logger = getLogger('sitespeedio.server');
 
@@ -172,7 +177,30 @@ async function setupResultQueue() {
     } else {
       testsFailedTotal.inc(labels);
     }
+    await observeTestTimes(job.data.id, job.data.status, labels);
   });
+}
+
+// The job in the testrunner queue has the time when the test was added and
+// when a testrunner started it. A failure here must not stop the result.
+async function observeTestTimes(id, status, labels) {
+  try {
+    for (const name of getExistingQueueNames()) {
+      const testJob = await getExistingQueue(name).getJob(id);
+      if (!testJob?.processedOn) continue;
+      testQueueWaitSeconds.observe(
+        labels,
+        (testJob.processedOn - testJob.timestamp) / 1000
+      );
+      testDurationSeconds.observe(
+        { ...labels, status },
+        (Date.now() - testJob.processedOn) / 1000
+      );
+      return;
+    }
+  } catch (error) {
+    logger.error('Could not get the times of test %s: %s', id, error.message);
+  }
 }
 
 function registerTestRunner(serverConfig) {
