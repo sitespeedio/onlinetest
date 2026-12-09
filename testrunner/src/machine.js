@@ -11,7 +11,7 @@ function sumTimes(times, key) {
 function readCpuTimes() {
   try {
     const fields = readFileSync('/proc/stat', 'utf8')
-      .split('\n')[0]
+      .split('\n', 1)[0]
       .trim()
       .split(/\s+/)
       .slice(1, 9)
