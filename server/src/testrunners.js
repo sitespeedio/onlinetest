@@ -5,8 +5,6 @@ import {
   testsSubmittedTotal,
   testsCompletedTotal,
   testsFailedTotal,
-  testQueueWaitSeconds,
-  testDurationSeconds,
   machineMetrics
 } from './metrics.js';
 
@@ -144,8 +142,8 @@ function warnOnQueueCollision(incoming) {
 }
 
 // Prometheus only sees an increase from the second value of a counter, so
-// the first test after a start would not count. Start the test counters
-// and times at 0 for each test that the testrunner can run.
+// the first test after a start would not count. Start the test counters at 0
+// for each test that the testrunner can run.
 function startTestCounters(config) {
   const setups = config.setup || [];
   for (const setup of setups) {
@@ -155,9 +153,6 @@ function startTestCounters(config) {
       testsSubmittedTotal.inc(labels, 0);
       testsCompletedTotal.inc(labels, 0);
       testsFailedTotal.inc(labels, 0);
-      testQueueWaitSeconds.zero(labels);
-      testDurationSeconds.zero({ ...labels, status: 'completed' });
-      testDurationSeconds.zero({ ...labels, status: 'failed' });
     }
   }
 }

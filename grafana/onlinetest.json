@@ -604,8 +604,8 @@
     },
     {
       "type": "timeseries",
-      "title": "Time in the queue (average)",
-      "description": "How long tests waited for a testrunner, on average for the tests that started in the hour before each point in time. When it grows, the location needs more testrunners.",
+      "title": "Time in the queue",
+      "description": "How long tests waited for a testrunner: the median and the 90th percentile of the tests that started in the last hour. When it grows, the location needs more testrunners.",
       "id": 23,
       "datasource": {
         "type": "prometheus",
@@ -623,9 +623,18 @@
             "type": "prometheus",
             "uid": "${datasource}"
           },
-          "expr": "sum by (location) (increase(test_queue_wait_seconds_sum{job=\"$job\"}[1h])) / (sum by (location) (increase(test_queue_wait_seconds_count{job=\"$job\"}[1h])) > 0)",
-          "legendFormat": "{{location}}",
+          "expr": "test_queue_wait_seconds{job=\"$job\",quantile=\"0.5\"} > 0",
+          "legendFormat": "{{location}} median",
           "refId": "A"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "expr": "test_queue_wait_seconds{job=\"$job\",quantile=\"0.9\"} > 0",
+          "legendFormat": "{{location}} p90",
+          "refId": "B"
         }
       ],
       "fieldConfig": {
@@ -663,8 +672,8 @@
     },
     {
       "type": "timeseries",
-      "title": "Test duration (average)",
-      "description": "How long a completed test took from when a testrunner started it until the result arrived, on average for the tests that finished in the hour before each point in time. When it grows and the tests did not change, look at the testrunner and its machine.",
+      "title": "Test duration",
+      "description": "How long a completed test took from when a testrunner started it until the result arrived: the median and the 90th percentile of the tests that finished in the last hour. When it grows and the tests did not change, look at the testrunner and its machine.",
       "id": 24,
       "datasource": {
         "type": "prometheus",
@@ -682,9 +691,18 @@
             "type": "prometheus",
             "uid": "${datasource}"
           },
-          "expr": "sum by (location, browser) (increase(test_duration_seconds_sum{job=\"$job\",status=\"completed\"}[1h])) / (sum by (location, browser) (increase(test_duration_seconds_count{job=\"$job\",status=\"completed\"}[1h])) > 0)",
-          "legendFormat": "{{location}} {{browser}}",
+          "expr": "test_duration_seconds{job=\"$job\",status=\"completed\",quantile=\"0.5\"} > 0",
+          "legendFormat": "{{location}} {{browser}} {{test_type}} median",
           "refId": "A"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "expr": "test_duration_seconds{job=\"$job\",status=\"completed\",quantile=\"0.9\"} > 0",
+          "legendFormat": "{{location}} {{browser}} {{test_type}} p90",
+          "refId": "B"
         }
       ],
       "fieldConfig": {
@@ -1373,8 +1391,8 @@
     },
     {
       "type": "timeseries",
-      "title": "HTTP response time (95th percentile)",
-      "description": "95 % of the requests to each part of the server are faster than this.",
+      "title": "HTTP response time",
+      "description": "The median and the 90th percentile of the response time of each part of the server. They are estimated from histogram buckets, so they are close to, but not exactly, the real values.",
       "id": 16,
       "datasource": {
         "type": "prometheus",
@@ -1392,9 +1410,18 @@
             "type": "prometheus",
             "uid": "${datasource}"
           },
-          "expr": "histogram_quantile(0.95, sum by (le, route) (rate(http_request_duration_seconds_bucket{job=\"$job\"}[$__rate_interval])))",
-          "legendFormat": "{{route}}",
+          "expr": "histogram_quantile(0.5, sum by (le, route) (rate(http_request_duration_seconds_bucket{job=\"$job\"}[$__rate_interval]))) > 0",
+          "legendFormat": "{{route}} median",
           "refId": "A"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "expr": "histogram_quantile(0.9, sum by (le, route) (rate(http_request_duration_seconds_bucket{job=\"$job\"}[$__rate_interval]))) > 0",
+          "legendFormat": "{{route}} p90",
+          "refId": "B"
         }
       ],
       "fieldConfig": {
@@ -1432,8 +1459,8 @@
     },
     {
       "type": "timeseries",
-      "title": "Database query time (average)",
-      "description": "The average time of each database query, by the name of the query in the server code. The name is the function that runs the query, for example getTest or saveTest.",
+      "title": "Database query time",
+      "description": "The median and the 90th percentile of the time of each database query, by the name of the query in the server code, for example getTest or saveTest. They are estimated from histogram buckets, so they are close to, but not exactly, the real values.",
       "id": 17,
       "datasource": {
         "type": "prometheus",
@@ -1451,9 +1478,18 @@
             "type": "prometheus",
             "uid": "${datasource}"
           },
-          "expr": "sum by (query) (rate(db_query_duration_seconds_sum{job=\"$job\"}[$__rate_interval])) / (sum by (query) (rate(db_query_duration_seconds_count{job=\"$job\"}[$__rate_interval])) > 0)",
-          "legendFormat": "{{query}}",
+          "expr": "histogram_quantile(0.5, sum by (le, query) (rate(db_query_duration_seconds_bucket{job=\"$job\"}[$__rate_interval]))) > 0",
+          "legendFormat": "{{query}} median",
           "refId": "A"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "expr": "histogram_quantile(0.9, sum by (le, query) (rate(db_query_duration_seconds_bucket{job=\"$job\"}[$__rate_interval]))) > 0",
+          "legendFormat": "{{query}} p90",
+          "refId": "B"
         }
       ],
       "fieldConfig": {
