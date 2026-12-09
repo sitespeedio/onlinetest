@@ -33,6 +33,26 @@ api:
 # Regular expression that needs to match the domain that you test. If there's a miss match, no tests will run.
 validTestDomains: "^(?:[\\w-]+\\.)*wikipedia\\.org$"
 
+# Settings for one location, by the name of the location. A location without
+# settings uses the settings above. Use it for example for a location that a
+# supporter pays for:
+#   validTestDomains: the domains that the web GUI can test in this location
+#   maxQueueSize: the highest number of tests that can wait in its queue
+#   supporter: shown on the start page when a user chooses the location, and
+#     on the page of a running test. HTML is allowed in text. Serve the logo
+#     from your own server, for example from html.extras, so that the
+#     browsers of your users do not ask the supporter for it.
+# locations:
+#   Frankfurt:
+#     validTestDomains: ".*"
+#     maxQueueSize: 20
+#     supporter:
+#       name: Acme
+#       url: https://acme.example.com/
+#       logo: /extras/acme.svg
+#       text: Acme pays for this server, so you can test any site here.
+locations:
+
 # You can disable the GUI if you only want to add test through the API
 disableGUI: false
 

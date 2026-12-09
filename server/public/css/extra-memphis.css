@@ -1924,3 +1924,31 @@ kbd {
   opacity: 0.65;
   white-space: nowrap;
 }
+
+/* The supporter of a location, on the start page and the running page */
+.supporter {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  max-width: 640px;
+  margin: 0 auto 20px;
+  padding: 10px 14px;
+  border: 2px solid var(--ink);
+  border-radius: 14px;
+  background: var(--paper-2);
+  color: var(--ink);
+  line-height: 1.5;
+}
+.supporter-logo img {
+  display: block;
+  max-width: 160px;
+  max-height: 40px;
+}
+.supporter-text { margin: 0; }
+.supporter-text a {
+  color: var(--ink);
+  text-decoration: underline wavy var(--grape);
+  text-underline-offset: 4px;
+}
+.supporter-text a:hover { color: var(--pink); }

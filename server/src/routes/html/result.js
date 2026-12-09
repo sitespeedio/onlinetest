@@ -6,6 +6,7 @@ import { getConfigByTestId } from '../../configs.js';
 import { getQueueById } from '../../queuehandler.js';
 import { getText } from '../../util/text.js';
 import { safeResultUrl } from '../../util/resulturl.js';
+import { getLocationSettings } from '../../util/locations.js';
 
 import { getTest } from '../../database/index.js';
 
@@ -101,7 +102,10 @@ result.get('/:id', async function (request, response) {
       response.header('Cache-Control', 'no-cache, no-store, must-revalidate');
       response.header('Pragma', 'no-cache');
       response.header('Expires', 0);
+      // The test in the database has the location, for its supporter
+      const test = await getTest(id);
       return response.render('running', {
+        supporter: getLocationSettings(test?.location).supporter,
         title: getTitle(testConfig.url, testConfig.scriptingName),
         status: stalled ? 'stalled' : status,
         message,
@@ -156,6 +160,7 @@ result.get('/:id', async function (request, response) {
   response.header('Pragma', 'no-cache');
   response.header('Expires', 0);
   return response.render('running', {
+    supporter: getLocationSettings(testResult.location).supporter,
     title: getTitle(testResult.url, testResult.scripting_name),
     status: testResult.status,
     message: '',

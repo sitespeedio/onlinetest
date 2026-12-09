@@ -1,16 +1,16 @@
 // middleware/validateURL.js
 import validator from 'validator';
 import { getLogger } from '@sitespeed.io/log';
-import { nconf } from '../config.js';
 
 const { isURL } = validator;
 
 import { getText } from '../util/text.js';
+import { getValidTestDomains } from '../util/locations.js';
 
 const logger = getLogger('sitespeedio.server');
 
 function checkURL(request, next, checkDomain) {
-  const testDomain = nconf.any('valid:test:domains', 'validTestDomains');
+  const testDomain = getValidTestDomains(request.body.location);
 
   // From the web or the API
   let url = request.body.url;

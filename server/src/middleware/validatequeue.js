@@ -37,7 +37,10 @@ export const validateQueue = async (request, response, next) => {
       request.inputValidationError = getText('error.nonexistingqueue');
       return next();
     }
-    if (request.baseUrl !== '/api' && (await isQueueFullForGui(queueName))) {
+    if (
+      request.baseUrl !== '/api' &&
+      (await isQueueFullForGui(queueName, location))
+    ) {
       request.inputValidationError = getText('error.queuefull');
       return next();
     }
