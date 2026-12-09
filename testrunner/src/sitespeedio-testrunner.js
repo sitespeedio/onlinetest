@@ -8,6 +8,7 @@ import { queueHandler } from './queue/queuehandler.js';
 import { nconf } from './config.js';
 import { onlySignedJobs, hasQueueSecret } from './jobsignature.js';
 import { getMachineStats } from './machine.js';
+import { getVersions } from './versions.js';
 
 const require = createRequire(import.meta.url);
 const version = require('../package.json').version;
@@ -92,14 +93,16 @@ export class SitespeedioTestRunner {
     // (pruned during a Redis blip, or restarted while our start broadcast
     // was lost) can re-register us instead of ignoring the heartbeat.
     const testRunnerQueue = await queueHandler.getQueue('testrunners');
-    heartbeatTimer = setInterval(() => {
+    heartbeatTimer = setInterval(async () => {
+      const versions = await getVersions();
       testRunnerQueue
         .add(
           {
             type: 'heartbeat',
             hostname: serverConfig.hostname,
             serverConfig: serverConfig,
-            machine: getMachineStats()
+            machine: getMachineStats(),
+            versions
           },
           // Heartbeats fire every 30s and carry the full serverConfig —
           // without cleanup the completed jobs pile up in Redis forever.
