@@ -5,7 +5,9 @@ import {
   testsSubmittedTotal,
   testsCompletedTotal,
   testsFailedTotal,
-  machineMetrics
+  machineMetrics,
+  testrunnerInfo,
+  testrunnerImageCreated
 } from './metrics.js';
 
 const logger = getLogger('sitespeedio.server');
@@ -74,6 +76,11 @@ function removeByHostname(hostnameToRemove) {
     for (const gauge of Object.values(machineMetrics)) {
       gauge.remove({ location: runner.name, hostname: hostnameToRemove });
     }
+    if (runner.infoLabels) testrunnerInfo.remove(runner.infoLabels);
+    testrunnerImageCreated.remove({
+      location: runner.name,
+      hostname: hostnameToRemove
+    });
   }
   delete testRunners[hostnameToRemove];
 }
@@ -183,6 +190,29 @@ export function setMachineMetrics(hostname, machine) {
     if (Number.isFinite(machine[key])) {
       gauge.set(labels, machine[key]);
     }
+  }
+}
+
+// The versions that a testrunner sends with its heartbeat. An older
+// testrunner does not send them.
+export function setVersionMetrics(hostname, versions) {
+  const runner = testRunners[hostname];
+  if (!runner || !versions) return;
+  const infoLabels = {
+    location: runner.name,
+    hostname,
+    version: versions.testrunner ?? '',
+    sitespeedio_image: versions.sitespeedioImage ?? ''
+  };
+  // A new version or image gives new labels, so remove the old ones
+  if (runner.infoLabels) testrunnerInfo.remove(runner.infoLabels);
+  testrunnerInfo.set(infoLabels, 1);
+  runner.infoLabels = infoLabels;
+  if (Number.isFinite(versions.sitespeedioImageCreated)) {
+    testrunnerImageCreated.set(
+      { location: runner.name, hostname },
+      versions.sitespeedioImageCreated
+    );
   }
 }
 

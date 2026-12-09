@@ -1,3 +1,5 @@
+import { createRequire } from 'node:module';
+
 import {
   Registry,
   Histogram,
@@ -6,6 +8,9 @@ import {
   Summary,
   collectDefaultMetrics
 } from 'prom-client';
+
+const require = createRequire(import.meta.url);
+const { version } = require('../package.json');
 
 export const register = new Registry();
 
@@ -117,6 +122,29 @@ export const testDurationSeconds = new Summary({
   labelNames: ['test_type', 'browser', 'location', 'status'],
   percentiles: [0.5, 0.9, 0.99],
   ...lastHour,
+  registers: [register]
+});
+
+export const onlinetestInfo = new Gauge({
+  name: 'onlinetest_info',
+  help: 'The version of the onlinetest server, always 1',
+  labelNames: ['version'],
+  registers: [register]
+});
+onlinetestInfo.set({ version }, 1);
+
+// The versions that each testrunner sends with its heartbeat
+export const testrunnerInfo = new Gauge({
+  name: 'testrunner_info',
+  help: 'The version of a testrunner and the sitespeed.io image that it runs, always 1',
+  labelNames: ['location', 'hostname', 'version', 'sitespeedio_image'],
+  registers: [register]
+});
+
+export const testrunnerImageCreated = new Gauge({
+  name: 'testrunner_sitespeedio_image_created_seconds',
+  help: 'When the sitespeed.io image of a testrunner was built, as a Unix time. It changes when the testrunner gets a new image',
+  labelNames: ['location', 'hostname'],
   registers: [register]
 });
 

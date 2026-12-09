@@ -210,7 +210,7 @@ ADMIN_BASICAUTH_PASSWORD=CHANGE_ME_ADMIN_PASSWORD
 You can run test runners on different machines, each with a unique `location.name` in the [testrunner configuration](https://github.com/sitespeedio/onlinetest/blob/main/testrunner/config/testrunner.yaml). The server automatically aggregates all connected runners and shows their locations in the GUI. This is useful for testing from different geographic locations or on different device types (desktop, mobile, Android). See [PRODUCTION.md](deploy/PRODUCTION.md) for multi-server setup details.
 
 ### Monitor the server
-The server has Prometheus metrics at `/metrics`: the connected testrunners per location, the waiting and running tests, the added, completed and failed tests, how long tests wait in the queue and how long they run, the CPU, memory and disk of the testrunner machines, HTTP and database response times, and the memory and CPU of the server. Let Prometheus read them, for example in the Docker network of the server:
+The server has Prometheus metrics at `/metrics`: the connected testrunners per location, the waiting and running tests, the added, completed and failed tests, how long tests wait in the queue and how long they run, the CPU, memory and disk of the testrunner machines, the versions of the server, the testrunners and their sitespeed.io image, HTTP and database response times, and the memory and CPU of the server. Let Prometheus read them, for example in the Docker network of the server:
 
 ```yaml
 scrape_configs:
@@ -220,6 +220,8 @@ scrape_configs:
 ```
 
 [grafana/onlinetest.json](grafana/onlinetest.json) is a Grafana dashboard for the metrics. Import it in Grafana and choose your Prometheus data source. Alert when `test_runners_connected` is 0 for a location (no testrunner can run its tests) and when `tests_failed_total` grows fast (for example a broken sitespeed.io Docker image).
+
+The dashboard draws a line on every graph when the server restarts and when a testrunner gets a new sitespeed.io image, for example the daily autobuild, so you can see if a change in the numbers came with a new version.
 
 Each testrunner sends the numbers of its machine with its heartbeat every 30 seconds, so you do not need an agent on the testrunner machines. The numbers have the name of the testrunner: set `LOCATION_HOSTNAME` in the `.env` of the testrunner, for example `helsinki-1`. Without it, a testrunner in Docker uses the container ID, which changes on each update.
 
