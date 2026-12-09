@@ -210,7 +210,7 @@ ADMIN_BASICAUTH_PASSWORD=CHANGE_ME_ADMIN_PASSWORD
 You can run test runners on different machines, each with a unique `location.name` in the [testrunner configuration](https://github.com/sitespeedio/onlinetest/blob/main/testrunner/config/testrunner.yaml). The server automatically aggregates all connected runners and shows their locations in the GUI. This is useful for testing from different geographic locations or on different device types (desktop, mobile, Android). See [PRODUCTION.md](deploy/PRODUCTION.md) for multi-server setup details.
 
 ### Monitor the server
-The server has Prometheus metrics at `/metrics`: the connected testrunners per location, the waiting and running tests, the added, completed and failed tests, HTTP and database response times, and the memory and CPU of the server. Let Prometheus read them, for example in the Docker network of the server:
+The server has Prometheus metrics at `/metrics`: the connected testrunners per location, the waiting and running tests, the added, completed and failed tests, how long tests wait in the queue and how long they run, HTTP and database response times, and the memory and CPU of the server. Let Prometheus read them, for example in the Docker network of the server:
 
 ```yaml
 scrape_configs:

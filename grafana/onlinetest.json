@@ -602,6 +602,124 @@
       }
     },
     {
+      "type": "timeseries",
+      "title": "Time in the queue (average)",
+      "description": "How long tests waited for a testrunner, on average for the tests that started in the hour before each point in time. When it grows, the location needs more testrunners.",
+      "id": 23,
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 21
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "expr": "sum by (location) (increase(test_queue_wait_seconds_sum{job=\"$job\"}[1h])) / (sum by (location) (increase(test_queue_wait_seconds_count{job=\"$job\"}[1h])) > 0)",
+          "legendFormat": "{{location}}",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 1,
+            "fillOpacity": 0,
+            "showPoints": "never",
+            "spanNulls": true,
+            "stacking": {
+              "mode": "none",
+              "group": "A"
+            }
+          },
+          "color": {
+            "mode": "palette-classic"
+          },
+          "min": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "type": "timeseries",
+      "title": "Test duration (average)",
+      "description": "How long a completed test took from when a testrunner started it until the result arrived, on average for the tests that finished in the hour before each point in time. When it grows and the tests did not change, look at the testrunner and its machine.",
+      "id": 24,
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 21
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "expr": "sum by (location, browser) (increase(test_duration_seconds_sum{job=\"$job\",status=\"completed\"}[1h])) / (sum by (location, browser) (increase(test_duration_seconds_count{job=\"$job\",status=\"completed\"}[1h])) > 0)",
+          "legendFormat": "{{location}} {{browser}}",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 1,
+            "fillOpacity": 0,
+            "showPoints": "never",
+            "spanNulls": true,
+            "stacking": {
+              "mode": "none",
+              "group": "A"
+            }
+          },
+          "color": {
+            "mode": "palette-classic"
+          },
+          "min": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
       "type": "row",
       "title": "Server",
       "id": 10,
@@ -610,7 +728,7 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 21
+        "y": 29
       },
       "panels": []
     },
@@ -627,7 +745,7 @@
         "h": 4,
         "w": 6,
         "x": 0,
-        "y": 22
+        "y": 30
       },
       "targets": [
         {
@@ -693,7 +811,7 @@
         "h": 4,
         "w": 6,
         "x": 6,
-        "y": 22
+        "y": 30
       },
       "targets": [
         {
@@ -759,7 +877,7 @@
         "h": 4,
         "w": 6,
         "x": 12,
-        "y": 22
+        "y": 30
       },
       "targets": [
         {
@@ -825,7 +943,7 @@
         "h": 4,
         "w": 6,
         "x": 18,
-        "y": 22
+        "y": 30
       },
       "targets": [
         {
@@ -887,7 +1005,7 @@
         "h": 8,
         "w": 12,
         "x": 0,
-        "y": 26
+        "y": 34
       },
       "targets": [
         {
@@ -946,7 +1064,7 @@
         "h": 8,
         "w": 12,
         "x": 12,
-        "y": 26
+        "y": 34
       },
       "targets": [
         {
@@ -1005,7 +1123,7 @@
         "h": 8,
         "w": 8,
         "x": 0,
-        "y": 34
+        "y": 42
       },
       "targets": [
         {
@@ -1064,7 +1182,7 @@
         "h": 8,
         "w": 8,
         "x": 8,
-        "y": 34
+        "y": 42
       },
       "targets": [
         {
@@ -1123,7 +1241,7 @@
         "h": 8,
         "w": 8,
         "x": 16,
-        "y": 34
+        "y": 42
       },
       "targets": [
         {
@@ -1200,7 +1318,7 @@
         "h": 8,
         "w": 8,
         "x": 0,
-        "y": 42
+        "y": 50
       },
       "targets": [
         {
@@ -1259,7 +1377,7 @@
         "h": 8,
         "w": 8,
         "x": 8,
-        "y": 42
+        "y": 50
       },
       "targets": [
         {
@@ -1327,7 +1445,7 @@
         "h": 8,
         "w": 8,
         "x": 16,
-        "y": 42
+        "y": 50
       },
       "targets": [
         {
