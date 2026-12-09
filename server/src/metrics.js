@@ -148,11 +148,11 @@ export const machineMetrics = {
   ),
   diskFreeBytes: machineMetric(
     'testrunner_disk_free_bytes',
-    'Free space on the disk where the testrunner writes the test files'
+    'Free space on the disk of the testrunner machine'
   ),
   diskTotalBytes: machineMetric(
     'testrunner_disk_total_bytes',
-    'Size of the disk where the testrunner writes the test files'
+    'Size of the disk of the testrunner machine'
   )
 };
 

@@ -981,7 +981,7 @@
     {
       "type": "timeseries",
       "title": "Free disk space",
-      "description": "The share of the disk where the testrunner writes the test files that is free. Videos, results and Docker images fill the disk.",
+      "description": "The share of the disk of the testrunner machine that is free. In Docker it is the disk with the images and containers. Docker images, results and logs fill the disk.",
       "id": 30,
       "datasource": {
         "type": "prometheus",
