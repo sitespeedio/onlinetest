@@ -2,6 +2,23 @@
 
 This changelog combines the server and testrunner changes. The changelog do [semantic versioning](https://semver.org).
 
+## 7.10.0 - 2026-12-09
+
+### Added
+* Your own server settings can be in `server.local.yaml` in the root of the project, in the same format as `server/config/server.yaml`. Before, everything that had to change on a Docker install went into `.env`: texts with HTML needed careful quoting and passwords sat next to start page texts. The file overrides the defaults, updates do not change it, and `./deploy/update.sh` makes it on the first run (Docker makes a folder when a file to mount does not exist). `.env` still overrides it, so existing installs work as before; when you move a setting to the file, remove it from `.env`. Keep passwords, keys, what differs per machine and `VALID_TEST_DOMAINS` in `.env` [#357](https://github.com/sitespeedio/onlinetest/pull/357).
+* A location can have its own settings in `locations`: the domains that the web GUI can test there, the size of its queue, and a supporter with a name, a link, a logo and a text. The start page shows the supporter when a user chooses the location, and so does the page of a running test. Use it for example when a company pays for a server, so that its location can test more sites. A location without settings uses the settings of the server [#356](https://github.com/sitespeedio/onlinetest/pull/356).
+* Each testrunner sends its version, its sitespeed.io image and when the image was built, and the server publishes them with its own version (`onlinetest_info`, `testrunner_info`, `testrunner_sitespeedio_image_created_seconds`). A tag like `main` gets a new image each night under the same name, so before nothing showed whether a new image came when failures or test times changed. The dashboard draws a line on every graph when the server restarts and when a testrunner gets a new image, and shows the current versions [#354](https://github.com/sitespeedio/onlinetest/pull/354).
+* The dashboard starts with a *From the outside* section: if each site answers over HTTPS, how fast, and how many days are left on its certificate. The metrics of the server cannot show problems with nginx, DNS or the certificate. It needs the Prometheus blackbox exporter, see the README [#355](https://github.com/sitespeedio/onlinetest/pull/355).
+
+### Changed
+* The dashboard shows the median and the 90th percentile of the time in the queue, the test duration, the HTTP response time and the database query time, instead of averages. `test_queue_wait_seconds` and `test_duration_seconds` are now summaries with the exact median, 90th and 99th percentile of the tests in the last hour, because a percentile from histogram buckets is only a guess with few tests. `test_queue_wait_seconds` only has the `location` label now. The HTTP and database histograms have more buckets [#353](https://github.com/sitespeedio/onlinetest/pull/353).
+
+### Fixed
+* The testrunner measured the free space of the temporary folder, which is in memory on Ubuntu 26.04 (tmpfs), so the dashboard showed 100 % free and the low-disk alert could never fire. It now measures the disk of the machine, in Docker the disk with the images and containers. Update the testrunners [#350](https://github.com/sitespeedio/onlinetest/pull/350).
+* The event loop lag was measured with 10 ms precision, so it never showed less than about 10 ms. It now has 1 ms precision [#351](https://github.com/sitespeedio/onlinetest/pull/351).
+* The *Failed tests* panel in the dashboard could show up to 100000 %; it now goes from 0 to 100 % [#352](https://github.com/sitespeedio/onlinetest/pull/352).
+* The error page told screen readers "Test failed" also when no test ran, for example for a domain the server cannot test [#358](https://github.com/sitespeedio/onlinetest/pull/358).
+
 ## 7.9.0 - 2026-12-09
 
 ### Added
