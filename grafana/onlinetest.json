@@ -97,6 +97,223 @@
   "panels": [
     {
       "type": "row",
+      "title": "From the outside",
+      "id": 31,
+      "collapsed": false,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 0
+      },
+      "panels": []
+    },
+    {
+      "type": "stat",
+      "title": "Reachable",
+      "id": 32,
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "description": "Whether each site answers over HTTPS, the way a visitor reaches it. It finds problems that the metrics of the server cannot show: nginx, DNS and the certificate. Needs the Prometheus blackbox exporter with a job whose name starts with blackbox; see the README.",
+      "gridPos": {
+        "h": 5,
+        "w": 8,
+        "x": 0,
+        "y": 1
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "expr": "probe_success{job=~\"blackbox.*\"}",
+          "legendFormat": "{{instance}}",
+          "refId": "A",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "0": {
+                  "text": "Down",
+                  "color": "red"
+                },
+                "1": {
+                  "text": "Up",
+                  "color": "green"
+                }
+              }
+            }
+          ],
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "red",
+                "value": null
+              },
+              {
+                "color": "green",
+                "value": 1
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "background",
+        "graphMode": "none",
+        "textMode": "value_and_name",
+        "justifyMode": "auto",
+        "orientation": "auto"
+      }
+    },
+    {
+      "type": "timeseries",
+      "title": "Response time from the outside",
+      "id": 33,
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "description": "How long it takes to load each site over HTTPS, with DNS, the connection and TLS. Needs the Prometheus blackbox exporter with a job whose name starts with blackbox; see the README.",
+      "gridPos": {
+        "h": 5,
+        "w": 10,
+        "x": 8,
+        "y": 1
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "expr": "probe_duration_seconds{job=~\"blackbox.*\"}",
+          "legendFormat": "{{instance}}",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "min": 0,
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 1,
+            "fillOpacity": 0,
+            "showPoints": "never",
+            "spanNulls": true
+          },
+          "color": {
+            "mode": "palette-classic"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "type": "stat",
+      "title": "Certificate expires in",
+      "id": 34,
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "description": "Days until the HTTPS certificate of each site expires. Certbot renews it 30 days before, so a low number means that the renewal failed. Needs the Prometheus blackbox exporter with a job whose name starts with blackbox; see the README.",
+      "gridPos": {
+        "h": 5,
+        "w": 6,
+        "x": 18,
+        "y": 1
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "expr": "(probe_ssl_earliest_cert_expiry{job=~\"blackbox.*\"} - time()) / 86400",
+          "legendFormat": "{{instance}}",
+          "refId": "A",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "decimals": 0,
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "red",
+                "value": null
+              },
+              {
+                "color": "orange",
+                "value": 7
+              },
+              {
+                "color": "green",
+                "value": 20
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "value_and_name",
+        "justifyMode": "auto",
+        "orientation": "auto"
+      }
+    },
+    {
+      "type": "row",
       "title": "Tests",
       "id": 1,
       "collapsed": false,
@@ -104,7 +321,7 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 0
+        "y": 6
       },
       "panels": []
     },
@@ -121,7 +338,7 @@
         "h": 4,
         "w": 6,
         "x": 0,
-        "y": 1
+        "y": 7
       },
       "targets": [
         {
@@ -187,7 +404,7 @@
         "h": 4,
         "w": 6,
         "x": 6,
-        "y": 1
+        "y": 7
       },
       "targets": [
         {
@@ -249,7 +466,7 @@
         "h": 4,
         "w": 6,
         "x": 12,
-        "y": 1
+        "y": 7
       },
       "targets": [
         {
@@ -311,7 +528,7 @@
         "h": 4,
         "w": 6,
         "x": 18,
-        "y": 1
+        "y": 7
       },
       "targets": [
         {
@@ -381,7 +598,7 @@
         "h": 8,
         "w": 12,
         "x": 0,
-        "y": 5
+        "y": 11
       },
       "targets": [
         {
@@ -458,7 +675,7 @@
         "h": 8,
         "w": 12,
         "x": 12,
-        "y": 5
+        "y": 11
       },
       "targets": [
         {
@@ -518,7 +735,7 @@
         "h": 8,
         "w": 12,
         "x": 0,
-        "y": 13
+        "y": 19
       },
       "targets": [
         {
@@ -586,7 +803,7 @@
         "h": 8,
         "w": 12,
         "x": 12,
-        "y": 13
+        "y": 19
       },
       "targets": [
         {
@@ -645,7 +862,7 @@
         "h": 8,
         "w": 12,
         "x": 0,
-        "y": 21
+        "y": 27
       },
       "targets": [
         {
@@ -713,7 +930,7 @@
         "h": 8,
         "w": 12,
         "x": 12,
-        "y": 21
+        "y": 27
       },
       "targets": [
         {
@@ -777,7 +994,7 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 29
+        "y": 35
       },
       "panels": []
     },
@@ -794,7 +1011,7 @@
         "h": 8,
         "w": 8,
         "x": 0,
-        "y": 30
+        "y": 36
       },
       "targets": [
         {
@@ -854,7 +1071,7 @@
         "h": 8,
         "w": 8,
         "x": 8,
-        "y": 30
+        "y": 36
       },
       "targets": [
         {
@@ -913,7 +1130,7 @@
         "h": 8,
         "w": 8,
         "x": 16,
-        "y": 30
+        "y": 36
       },
       "targets": [
         {
@@ -981,7 +1198,7 @@
         "h": 8,
         "w": 12,
         "x": 0,
-        "y": 38
+        "y": 44
       },
       "targets": [
         {
@@ -1040,7 +1257,7 @@
         "h": 8,
         "w": 12,
         "x": 12,
-        "y": 38
+        "y": 44
       },
       "targets": [
         {
@@ -1096,7 +1313,7 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 46
+        "y": 52
       },
       "panels": []
     },
@@ -1113,7 +1330,7 @@
         "h": 4,
         "w": 6,
         "x": 0,
-        "y": 47
+        "y": 53
       },
       "targets": [
         {
@@ -1179,7 +1396,7 @@
         "h": 4,
         "w": 6,
         "x": 6,
-        "y": 47
+        "y": 53
       },
       "targets": [
         {
@@ -1245,7 +1462,7 @@
         "h": 4,
         "w": 6,
         "x": 12,
-        "y": 47
+        "y": 53
       },
       "targets": [
         {
@@ -1311,7 +1528,7 @@
         "h": 4,
         "w": 6,
         "x": 18,
-        "y": 47
+        "y": 53
       },
       "targets": [
         {
@@ -1373,7 +1590,7 @@
         "h": 8,
         "w": 12,
         "x": 0,
-        "y": 51
+        "y": 57
       },
       "targets": [
         {
@@ -1432,7 +1649,7 @@
         "h": 8,
         "w": 12,
         "x": 12,
-        "y": 51
+        "y": 57
       },
       "targets": [
         {
@@ -1500,7 +1717,7 @@
         "h": 8,
         "w": 8,
         "x": 0,
-        "y": 59
+        "y": 65
       },
       "targets": [
         {
@@ -1568,7 +1785,7 @@
         "h": 8,
         "w": 8,
         "x": 8,
-        "y": 59
+        "y": 65
       },
       "targets": [
         {
@@ -1627,7 +1844,7 @@
         "h": 8,
         "w": 8,
         "x": 16,
-        "y": 59
+        "y": 65
       },
       "targets": [
         {
@@ -1704,7 +1921,7 @@
         "h": 8,
         "w": 8,
         "x": 0,
-        "y": 67
+        "y": 73
       },
       "targets": [
         {
@@ -1763,7 +1980,7 @@
         "h": 8,
         "w": 8,
         "x": 8,
-        "y": 67
+        "y": 73
       },
       "targets": [
         {
@@ -1831,7 +2048,7 @@
         "h": 8,
         "w": 8,
         "x": 16,
-        "y": 67
+        "y": 73
       },
       "targets": [
         {
