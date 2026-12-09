@@ -2,6 +2,13 @@
 
 This changelog combines the server and testrunner changes. The changelog do [semantic versioning](https://semver.org).
 
+## 7.9.0 - 2026-12-09
+
+### Added
+* Each testrunner sends the CPU use, disk wait, CPU steal, load, memory and free disk space of its machine with its heartbeat, and the server publishes them in `/metrics` per testrunner. The tests run on the testrunner machines, and a busy machine makes tests slower and their metrics less stable, but before you could only see the server. You need no agent and no open port on the testrunner machines. The Grafana dashboard has a section for the machines. Update the server and the testrunners; an older testrunner sends no machine numbers [#349](https://github.com/sitespeedio/onlinetest/pull/349).
+* `LOCATION_HOSTNAME` in the `.env` of a testrunner sets its name in the admin page and the metrics, for example `helsinki-1`. A testrunner in Docker used the container ID, which changes on each update. Setting `location.hostname` in the testrunner configuration file did not work before, because the configuration check did not allow it [#349](https://github.com/sitespeedio/onlinetest/pull/349).
+* The server measures how long each test waits in the queue and how long it runs, per location and browser (`test_queue_wait_seconds`, `test_duration_seconds`). The time in the queue is what a visitor feels and shows when a location needs another testrunner; the duration shows when a testrunner or its machine gets slower. The dashboard shows both [#348](https://github.com/sitespeedio/onlinetest/pull/348).
+
 ## 7.8.1 - 2026-12-08
 
 ### Fixed
