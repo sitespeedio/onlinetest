@@ -43,7 +43,8 @@ validTestDomains: "^(?:[\\w-]+\\.)*wikipedia\\.org$"
 #     from your own server, for example from html.extras, so that the
 #     browsers of your users do not ask the supporter for it.
 # In .env, write the path of each key, for example
-# LOCATIONS_FRANKFURT_MAXQUEUESIZE=20. Set a location either here or in .env.
+# LOCATIONS_FRANKFURT_MAXQUEUESIZE=20. Set a location either in
+# server.local.yaml or in .env.
 # locations:
 #   Frankfurt:
 #     validTestDomains: ".*"

@@ -122,6 +122,10 @@ services:
       postgresql_server: ${POSTGRESQL_HOST}
       validTestDomains: ${VALID_TEST_DOMAINS}
     restart: always
+    # Your own settings, see server.local.yaml. update.sh makes the file,
+    # because Docker makes a folder when the file does not exist.
+    volumes:
+      - ../server.local.yaml:/usr/src/app/config/server.local.yaml:ro
     networks:
       - skynet
     depends_on:
