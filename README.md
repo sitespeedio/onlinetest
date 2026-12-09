@@ -209,6 +209,9 @@ ADMIN_BASICAUTH_PASSWORD=CHANGE_ME_ADMIN_PASSWORD
 ### Multiple locations
 You can run test runners on different machines, each with a unique `location.name` in the [testrunner configuration](https://github.com/sitespeedio/onlinetest/blob/main/testrunner/config/testrunner.yaml). The server automatically aggregates all connected runners and shows their locations in the GUI. This is useful for testing from different geographic locations or on different device types (desktop, mobile, Android). See [PRODUCTION.md](deploy/PRODUCTION.md) for multi-server setup details.
 
+### Settings per location and supporters
+A location can have its own settings in `locations` in `server/config/server.yaml`, or in `.env` like every other setting, for example `LOCATIONS_FRANKFURT_MAXQUEUESIZE=20`: the domains that the web GUI can test there (`validTestDomains`), how many tests can wait in its queue (`maxQueueSize`), and a `supporter` with a name, a link, a logo and a text. Use it for example when a company pays for a server: its location can test more sites, and the start page shows the supporter when a user chooses the location, as does the page of a running test. A location without settings uses the settings of the server. Serve the logo from your own server, for example from `html.extras`, so that the browsers of your users do not ask the supporter for it.
+
 ### Monitor the server
 The server has Prometheus metrics at `/metrics`: the connected testrunners per location, the waiting and running tests, the added, completed and failed tests, how long tests wait in the queue and how long they run, the CPU, memory and disk of the testrunner machines, the versions of the server, the testrunners and their sitespeed.io image, HTTP and database response times, and the memory and CPU of the server. Let Prometheus read them, for example in the Docker network of the server:
 

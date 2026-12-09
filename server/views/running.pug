@@ -1,11 +1,15 @@
 extends ./layouts/running.pug
 
+include includes/supporter.pug
+
 block content
   section.section(aria-busy='true')
     .container
       h1.sr-only Test in progress
       p.has-text-centered.mb-2
         img(src=nconf.get('html:logo:path') + '?v=' + assetVersion width=nconf.get('html:logo:width') alt=nconf.get('html:logo:alt'))
+      if supporter
+        +supporterBanner(supporter)
       .console-progress
         .spinner(aria-hidden='true')
         .label-stack

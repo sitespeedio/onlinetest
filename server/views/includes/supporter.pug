@@ -1,0 +1,11 @@
+//- Who pays for a location, from locations.<name>.supporter in server.yaml.
+//- HTML in the text on purpose: only the person who sets up the server
+//- writes it, like html.intro.
+mixin supporterBanner(supporter)
+  aside.supporter(aria-label='Supported by')
+    if supporter.logo
+      //- rel=sponsored tells search engines that the link is paid for
+      a.supporter-logo(href=supporter.url target='_blank' rel='sponsored noopener')
+        img(src=supporter.logo alt=supporter.name)
+    if supporter.text
+      p.supporter-text!= supporter.text

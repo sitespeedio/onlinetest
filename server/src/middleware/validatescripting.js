@@ -1,14 +1,14 @@
 import validator from 'validator';
 import { getLogger } from '@sitespeed.io/log';
-import { nconf } from '../config.js';
 
 const { isURL } = validator;
 const logger = getLogger('sitespeedio.server');
 
 import { getText } from '../util/text.js';
+import { getValidTestDomains } from '../util/locations.js';
 
 export const validateScripting = (request, response, next) => {
-  const testDomain = nconf.any('valid:test:domains', 'validTestDomains');
+  const testDomain = getValidTestDomains(request.body.location);
   let validRegEx;
   try {
     validRegEx = new RegExp(testDomain);

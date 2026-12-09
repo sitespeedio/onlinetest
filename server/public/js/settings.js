@@ -77,7 +77,15 @@
     });
   }
 
+  // Show the supporter of the chosen location, if it has one
+  function showSupporter() {
+    document.querySelectorAll('[data-supporter-location]').forEach(function (el) {
+      el.hidden = el.dataset.supporterLocation !== locationEl.value;
+    });
+  }
+
   function applyLocation() {
+    showSupporter();
     var loc = byName[locationEl.value];
     if (!loc) return;
     refreshTestTypes(loc);
@@ -97,6 +105,8 @@
   }
 
   locationEl.addEventListener('change', applyLocation);
+  // The browser can keep the chosen location when the user goes back
+  showSupporter();
   testTypeEl.addEventListener('change', applyTestType);
   if (deviceEl) deviceEl.addEventListener('change', applyDevice);
 })();

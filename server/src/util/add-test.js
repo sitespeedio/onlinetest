@@ -78,7 +78,7 @@ export async function reRunTest(request) {
     get(oldTest, 'configuration.browsertime.firefox.android.deviceSerial');
 
   const queueName = getQueueName(oldTest.location, deviceId);
-  if (queueName && (await isQueueFullForGui(queueName))) {
+  if (queueName && (await isQueueFullForGui(queueName, oldTest.location))) {
     throw new Error(getText('error.queuefull'));
   }
   const extras = isCommandLineAllowed() ? oldTest.cli_params : undefined;

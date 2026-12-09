@@ -1732,3 +1732,25 @@ p.has-background-white.has-text-black { color: var(--text-muted); }
 }
 
 /* (logo theming is handled via --logo-bg / --logo-pad-* variables above) */
+
+/* The supporter of a location, on the start page and the running page */
+.supporter {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  max-width: 640px;
+  margin: 0 auto 20px;
+  padding: 10px 14px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--text-muted);
+  line-height: 1.5;
+}
+.supporter-logo img {
+  display: block;
+  max-width: 160px;
+  max-height: 40px;
+}
+.supporter-text { margin: 0; }

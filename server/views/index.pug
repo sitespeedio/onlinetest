@@ -1,5 +1,7 @@
 extends ./layouts/default.pug
 
+include includes/supporter.pug
+
 block content
   section.section
     .container
@@ -12,6 +14,14 @@ block content
         //- HTML on purpose: only the person who sets up the server writes
         //- the text, and a link (for example to sponsors) is a common need.
         p.start-intro!= nconf.get('html:intro')
+
+      //- The location script shows the supporter of the chosen location. The
+      //- first location is chosen when the page loads.
+      each setup, index in serverConfig
+        - const supporter = getLocationSettings(setup.name).supporter
+        if supporter
+          div(data-supporter-location=setup.name hidden=index !== 0)
+            +supporterBanner(supporter)
 
       if serverConfig.length > 0
         script(src='/js/index-tabs.js?v=' + assetVersion)
