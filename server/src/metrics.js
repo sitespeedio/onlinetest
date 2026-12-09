@@ -3,6 +3,7 @@ import {
   Histogram,
   Counter,
   Gauge,
+  Summary,
   collectDefaultMetrics
 } from 'prom-client';
 
@@ -16,7 +17,11 @@ export const httpRequestDuration = new Histogram({
   name: 'http_request_duration_seconds',
   help: 'HTTP request latency in seconds',
   labelNames: ['method', 'route', 'status_code'],
-  buckets: [0.01, 0.05, 0.1, 0.25, 0.5, 1, 2.5, 5, 10],
+  // Many buckets, so that the median and the 90th percentile from them are
+  // close to the real values
+  buckets: [
+    0.005, 0.01, 0.025, 0.05, 0.075, 0.1, 0.15, 0.25, 0.5, 1, 2.5, 5, 10
+  ],
   registers: [register]
 });
 
@@ -47,7 +52,7 @@ export const databaseQueryDuration = new Histogram({
   name: 'db_query_duration_seconds',
   help: 'PostgreSQL query latency in seconds',
   labelNames: ['query'],
-  buckets: [0.001, 0.005, 0.01, 0.05, 0.1, 0.5, 1, 5],
+  buckets: [0.001, 0.002, 0.005, 0.01, 0.02, 0.05, 0.1, 0.2, 0.5, 1, 5],
   registers: [register]
 });
 
@@ -91,19 +96,26 @@ export const testsFailedTotal = new Counter({
   registers: [register]
 });
 
-export const testQueueWaitSeconds = new Histogram({
+// Few tests run each hour, so a percentile from histogram buckets is only a
+// guess. A summary gives the exact median and 90th percentile of the tests
+// in the last hour.
+const lastHour = { maxAgeSeconds: 3600, ageBuckets: 6 };
+
+export const testQueueWaitSeconds = new Summary({
   name: 'test_queue_wait_seconds',
-  help: 'Time from when a test is added until a testrunner starts it',
-  labelNames: ['test_type', 'browser', 'location'],
-  buckets: [5, 15, 30, 60, 120, 300, 600, 1200, 1800, 3600],
+  help: 'Time from when a test is added until a testrunner starts it, the last hour',
+  labelNames: ['location'],
+  percentiles: [0.5, 0.9, 0.99],
+  ...lastHour,
   registers: [register]
 });
 
-export const testDurationSeconds = new Histogram({
+export const testDurationSeconds = new Summary({
   name: 'test_duration_seconds',
-  help: 'Time from when a testrunner starts a test until the result arrives',
+  help: 'Time from when a testrunner starts a test until the result arrives, the last hour',
   labelNames: ['test_type', 'browser', 'location', 'status'],
-  buckets: [30, 60, 90, 120, 180, 300, 600, 900, 1800, 3600],
+  percentiles: [0.5, 0.9, 0.99],
+  ...lastHour,
   registers: [register]
 });
 
