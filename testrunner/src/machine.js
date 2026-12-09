@@ -66,8 +66,9 @@ export function getMachineStats() {
 
   let disk = {};
   try {
-    // The disk where the tests write their files
-    const stats = statfsSync(os.tmpdir());
+    // The disk of the machine. In Docker it is the disk with the images and
+    // containers. Not the temporary folder: it can be in memory (tmpfs).
+    const stats = statfsSync('/');
     disk = {
       diskFreeBytes: stats.bavail * stats.bsize,
       diskTotalBytes: stats.blocks * stats.bsize
