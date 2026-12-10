@@ -80,8 +80,9 @@ export default async function runJob(job) {
       workingDirectory,
       configFileName,
       resultFileName,
-      (job.data.extras && job.data.extras.includes('--webpagereplay')) ||
-        job.data.config.webpagereplay,
+      ((job.data.extras && job.data.extras.includes('--webpagereplay')) ||
+        job.data.config.webpagereplay) &&
+        getReplayProfile(job.data.config),
       (job.data.extras && job.data.extras.includes('--compare.')) ||
         job.data.config.compare
     );
@@ -187,12 +188,18 @@ const REPLAY_PROFILES = {
   '3g': { rtt: 150, down: 1600 }
 };
 
-// webpagereplay is true (from the API or --webpagereplay) or an object with
-// the profile from the web GUI
-function getReplayProfile(webpagereplay) {
-  const profile = webpagereplay?.profile;
-  return Object.hasOwn(REPLAY_PROFILES, profile)
-    ? REPLAY_PROFILES[profile]
+// The profile from the Replay tab, else the connectivity of the test (the
+// API or --webpagereplay). The sitespeed.io API client does not change
+// --browsertime.connectivity.latency and .downstreamKbps to rtt and down.
+function getReplayProfile(config) {
+  const connectivity = config.browsertime?.connectivity ?? {};
+  const profile = config.webpagereplay?.profile ?? connectivity.profile;
+  if (Object.hasOwn(REPLAY_PROFILES, profile)) {
+    return REPLAY_PROFILES[profile];
+  }
+  const rtt = connectivity.rtt ?? connectivity.latency;
+  return profile === 'custom' && rtt !== undefined
+    ? { rtt, down: connectivity.down ?? connectivity.downstreamKbps }
     : { rtt: 100 };
 }
 
@@ -222,7 +229,7 @@ function setupDockerParameters(
 
   //
   if (usingWebPageReplay) {
-    const { rtt, down } = getReplayProfile(usingWebPageReplay);
+    const { rtt, down } = usingWebPageReplay;
     const replayEnvironment = ['-e', 'REPLAY=true', '-e', `LATENCY=${rtt}`];
     if (down) replayEnvironment.push('-e', `DOWNLOAD=${down}`);
     baseParameters.splice(1, 0, ...replayEnvironment);

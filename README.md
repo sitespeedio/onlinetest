@@ -220,6 +220,12 @@ You can run test runners on different machines, each with a unique `location.nam
 ### Replay (WebPageReplay)
 The *Replay* tab lets a user run a test against a [WebPageReplay](https://www.sitespeed.io/documentation/sitespeed.io/webpagereplay/) recording of the page: the testrunner first records the page, and then runs every iteration against the recording, so the network and the servers of the site are not part of the test and the metrics are much more stable. The replay uses the connectivity from the Settings tab (native, cable, 4g or 3g), which sets the latency, and on Linux the download speed, between the browser and the recording; native adds no latency. Only testrunners that use Docker (and Android phones) can replay; for other testrunners the tab says so. The search shows a *replay* tag for these tests. Set `html.useWebPageReplay: false` in `server.local.yaml` to hide the tab.
 
+A test from the API replays when you add `--webpagereplay` to your sitespeed.io command. On a testrunner with Docker it uses the connectivity of the test in the same way: `-c 3g` (native, cable, 4g or 3g), or `-c custom --latency 120` (and `--downstreamKbps 2000` for the download speed on Linux) for your own values. Without one of these, the replay adds 100 ms latency.
+
+```bash
+sitespeed.io --api.hostname my.server.com --api.key MY_KEY --api.location default --webpagereplay -c custom --latency 120 https://www.sitespeed.io
+```
+
 ### Settings per location and supporters
 A location can have its own settings in `locations` in `server.local.yaml` (see the example in `server/config/server.yaml`), or in `.env` like every other setting, for example `LOCATIONS_FRANKFURT_MAXQUEUESIZE=20`: the domains that the web GUI can test there (`validTestDomains`), how many tests can wait in its queue (`maxQueueSize`), and a `supporter` with a name, a link, a logo and a text. Use it for example when a company pays for a server: its location can test more sites, and the start page shows the supporter when a user chooses the location, as does the page of a running test. A location without settings uses the settings of the server. Serve the logo from your own server, for example from `html.extras`, so that the browsers of your users do not ask the supporter for it.
 
