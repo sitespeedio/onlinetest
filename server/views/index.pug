@@ -43,8 +43,9 @@ block content
             if isCommandLineAllowed()
               include includes/index/tabs/commandLine.pug
             else
-              p.help-line #{getText('index.tab.cli.disabled')}
-              p.help-line
+              p.tab-intro
+                | #{getText('index.tab.cli.disabled')}
+                |
                 a.ext-link(href='https://www.sitespeed.io/documentation/onlinetest/' target='_blank' rel='noopener noreferrer') www.sitespeed.io/documentation/onlinetest/
           if nconf.get('html:useWebPageReplay') === true
             .content-tab#replay(role='tabpanel' aria-labelledby='tab-replay' hidden)
@@ -53,8 +54,9 @@ block content
             if isScriptingAllowed(false)
               include includes/index/tabs/scripting.pug
             else
-              p.help-line #{getText('index.tab.scripting.disabled')}
-              p.help-line
+              p.tab-intro
+                | #{getText('index.tab.scripting.disabled')}
+                |
                 a.ext-link(href='https://www.sitespeed.io/documentation/onlinetest/' target='_blank' rel='noopener noreferrer') www.sitespeed.io/documentation/onlinetest/
             
       else

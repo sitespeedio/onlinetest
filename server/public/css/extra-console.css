@@ -1098,13 +1098,15 @@ form#analyze-form .level > div .subtitle {
   max-width: 520px;
   margin: 0 auto;
 }
-#extras .extras-fieldset .control {
+#extras .extras-fieldset .control,
+#replay .extras-fieldset .control {
   padding: 4px 0;
   display: flex;
   align-items: flex-start;
   gap: 8px;
 }
-#extras .extras-fieldset .control input[type="checkbox"] { margin-top: 3px; flex-shrink: 0; }
+#extras .extras-fieldset .control input[type="checkbox"],
+#replay .extras-fieldset .control input[type="checkbox"] { margin-top: 3px; flex-shrink: 0; }
 .checkbox-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .field-hint {
   display: block;
@@ -1764,4 +1766,10 @@ p.has-background-white.has-text-black { color: var(--text-muted); }
   color: var(--text-muted);
   font-size: 0.75rem;
   white-space: nowrap;
+}
+
+/* The introduction on the Replay, Command line and Scripting tabs */
+.tab-intro {
+  margin: 0 0 16px;
+  line-height: 1.6;
 }

@@ -181,6 +181,7 @@ async function handleScriptingFile(job, workingDirectory) {
 // The same values as the connectivity profiles in browsertime. On Linux the
 // sitespeed.io container can also limit the download on localhost.
 const REPLAY_PROFILES = {
+  native: { rtt: 0 },
   cable: { rtt: 14, down: 5000 },
   '4g': { rtt: 85, down: 9000 },
   '3g': { rtt: 150, down: 1600 }
