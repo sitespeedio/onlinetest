@@ -3,16 +3,15 @@ p.tab-intro
   |
   a.ext-link(href='https://www.sitespeed.io/documentation/sitespeed.io/webpagereplay/' target='_blank' rel='noopener noreferrer') #{getText('index.tab.replay.readmore')}
 
-fieldset.field.extras-fieldset
-  legend.sr-only WebPageReplay
-  .control
-    input(type='checkbox' name='webpagereplay' id='webpagereplay' aria-describedby='webpagereplay-hint')
-    .checkbox-text
-      label.checkbox.label.is-normal(for='webpagereplay') #{getText('index.tab.replay.enable')}
-      small.field-hint(id='webpagereplay-hint') #{getText('index.tab.replay.connectivityhint')}
-  p.help-line(id='replay-not-possible' hidden) #{getText('index.tab.replay.notpossible')}
+.field.is-grouped
+    .control.is-expanded.replay-switch
+      input(type='checkbox' name='webpagereplay' id='webpagereplay' aria-describedby='webpagereplay-hint')
+      .checkbox-text
+        label.checkbox.label.is-normal(for='webpagereplay') #{getText('index.tab.replay.enable')}
+        small.field-hint(id='webpagereplay-hint') #{getText('index.tab.replay.connectivityhint')}
+    p.control
+        button.button.is-primary.is-medium(accesskey='s' id='submittest' type='submit')
+            | #{getText('index.button.analyze')}
+            kbd ⌘↵
 
-p.control
-    button.button.is-primary.is-medium(accesskey='s' id='submittest' type='submit')
-        | #{getText('index.button.analyze')}
-        kbd ⌘↵
+p.help-line(id='replay-not-possible' hidden) #{getText('index.tab.replay.notpossible')}

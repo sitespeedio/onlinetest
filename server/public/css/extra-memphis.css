@@ -985,8 +985,7 @@ form#analyze-form .level > div .select select {
   margin-left: 6px;
   margin-bottom: 6px;
 }
-#extras fieldset.extras-fieldset .control,
-#replay fieldset.extras-fieldset .control {
+#extras fieldset.extras-fieldset .control {
   background: var(--pastel-pink);
   border: var(--border);
   box-shadow: 4px 4px 0 var(--ink);
@@ -998,38 +997,29 @@ form#analyze-form .level > div .select select {
   transition: transform .12s, box-shadow .12s, background .12s;
   animation: extra-pop .55s cubic-bezier(.2, 1.7, .4, 1) both;
 }
-#extras fieldset.extras-fieldset .control:nth-of-type(1),
-#replay fieldset.extras-fieldset .control:nth-of-type(1) { background: var(--pastel-pink); rotate: -1deg; animation-delay: .15s; }
-#extras fieldset.extras-fieldset .control:nth-of-type(2),
-#replay fieldset.extras-fieldset .control:nth-of-type(2) { background: var(--pastel-mint); rotate: 1deg;  animation-delay: .28s; }
-#extras fieldset.extras-fieldset .control:nth-of-type(3),
-#replay fieldset.extras-fieldset .control:nth-of-type(3) { background: var(--pastel-sun); rotate: -.5deg; animation-delay: .41s; }
-#extras fieldset.extras-fieldset .control:nth-of-type(4),
-#replay fieldset.extras-fieldset .control:nth-of-type(4) { background: var(--pastel-grape); rotate: .8deg; animation-delay: .54s; }
-#extras fieldset.extras-fieldset .control:hover,
-#replay fieldset.extras-fieldset .control:hover {
+#extras fieldset.extras-fieldset .control:nth-of-type(1) { background: var(--pastel-pink); rotate: -1deg; animation-delay: .15s; }
+#extras fieldset.extras-fieldset .control:nth-of-type(2) { background: var(--pastel-mint); rotate: 1deg;  animation-delay: .28s; }
+#extras fieldset.extras-fieldset .control:nth-of-type(3) { background: var(--pastel-sun); rotate: -.5deg; animation-delay: .41s; }
+#extras fieldset.extras-fieldset .control:nth-of-type(4) { background: var(--pastel-grape); rotate: .8deg; animation-delay: .54s; }
+#extras fieldset.extras-fieldset .control:hover {
   transform: translate(-2px, -2px) rotate(0);
   box-shadow: 6px 6px 0 var(--ink);
   background: var(--sun);
 }
-#extras fieldset.extras-fieldset .control,
-#replay fieldset.extras-fieldset .control {
+#extras fieldset.extras-fieldset .control {
   align-items: flex-start;
 }
-#extras fieldset.extras-fieldset .control input[type="checkbox"],
-#replay fieldset.extras-fieldset .control input[type="checkbox"] {
+#extras fieldset.extras-fieldset .control input[type="checkbox"] {
   width: 24px; height: 24px;
   flex-shrink: 0;
   margin-top: 2px;
 }
-#extras fieldset.extras-fieldset .control .checkbox-text,
-#replay fieldset.extras-fieldset .control .checkbox-text {
+#extras fieldset.extras-fieldset .control .checkbox-text {
   display: flex;
   flex-direction: column;
   gap: 2px;
 }
-#extras fieldset.extras-fieldset .control label,
-#replay fieldset.extras-fieldset .control label {
+#extras fieldset.extras-fieldset .control label {
   margin: 0;
   font-family: var(--font-body);
   font-weight: 700;
@@ -2029,3 +2019,24 @@ kbd {
   .table td:first-child a, .table td:first-child span { overflow-wrap: anywhere; }
   .table td label.checkbox { min-height: 0; padding: 0; }
 }
+
+/* --- Polish ------------------------------------------------------------- */
+/* Keep the ↗ of a link on the same line as its text */
+@media (min-width: 769px) {
+  .tab-intro a.ext-link { white-space: nowrap; }
+}
+/* The Replay switch sits in the top card, next to Analyze */
+.replay-switch { display: flex; align-items: flex-start; gap: 10px; }
+.replay-switch input[type="checkbox"] { width: 24px; height: 24px; margin-top: 2px; flex-shrink: 0; }
+.replay-switch .checkbox-text { display: flex; flex-direction: column; gap: 4px; }
+.replay-switch label { font-weight: 700; color: var(--ink); }
+/* Search: smaller chips that do not compete with the Search button */
+.button.search-chip {
+  padding: 6px 14px;
+  min-height: 0;
+  font-size: 14px;
+}
+form#search-form .field { margin-bottom: 0; }
+.search-empty .message-body { font-family: var(--font-body); }
+.search-empty .message-body p { margin: 0; }
+.search-empty-hint { margin-top: 6px !important; font-size: 14px; }
