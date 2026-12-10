@@ -8,6 +8,11 @@
         }
         reverse_proxy seaweedfs:9000
     }
+    # Prometheus reads the metrics inside the Docker network. They show the
+    # versions and the load of the machines, so do not publish them.
+    handle /metrics* {
+        respond 404
+    }
     handle {
         reverse_proxy sitespeed.io-server:3000
     }

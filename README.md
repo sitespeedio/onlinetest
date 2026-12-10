@@ -67,7 +67,7 @@ Now you can open your web browser and navigate to [http://127.0.0.1:3000](http:/
 
 If you want to do it by hand, run `cp .env.example .env`, change the `CHANGE_ME` values, and start with `docker compose -f docker-compose.dependencies.yml -f docker-compose.server.yml -f docker-compose.testrunner.yml up`.
 
-If you are on Linux you need to run `sudo modprobe ifb numifbs=1` to be able to set different connectivities inside of Docker. On Mac you can only run native connectivity when you run inside of Docker.
+If you are on Linux you need to run `sudo modprobe ifb numifbs=1` to be able to set different connectivities inside of Docker. On Mac you can only run native connectivity when you run inside of Docker, so `./deploy/update.sh --mode local` sets `LOCATION_CONNECTIVITY=native` there and the web GUI offers only native.
 
 To deploy on a server you should check the [production setup](deploy/PRODUCTION.md).
 

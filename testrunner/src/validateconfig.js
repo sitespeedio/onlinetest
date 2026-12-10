@@ -32,6 +32,7 @@ const setupSchema = Joi.array().items(
 const locationSchema = Joi.object({
   name: Joi.string().required(),
   hostname: Joi.string().optional(),
+  connectivity: Joi.string().optional(),
   apiOnly: Joi.boolean().optional(),
   setup: setupSchema.required()
 });

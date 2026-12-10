@@ -39,6 +39,18 @@ export class SitespeedioTestRunner {
       logger.info('No hostname found in configuration. Will use %s', hostname);
     }
 
+    // One connectivity list for every test type, for example "native" when
+    // Docker cannot throttle (Docker on macOS)
+    if (serverConfig.connectivity) {
+      const connectivity = String(serverConfig.connectivity)
+        .split(',')
+        .map(profile => profile.trim())
+        .filter(Boolean);
+      for (const setup of serverConfig.setup) {
+        setup.connectivity = connectivity;
+      }
+    }
+
     logger.info(
       `Starting testrunner ${serverConfig.hostname} version ${version}`
     );

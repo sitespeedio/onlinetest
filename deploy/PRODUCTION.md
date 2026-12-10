@@ -52,7 +52,7 @@ Make sure your DNS points `yourdomain.com` to the server's IP. Caddy will automa
 | 80   | Caddy (HTTP → HTTPS redirect) |
 | 443  | Caddy (HTTPS → server + SeaweedFS) |
 
-All other services communicate internally on the `skynet` Docker network.
+All other services communicate internally on the `skynet` Docker network. Caddy does not publish the Prometheus metrics at `/metrics`: Prometheus reads them from the server inside the Docker network. A first install with `--domain` also sets `ALLOWLABELEDIT=false`, so visitors cannot change the labels of other people's tests.
 
 ---
 
@@ -123,7 +123,7 @@ If the reverse proxy runs on the server machine, or port 3000 is already in use,
     ```bash
     cp .env.example .env
     ```
-    Then in `.env`, change at minimum:
+    On the server machine, `./deploy/update.sh --mode server --testrunner-env` prints the lines below with the values from its `.env`, so you can copy them. Then in `.env`, change at minimum:
     ```
     REDIS_HOST=<server-machine-ip>
     REDIS_PASSWORD=<same-password-as-server>

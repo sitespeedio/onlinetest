@@ -6,6 +6,7 @@
 # Usage:
 #   ./deploy/update.sh [--mode all-in-one|server|testrunner|local]
 #                      [--domain DOMAIN] [--version X.Y.Z] [--no-start]
+#                      [--testrunner-env]
 #
 # Examples:
 #   ./deploy/update.sh --domain foo.com           # first install (all-in-one)
@@ -14,12 +15,16 @@
 #   ./deploy/update.sh --mode testrunner          # testrunner box (multi-server)
 #   ./deploy/update.sh --version 3.4.0            # pin server & testrunner to 3.4.0
 #   ./deploy/update.sh --mode local               # try it on your own machine
+#   ./deploy/update.sh --mode server --testrunner-env
+#                                    # print what a testrunner's .env needs
 #
 # First install (all-in-one and local): when .env is missing, the script
 # creates it from .env.example and generates the passwords. All-in-one also
 # does this when .env still has CHANGE_ME values, and sets the domain and
 # the URLs that use it.
 # --no-start does only that and does not start the containers.
+# --testrunner-env prints the lines from this .env that a testrunner on
+# another machine needs, and does nothing else.
 #
 # Modes:
 #   all-in-one  — single host running Caddy + server + testrunner + deps.
@@ -41,9 +46,10 @@ MODE="all-in-one"
 VERSION=""
 DOMAIN=""
 NO_START=0
+TESTRUNNER_ENV=0
 
 usage() {
-  sed -n '2,36p' "$0" | sed 's/^# \{0,1\}//'
+  sed -n '2,42p' "$0" | sed 's/^# \{0,1\}//'
 }
 
 while [[ $# -gt 0 ]]; do
@@ -69,6 +75,10 @@ while [[ $# -gt 0 ]]; do
       ;;
     --no-start)
       NO_START=1
+      shift
+      ;;
+    --testrunner-env)
+      TESTRUNNER_ENV=1
       shift
       ;;
     -h|--help)
@@ -114,6 +124,36 @@ case "$MODE" in
     exit 1
     ;;
 esac
+
+# A testrunner on another machine needs the same passwords and secret as the
+# server. Print them, so the operator does not have to find them one by one.
+if [ "$TESTRUNNER_ENV" -eq 1 ]; then
+  if [ ! -f .env ]; then
+    echo "Error: run this on the server machine, next to its .env" >&2
+    exit 1
+  fi
+  env_value() { grep -m1 "^$1=" .env | cut -d= -f2- || true; }
+  cat <<EOF
+# Add these lines to .env on the testrunner machine. Replace
+# SERVER_ADDRESS with the address of this server that the testrunner
+# can reach, and choose a LOCATION_NAME and a LOCATION_HOSTNAME.
+REDIS_HOST=SERVER_ADDRESS
+REDIS_PASSWORD=$(env_value REDIS_PASSWORD)
+QUEUE_SECRET=$(env_value QUEUE_SECRET)
+RESULT_BASE_URL=$(env_value RESULT_BASE_URL)
+LOCATION_NAME="default"
+LOCATION_HOSTNAME=
+EOF
+  # An empty endpoint means that the testrunners upload with scp
+  if grep -qE '^SITESPEED_IO_S3_ENDPOINT=("")?[[:space:]]*$' .env; then
+    echo "SITESPEED_IO_S3_ENDPOINT="
+  else
+    echo "SITESPEED_IO_S3_ENDPOINT=http://SERVER_ADDRESS:9000"
+    echo "MINIO_USER=$(env_value MINIO_USER)"
+    echo "MINIO_PASSWORD=$(env_value MINIO_PASSWORD)"
+  fi
+  exit 0
+fi
 
 # Set KEY=VALUE in .env. Replace the first KEY= line, remove the other
 # KEY= lines, and add the line if it is missing.
@@ -170,9 +210,15 @@ if [ ! -f .env ] || { [ "$MODE" != "local" ] && grep -qE '^[A-Z_]+=CHANGE_ME_' .
     set_env DOMAIN "$DOMAIN"
     set_env RESULT_BASE_URL "\"https://${DOMAIN}/sitespeedio\""
     set_env SITESPEED.IO_HTML_HOMEURL "\"https://${DOMAIN}/\""
+    # Everyone on a public server would see and change the labels
+    set_env ALLOWLABELEDIT false
   else
     # Plain "docker compose logs" and "docker compose down" use these files
     set_env COMPOSE_FILE "docker-compose.dependencies.yml:docker-compose.server.yml:docker-compose.testrunner.yml"
+    # Docker on macOS cannot throttle, so offer only native
+    if [ "$(uname -s)" = "Darwin" ]; then
+      set_env LOCATION_CONNECTIVITY native
+    fi
   fi
   PLACEHOLDERS="$(grep -oE '^[A-Z_]+=CHANGE_ME_' .env | cut -d= -f1)"
   for key in $PLACEHOLDERS; do
@@ -184,6 +230,13 @@ if [ ! -f .env ] || { [ "$MODE" != "local" ] && grep -qE '^[A-Z_]+=CHANGE_ME_' .
   INSTALL=1
 elif [ -n "$DOMAIN" ]; then
   echo "Warning: --domain is only used on the first install. To change the domain, edit DOMAIN, RESULT_BASE_URL and SITESPEED.IO_HTML_HOMEURL in .env." >&2
+fi
+
+# A testrunner in Docker gets the container ID as its name, which changes on
+# each update, so name it after the machine.
+if [ "$MODE" != "server" ] && ! grep -qE '^LOCATION_HOSTNAME=.' .env; then
+  set_env LOCATION_HOSTNAME "$(hostname -s)"
+  echo ">> Set LOCATION_HOSTNAME=$(hostname -s) in .env: the name of this testrunner in the admin page and the metrics"
 fi
 
 # Your own settings for the server. Docker makes a folder when a file to
@@ -282,6 +335,7 @@ if [ "$MODE" = "local" ]; then
  Add a test from the command line:
    sitespeed.io --api.hostname 127.0.0.1 --api.location default \\
      --api.key ${API_KEY} --api.testType desktop https://www.sitespeed.io
+ The command needs sitespeed.io: npm install -g sitespeed.io
  Update: ./deploy/update.sh --mode local   Stop: docker compose down
 ================================================================
 EOF
