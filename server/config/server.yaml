@@ -152,7 +152,7 @@ html:
   # can test. HTML is allowed, for example a link.
   intro:
   # The placeholder of the URL field on the start page, for example a URL
-  # that the server can test. Empty shows the regex for valid test domains.
+  # that the server can test. Empty shows an example URL.
   urlPlaceholder:
   # The image that chat and social media show in a link preview. Use an
   # absolute URL, because the server does not know its public address.
