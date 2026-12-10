@@ -31,6 +31,8 @@ block content
           button.tab(role='tab' type='button' id='tab-commandline' aria-selected='false' aria-controls='commandline' tabindex='-1' data-open-tab='commandline') #{getText('index.tab.cli')}
           button.tab(role='tab' type='button' id='tab-extras' aria-selected='false' aria-controls='extras' tabindex='-1' data-open-tab='extras') #{getText('index.tab.extras')}
           button.tab(role='tab' type='button' id='tab-scripting' aria-selected='false' aria-controls='scripting' tabindex='-1' data-open-tab='scripting') #{getText('index.tab.scripting')}
+          if nconf.get('html:useWebPageReplay') === true
+            button.tab(role='tab' type='button' id='tab-replay' aria-selected='false' aria-controls='replay' tabindex='-1' data-open-tab='replay') #{getText('index.tab.replay')}
 
         form#analyze-form(method='post' action='/')
           .content-tab#settings(role='tabpanel' aria-labelledby='tab-settings')
@@ -44,6 +46,9 @@ block content
               p.help-line #{getText('index.tab.cli.disabled')}
               p.help-line
                 a.ext-link(href='https://www.sitespeed.io/documentation/onlinetest/' target='_blank' rel='noopener noreferrer') www.sitespeed.io/documentation/onlinetest/
+          if nconf.get('html:useWebPageReplay') === true
+            .content-tab#replay(role='tabpanel' aria-labelledby='tab-replay' hidden)
+              include includes/index/tabs/replay.pug
           .content-tab#scripting(role='tabpanel' aria-labelledby='tab-scripting' hidden)
             if isScriptingAllowed(false)
               include includes/index/tabs/scripting.pug

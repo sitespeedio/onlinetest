@@ -178,6 +178,23 @@ async function handleScriptingFile(job, workingDirectory) {
   return join('/sitespeed.io', basename);
 }
 
+// The same values as the connectivity profiles in browsertime. On Linux the
+// sitespeed.io container can also limit the download on localhost.
+const REPLAY_PROFILES = {
+  cable: { rtt: 14, down: 5000 },
+  '4g': { rtt: 85, down: 9000 },
+  '3g': { rtt: 150, down: 1600 }
+};
+
+// webpagereplay is true (from the API or --webpagereplay) or an object with
+// the profile from the web GUI
+function getReplayProfile(webpagereplay) {
+  const profile = webpagereplay?.profile;
+  return Object.hasOwn(REPLAY_PROFILES, profile)
+    ? REPLAY_PROFILES[profile]
+    : { rtt: 100 };
+}
+
 function setupDockerParameters(
   dockerContainer,
   dockerExtraParameters,
@@ -204,7 +221,10 @@ function setupDockerParameters(
 
   //
   if (usingWebPageReplay) {
-    baseParameters.splice(1, 0, '-e', 'REPLAY=true', '-e', 'LATENCY=100');
+    const { rtt, down } = getReplayProfile(usingWebPageReplay);
+    const replayEnvironment = ['-e', 'REPLAY=true', '-e', `LATENCY=${rtt}`];
+    if (down) replayEnvironment.push('-e', `DOWNLOAD=${down}`);
+    baseParameters.splice(1, 0, ...replayEnvironment);
   }
 
   if (usingBaseline) {

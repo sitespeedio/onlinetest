@@ -144,6 +144,10 @@ html:
   showRandomAIImage: false
   # Show the Lighthouse box
   useLighthouse: false
+  # Show the Replay tab, where a user can run the test against a WebPageReplay
+  # recording of the page. Only testrunners that use Docker (and Android
+  # phones) can replay; the tab says so for other testrunners.
+  useWebPageReplay: true
   # A text under the logo on the start page, for example what this server
   # can test. HTML is allowed, for example a link.
   intro:

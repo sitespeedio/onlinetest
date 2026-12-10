@@ -27,10 +27,40 @@ import { getText } from './text.js';
 import { isScriptingAllowed } from './scripting.js';
 import { isCommandLineAllowed } from './commandline.js';
 import { isQueueFullForGui } from './queuelimit.js';
-import { isApiOnlyLocation } from '../testrunners.js';
+import {
+  isApiOnlyLocation,
+  getTestRunnersConfiguration
+} from '../testrunners.js';
 import { signJob } from './jobsignature.js';
 
 const logger = getLogger('sitespeedio.server');
+
+// The connectivity profiles that a replay can use, the same as in the
+// testrunner
+const REPLAY_PROFILES = new Set(['cable', '4g', '3g']);
+
+// A replay needs a testrunner that runs tests in Docker, or an Android phone
+function canReplay(location, testType) {
+  const setups = getTestRunnersConfiguration(location)?.setup ?? [];
+  return (
+    testType === 'android' ||
+    setups.some(setup => setup.type === testType && setup.useDocker === true)
+  );
+}
+
+// A replay from the Replay tab, when the server shows the tab
+function getReplay(body) {
+  if (
+    nconf.get('html:useWebPageReplay') !== true ||
+    !body.webpagereplay ||
+    !canReplay(body.location, body.testType)
+  ) {
+    return;
+  }
+  return {
+    profile: REPLAY_PROFILES.has(body.replayProfile) ? body.replayProfile : '4g'
+  };
+}
 
 async function getDefaultSitespeedConfiguration() {
   if (nconf.get('defaultSitespeedioConfigFile')) {
@@ -186,11 +216,18 @@ export async function addTest(request) {
     sustainable: sustainable ? { enable: true } : undefined,
     crux: crux ? { key: cruxKey || undefined, enable: true } : undefined,
     lighthouse: useLighthouse ? { enable: true } : undefined,
+    webpagereplay: getReplay(request.body),
     android: testType === 'android'
   };
 
   if (testType === 'emulatedMobile') {
     userConfig.mobile = true;
+  }
+
+  // A replay uses its own connectivity, also in the search
+  if (userConfig.webpagereplay) {
+    userConfig.browsertime.connectivity.profile =
+      userConfig.webpagereplay.profile;
   }
 
   let config = {};

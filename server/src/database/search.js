@@ -6,7 +6,7 @@ import DatabaseHelper from './databasehelper.js';
 const logger = getLogger('sitespeedio.database.search');
 
 const LIMITED_COLUMS =
-  'id, location, test_type, run_date, added_date, finished_date, connectivity, browser_name, url, result_url, status, scripting_name, label, slug, from_api';
+  "id, location, test_type, run_date, added_date, finished_date, connectivity, browser_name, url, result_url, status, scripting_name, label, slug, from_api, (COALESCE(configuration->>'webpagereplay', 'false') <> 'false' OR COALESCE(cli_params, '') LIKE '%--webpagereplay%') AS replay";
 
 /**
  *  Get a test by text (searching).

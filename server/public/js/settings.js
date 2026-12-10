@@ -56,6 +56,20 @@
   function refreshForSetup(setup) {
     refreshBrowsers(setup);
     refreshDevices(setup);
+    updateReplay(setup);
+  }
+
+  // A replay needs a testrunner that runs tests in Docker, or an Android
+  // phone
+  function updateReplay(setup) {
+    var replayEl = document.getElementById('webpagereplay');
+    if (!replayEl) return;
+    var allowed = !!setup && (setup.useDocker === true || setup.type === 'android');
+    replayEl.disabled = !allowed;
+    if (!allowed) replayEl.checked = false;
+    var note = document.getElementById('replay-not-possible');
+    if (note) note.hidden = allowed;
+    if (connectivityEl) connectivityEl.disabled = replayEl.checked;
   }
 
   function refreshDevices(setup) {
@@ -107,6 +121,18 @@
   locationEl.addEventListener('change', applyLocation);
   // The browser can keep the chosen location when the user goes back
   showSupporter();
+
+  // A replay has its own connectivity on the Replay tab
+  var replayEl = document.getElementById('webpagereplay');
+  if (replayEl && connectivityEl) {
+    var applyReplay = function () {
+      connectivityEl.disabled = replayEl.checked;
+    };
+    replayEl.addEventListener('change', applyReplay);
+    applyReplay();
+  }
+  var startLocation = byName[locationEl.value];
+  if (startLocation) updateReplay(pickSetup(startLocation, testTypeEl.value));
   testTypeEl.addEventListener('change', applyTestType);
   if (deviceEl) deviceEl.addEventListener('change', applyDevice);
 })();

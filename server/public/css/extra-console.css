@@ -1754,3 +1754,14 @@ p.has-background-white.has-text-black { color: var(--text-muted); }
   max-height: 40px;
 }
 .supporter-text { margin: 0; }
+
+/* A test that ran against a WebPageReplay recording, in the search */
+.replay-tag {
+  margin-left: 6px;
+  padding: 1px 6px;
+  border: 1px solid var(--border-strong);
+  border-radius: 999px;
+  color: var(--text-muted);
+  font-size: 0.75rem;
+  white-space: nowrap;
+}
