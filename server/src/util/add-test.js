@@ -36,8 +36,8 @@ import { signJob } from './jobsignature.js';
 const logger = getLogger('sitespeedio.server');
 
 // The connectivity profiles that a replay can use, the same as in the
-// testrunner
-const REPLAY_PROFILES = new Set(['cable', '4g', '3g']);
+// testrunner. native adds no latency.
+const REPLAY_PROFILES = new Set(['native', 'cable', '4g', '3g']);
 
 // A replay needs a testrunner that runs tests in Docker, or an Android phone
 function canReplay(location, testType) {
@@ -58,7 +58,8 @@ function getReplay(body) {
     return;
   }
   return {
-    profile: REPLAY_PROFILES.has(body.replayProfile) ? body.replayProfile : '4g'
+    // The connectivity from the Settings tab
+    profile: REPLAY_PROFILES.has(body.connectivity) ? body.connectivity : '4g'
   };
 }
 
