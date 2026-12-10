@@ -132,8 +132,10 @@ If the reverse proxy runs on the server machine, or port 3000 is already in use,
     MINIO_USER=sitespeedio
     MINIO_PASSWORD=<same-minio-password-as-server>
     LOCATION_NAME=<location-name>
+    LOCATION_HOSTNAME=<a-name-for-this-machine>
     RESULT_BASE_URL=https://yourdomain.com/sitespeedio
     ```
+    `LOCATION_HOSTNAME`, for example `helsinki-1`, is the name of the machine in the admin page and the metrics. Without it, the testrunner in Docker uses the container ID, which changes on each update.
     Every variable in `.env.example` is documented in-file; only the ones above need changing on a fresh testrunner box.
 
     To store the results somewhere else than SeaweedFS, for example on your own web server with scp, set `SITESPEED_IO_S3_ENDPOINT=` (empty) and put the upload settings in a sitespeed.io configuration file on the testrunner machine:
@@ -245,7 +247,9 @@ The server and testrunner each have a YAML configuration file with many options:
 * **Server**: [server/config/server.yaml](https://github.com/sitespeedio/onlinetest/blob/main/server/config/server.yaml)
 * **Testrunner**: [testrunner/config/testrunner.yaml](https://github.com/sitespeedio/onlinetest/blob/main/testrunner/config/testrunner.yaml)
 
-You can mount custom configuration files into the containers using Docker volumes.
+Put your own server settings in `server.local.yaml` in the root of the project, in the same format as the server configuration file. `./deploy/update.sh` makes it on the first run, updates never change it, and all Docker setups mount it into the server. Keep passwords, keys and what differs per machine in `.env`; a setting in `.env` wins over `server.local.yaml`.
+
+You can also mount your own copy of a configuration file into the containers using Docker volumes.
 
 ### Domain validation
 
