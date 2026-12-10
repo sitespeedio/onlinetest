@@ -72,6 +72,8 @@
   }
 
   function refreshDevices(setup) {
+    var deviceField = document.getElementById('device-field');
+    if (deviceField) deviceField.hidden = !setup || setup.type !== 'android';
     if (!deviceEl) return;
     while (deviceEl.firstChild) deviceEl.removeChild(deviceEl.firstChild);
     if (!setup || setup.type !== 'android') return;

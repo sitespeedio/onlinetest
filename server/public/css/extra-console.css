@@ -1098,15 +1098,13 @@ form#analyze-form .level > div .subtitle {
   max-width: 520px;
   margin: 0 auto;
 }
-#extras .extras-fieldset .control,
-#replay .extras-fieldset .control {
+#extras .extras-fieldset .control {
   padding: 4px 0;
   display: flex;
   align-items: flex-start;
   gap: 8px;
 }
-#extras .extras-fieldset .control input[type="checkbox"],
-#replay .extras-fieldset .control input[type="checkbox"] { margin-top: 3px; flex-shrink: 0; }
+#extras .extras-fieldset .control input[type="checkbox"] { margin-top: 3px; flex-shrink: 0; }
 .checkbox-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .field-hint {
   display: block;
@@ -1817,3 +1815,44 @@ p.has-background-white.has-text-black { color: var(--text-muted); }
   .table.is-striped tbody tr:nth-child(even) td { background: transparent; }
   .table.is-striped tbody tr:nth-child(even) { background: var(--surface-2); }
 }
+
+/* --- Polish ------------------------------------------------------------- */
+/* Links in text use the accent color, not the browser blue and purple */
+.tab-intro a, .lost-msg a { color: var(--primary); }
+.tab-intro a:hover, .lost-msg a:hover { color: var(--primary-hover); }
+/* Keep the ↗ of a link on the same line as its text */
+@media (min-width: 769px) {
+  .tab-intro a.ext-link { white-space: nowrap; }
+}
+/* The boxes with checkboxes are cards, like the rest of the page */
+.extras-fieldset {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 10px 16px 12px;
+  box-shadow: var(--shadow-sm);
+}
+.extras-fieldset legend {
+  padding: 0 6px;
+  font-size: 13px;
+  color: var(--text-muted);
+}
+/* The Replay switch sits in the top card, next to Analyze */
+.replay-switch { display: flex; align-items: flex-start; gap: 10px; }
+.replay-switch input[type="checkbox"] { margin-top: 4px; flex-shrink: 0; }
+/* Search: light chips that do not compete with the Search button */
+.button.search-chip {
+  padding: 6px 14px;
+  min-height: 0;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--text-2);
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-radius: 999px;
+}
+.button.search-chip:hover { border-color: var(--primary); color: var(--primary); }
+form#search-form .field { margin-bottom: 0; }
+.search-empty .message-body { font-family: var(--font-sans); }
+.search-empty .message-body p { margin: 0; }
+.search-empty-hint { margin-top: 6px !important; font-size: 14px; color: var(--text-muted); }
