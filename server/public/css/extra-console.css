@@ -1820,8 +1820,8 @@ p.has-background-white.has-text-black { color: var(--text-muted); }
 
 /* --- Polish ------------------------------------------------------------- */
 /* Links in text use the accent color, not the browser blue and purple */
-.tab-intro a, .lost-msg a { color: var(--primary); }
-.tab-intro a:hover, .lost-msg a:hover { color: var(--primary-hover); }
+.tab-intro a, .lost-msg a, .start-intro a, .supporter-text a { color: var(--primary); }
+.tab-intro a:hover, .lost-msg a:hover, .start-intro a:hover, .supporter-text a:hover { color: var(--primary-hover); }
 /* Keep the ↗ of a link on the same line as its text */
 @media (min-width: 769px) {
   .tab-intro a.ext-link { white-space: nowrap; }
