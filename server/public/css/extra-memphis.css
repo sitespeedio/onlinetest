@@ -1959,7 +1959,8 @@ kbd {
   padding: 1px 6px;
   border: 2px solid var(--ink);
   border-radius: 999px;
-  background: var(--paper-2);
+  background: var(--mint);
+  cursor: pointer;
   color: var(--ink);
   font-size: 0.75rem;
   white-space: nowrap;

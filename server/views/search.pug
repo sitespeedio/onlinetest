@@ -112,6 +112,10 @@ block content
               li 
                 b status:
                 | - #{getText('search.help.bystatus')}
+              li
+                b
+                  a(role='button' data-add='replay:') replay:
+                | - #{getText('search.help.byreplay')}
 
       #search-results-region
         if data
@@ -151,7 +155,7 @@ block content
                           else
                             span #{test.scripting_name ? fixScriptName(test.scripting_name) : shortURL(test.url, true)}
                           if test.replay
-                            span.replay-tag(title=getText('search.result.replaytitle')) #{getText('search.result.replay')} #{test.replay_profile || ''}
+                            a.replay-tag(role='button' data-add='replay:' + (test.replay_profile || '') title=getText('search.result.replaytitle')) #{getText('search.result.replay')} #{test.replay_profile || ''}
                       td.col-optional
                         if nconf.get('search:showLabel') === true
                           a(role='button' data-add='label:' + test.label title='Add label to search') #{test.label}

@@ -19,7 +19,7 @@ export async function getTestByText(text, limit, page) {
 
   if (
     text &&
-    parameters.length === 0 // actually we should always have some text
+    where.length === 0 // actually we should always have some text
   ) {
     where.push('url ILIKE $1 OR scripting_name ILIKE $1');
     parameters.push(`%${text}%`);
@@ -143,6 +143,21 @@ function generateMatch(parameters) {
     }
   }
 
+  // replay: matches every replay, replay:3g the replays with that profile
+  if (parameters.replay !== undefined) {
+    if (parameters.replay === '') {
+      where.push(
+        "(COALESCE(configuration->>'webpagereplay', 'false') <> 'false' OR COALESCE(cli_params, '') LIKE '%--webpagereplay%')"
+      );
+    } else {
+      where.push(
+        "configuration->'webpagereplay'->>'profile' = $" +
+          (parameters_.length + 1)
+      );
+      parameters_.push(parameters.replay);
+    }
+  }
+
   if (parameters.testType) {
     where.push('test_type = $' + (parameters_.length + 1));
     parameters_.push(parameters.testType);
@@ -180,6 +195,7 @@ function help(searchText) {
     slug,
     scriptingName,
     status,
+    replay,
     limit;
 
   const dateMatch = searchText.match(
@@ -188,37 +204,38 @@ function help(searchText) {
   const beforeMatch = searchText.match(/before:\s*(\d{4}-\d{2}-\d{2})/);
   const afterMatch = searchText.match(/after:\s*(\d{4}-\d{2}-\d{2})/);
   const whenMatch = searchText.match(
-    /when:\s*(.*?)(?=(date:|before:|after:|testType:|browser:|name:|slug:|status:|label:|http|$))/s
+    /when:\s*(.*?)(?=(replay:|date:|before:|after:|testType:|browser:|name:|slug:|status:|label:|http|$))/s
   );
   const locationMatch = searchText.match(
-    /location:\s*(.*?)(?=(date:|before:|after:|testType:|browser:|name:|label:|slug:|status:|w:|when:|http|$))/s
+    /location:\s*(.*?)(?=(replay:|date:|before:|after:|testType:|browser:|name:|label:|slug:|status:|w:|when:|http|$))/s
   );
   const urlMatchPerfect = searchText.match(/(http\S*)/);
   const urlMatch = searchText.match(
-    /url:\s*(.*?)(?=(date:|before:|after:|location:|browser:|name:|label:|slug:|status:|when:|$))/s
+    /url:\s*(.*?)(?=(replay:|date:|before:|after:|location:|browser:|name:|label:|slug:|status:|when:|$))/s
   );
   const testTypeMatch = searchText.match(
-    /testType:\s*(.*?)(?=(date:|before:|after:|location:|browser:|name:|label:|slug:|status:|when:|http|$))/s
+    /testType:\s*(.*?)(?=(replay:|date:|before:|after:|location:|browser:|name:|label:|slug:|status:|when:|http|$))/s
   );
   const browserMatch = searchText.match(
-    /browser:\s*(.*?)(?=(date:|before:|after:|location:|testType:|name:|label:|slug:|status:|when:|http|$))/s
+    /browser:\s*(.*?)(?=(replay:|date:|before:|after:|location:|testType:|name:|label:|slug:|status:|when:|http|$))/s
   );
   const labelMatch = searchText.match(
-    /label:\s*(.*?)(?=(date:|before:|after:|location:|testType:|browser:|name:|when:|http|$))/s
+    /label:\s*(.*?)(?=(replay:|date:|before:|after:|location:|testType:|browser:|name:|when:|http|$))/s
   );
   const scriptingNameMatch = searchText.match(
-    /name:\s*(.*?)(?=(date:|before:|after:|location:|testType:|browser:|label:|slug:|status:|when:|http|$))/s
+    /name:\s*(.*?)(?=(replay:|date:|before:|after:|location:|testType:|browser:|label:|slug:|status:|when:|http|$))/s
   );
 
   const slugMatch = searchText.match(
-    /slug:\s*(.*?)(?=(date:|before:|after:|location:|testType:|browser:|name:|when:|status:|http|$))/s
+    /slug:\s*(.*?)(?=(replay:|date:|before:|after:|location:|testType:|browser:|name:|when:|status:|http|$))/s
   );
 
   const statusMatch = searchText.match(
-    /status:\s*(.*?)(?=(date:|before:|after:|location:|testType:|browser:|name:|slug:|when:|http|$))/s
+    /status:\s*(.*?)(?=(replay:|date:|before:|after:|location:|testType:|browser:|name:|slug:|when:|http|$))/s
   );
 
   const limitMatch = searchText.match(/limit:\s*(\d+)/);
+  const replayMatch = searchText.match(/replay:(\S*)/);
 
   if (dateMatch) {
     date = dateMatch[1];
@@ -268,6 +285,10 @@ function help(searchText) {
     status = statusMatch[1].trim();
   }
 
+  if (replayMatch) {
+    replay = replayMatch[1];
+  }
+
   if (scriptingNameMatch) {
     scriptingName = scriptingNameMatch[1].trim();
   }
@@ -286,6 +307,7 @@ function help(searchText) {
     slug,
     scriptingName,
     status,
+    replay,
     limit
   };
 }
