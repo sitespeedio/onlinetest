@@ -67,11 +67,21 @@ const localConfigFile = [
   // A folder means that Docker mounted a file that did not exist
 ].find(file => fs.existsSync(file) && fs.statSync(file).isFile());
 
+// js-yaml cannot read a file with only comments, which is how update.sh
+// makes the file. Such a file has no settings.
+function hasSettings(content) {
+  return content.split('\n').some(line => {
+    const text = line.trim();
+    return text !== '' && !text.startsWith('#');
+  });
+}
+
 if (localConfigFile) {
   try {
+    const content = fs.readFileSync(localConfigFile, 'utf8');
     nconf.add('local', {
       type: 'literal',
-      store: loadYaml(fs.readFileSync(localConfigFile, 'utf8')) ?? {}
+      store: hasSettings(content) ? (loadYaml(content) ?? {}) : {}
     });
   } catch (error) {
     console.error('Error reading the local configuration file:', error);
