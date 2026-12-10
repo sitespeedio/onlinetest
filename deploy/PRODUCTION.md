@@ -64,12 +64,13 @@ Run one testrunner per machine for stable results.
 
 ### Server machine
 
-1. **Clone, checkout a release tag, and configure `.env`:** clone as in single-server step 1, then `cp .env.example .env`. Replace every `CHANGE_ME` value (for example with `openssl rand -hex 24`) and set `RESULT_BASE_URL` and `SITESPEED.IO_HTML_HOMEURL` to the URLs you will use. The first-install mode of `update.sh` only runs in all-in-one mode, so do this by hand. Keep `POSTGRESQL_HOST=postgresql`: the server reaches PostgreSQL inside the Docker network, because the PostgreSQL port is not published. If you set it to the IP of the server machine in an earlier version, change it back.
+1. **Clone and checkout a release tag** as in single-server step 1.
 
-2. **Start the server and dependencies:**
+2. **Install and start the server and dependencies:**
     ```bash
-    ./deploy/update.sh --mode server
+    ./deploy/update.sh --mode server --domain yourdomain.com
     ```
+    On the first run the script creates `.env`, generates the passwords and `QUEUE_SECRET`, and sets the URLs from your domain, like the single-server setup. After that, run `./deploy/update.sh --mode server` to update.
 
 This exposes:
 
@@ -108,7 +109,7 @@ If the reverse proxy runs on the server machine, or port 3000 is already in use,
 
     The rules are gone after a reboot. To add them again, put the commands in a script and run it from a systemd service that starts after Docker (`After=docker.service`).
 
-4. **Set `QUEUE_SECRET`.** A test in Redis holds the sitespeed.io configuration, the script and the Docker image to run, and the testrunner runs what it finds there. With the same `QUEUE_SECRET` in the `.env` of the server and every testrunner, the server signs each test and the testrunners run only signed tests, so someone who gets into Redis cannot make them run anything. Make one with `openssl rand -hex 24`. On an existing install, set it on the server first and then on the testrunners: a testrunner with the secret does not run tests from a server without it. (In the all-in-one setup, `update.sh` makes the secret for you.)
+4. **`QUEUE_SECRET` signs the tests.** A test in Redis holds the sitespeed.io configuration, the script and the Docker image to run, and the testrunner runs what it finds there. With the same `QUEUE_SECRET` in the `.env` of the server and every testrunner, the server signs each test and the testrunners run only signed tests, so someone who gets into Redis cannot make them run anything. A first install makes the secret for you. On an older install without it, make one with `openssl rand -hex 24` and set it on the server first and then on the testrunners: a testrunner with the secret does not run tests from a server without it.
 
 ### Testrunner machine
 
@@ -119,24 +120,12 @@ If the reverse proxy runs on the server machine, or port 3000 is already in use,
     git checkout <release-tag>
     ```
 
-2. **Create a `.env` file** by copying `.env.example` and editing the values for the server machine you're pointing at:
+2. **Create `.env`** with the lines that the server machine prints:
     ```bash
-    cp .env.example .env
+    # On the server machine
+    ./deploy/update.sh --mode server --testrunner-env
     ```
-    On the server machine, `./deploy/update.sh --mode server --testrunner-env` prints the lines below with the values from its `.env`, so you can copy them. Then in `.env`, change at minimum:
-    ```
-    REDIS_HOST=<server-machine-ip>
-    REDIS_PASSWORD=<same-password-as-server>
-    QUEUE_SECRET=<same-secret-as-server>
-    SITESPEED_IO_S3_ENDPOINT=http://<server-machine-ip>:9000
-    MINIO_USER=sitespeedio
-    MINIO_PASSWORD=<same-minio-password-as-server>
-    LOCATION_NAME=<location-name>
-    LOCATION_HOSTNAME=<a-name-for-this-machine>
-    RESULT_BASE_URL=https://yourdomain.com/sitespeedio
-    ```
-    `LOCATION_HOSTNAME`, for example `helsinki-1`, is the name of the machine in the admin page and the metrics. Without it, the testrunner in Docker uses the container ID, which changes on each update.
-    Every variable in `.env.example` is documented in-file; only the ones above need changing on a fresh testrunner box.
+    Put the printed lines in `.env` on the testrunner machine, replace `SERVER_ADDRESS` with the address of the server machine, and choose a `LOCATION_NAME`. Those lines are all that a testrunner needs: the versions, the sitespeed.io image and the other settings come from the release. `update.sh` sets `LOCATION_HOSTNAME`, the name of the machine in the admin page and the metrics, if you leave it empty. You can add any setting from `.env.example`, for example `LOCATION_API_ONLY`.
 
     To store the results somewhere else than SeaweedFS, for example on your own web server with scp, set `SITESPEED_IO_S3_ENDPOINT=` (empty) and put the upload settings in a sitespeed.io configuration file on the testrunner machine:
     ```
@@ -153,9 +142,10 @@ If the reverse proxy runs on the server machine, or port 3000 is already in use,
     ./deploy/update.sh --mode testrunner
     ```
 
-4. **Enable network throttling (Linux only):**
+4. **Enable network throttling (Linux only).** `update.sh` warns when the `ifb` kernel module is not loaded. Load it now and at every boot:
     ```bash
     sudo modprobe ifb numifbs=1
+    echo ifb | sudo tee /etc/modules-load.d/ifb.conf
     ```
 
 ### Adding a third (or Nth) testrunner
@@ -281,15 +271,15 @@ RETENTION_DAYS=0
 
 If you start the server with your own configuration file and it has no `retention` section, nothing is removed.
 
+### Versions
+
+Each onlinetest release sets the versions that it was tested with: Redis, PostgreSQL, SeaweedFS, the server, the testrunner and the sitespeed.io image that runs the tests. An update of onlinetest gives you all of them. Set a version in `.env` only to pin it (see `.env.example`). Before 7.12.0, `.env` had all versions, so an older install keeps the versions it was installed with: `update.sh` warns for each one that is not the version of the release, and you remove the line to follow the release. Keep `POSTGRESQL_DOCKER_VERSION` when the warning says that the major version differs: a new major version of PostgreSQL cannot read the old data without a dump and a restore.
+
 ### sitespeed.io version
 
-Pin the sitespeed.io Docker image used by the testrunner:
+The release sets the sitespeed.io Docker image that the testrunner uses, and `update.sh` pulls its newest release of that major version. Pin an exact version in `.env` so that a new sitespeed.io release does not change your metrics:
 
 ```
-# Use latest within major version (auto-updates on pull)
-SITESPEED_IO_CONTAINER=sitespeedio/sitespeed.io:44
-
-# Pin to exact version (recommended for production)
 SITESPEED_IO_CONTAINER=sitespeedio/sitespeed.io:44.0.0
 ```
 

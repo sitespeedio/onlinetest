@@ -18,10 +18,11 @@
 #   ./deploy/update.sh --mode server --testrunner-env
 #                                    # print what a testrunner's .env needs
 #
-# First install (all-in-one and local): when .env is missing, the script
-# creates it from .env.example and generates the passwords. All-in-one also
-# does this when .env still has CHANGE_ME values, and sets the domain and
-# the URLs that use it.
+# First install (all-in-one, server and local): when .env is missing, the
+# script creates it from .env.example and generates the passwords.
+# All-in-one and server also do this when .env still has CHANGE_ME values,
+# and set the domain and the URLs that use it. A testrunner on its own
+# machine needs only the lines that --testrunner-env prints on the server.
 # --no-start does only that and does not start the containers.
 # --testrunner-env prints the lines from this .env that a testrunner on
 # another machine needs, and does nothing else.
@@ -109,15 +110,19 @@ fi
 case "$MODE" in
   all-in-one)
     COMPOSE_FILES=(--env-file .env -f deploy/docker-compose.production.yml)
+    COMPOSE_PATHS=(deploy/docker-compose.production.yml)
     ;;
   server)
     COMPOSE_FILES=(--env-file .env -f deploy/docker-compose.production-server.yml)
+    COMPOSE_PATHS=(deploy/docker-compose.production-server.yml)
     ;;
   testrunner)
     COMPOSE_FILES=(--env-file .env -f deploy/docker-compose.production-testrunner.yml)
+    COMPOSE_PATHS=(deploy/docker-compose.production-testrunner.yml)
     ;;
   local)
     COMPOSE_FILES=(--env-file .env -f docker-compose.dependencies.yml -f docker-compose.server.yml -f docker-compose.testrunner.yml)
+    COMPOSE_PATHS=(docker-compose.dependencies.yml docker-compose.server.yml docker-compose.testrunner.yml)
     ;;
   *)
     echo "Unknown --mode: $MODE (expected all-in-one|server|testrunner|local)" >&2
@@ -149,11 +154,23 @@ EOF
     echo "SITESPEED_IO_S3_ENDPOINT="
   else
     echo "SITESPEED_IO_S3_ENDPOINT=http://SERVER_ADDRESS:9000"
-    echo "MINIO_USER=$(env_value MINIO_USER)"
+    # Without the setting both use the default login
+    if [ -n "$(env_value MINIO_USER)" ]; then
+      echo "MINIO_USER=$(env_value MINIO_USER)"
+    fi
     echo "MINIO_PASSWORD=$(env_value MINIO_PASSWORD)"
   fi
   exit 0
 fi
+
+# The value that the compose files of this mode use when .env does not set
+# KEY: the version that this release was tested with.
+release_default() {
+  local file
+  for file in "${COMPOSE_PATHS[@]}"; do
+    grep -oE "\\\$\{$1:?-[^}]*\}" "$file" | sed -E "s/^\\\$\{$1:?-(.*)\}$/\1/"
+  done | head -1
+}
 
 # Set KEY=VALUE in .env. Replace the first KEY= line, remove the other
 # KEY= lines, and add the line if it is missing.
@@ -184,20 +201,22 @@ fi
 INSTALL=0
 # A local .env copied by hand can keep its CHANGE_ME values, because the
 # PostgreSQL volume only reads the password when it is created.
-if [ ! -f .env ] || { [ "$MODE" != "local" ] && grep -qE '^[A-Z_]+=CHANGE_ME_' .env; }; then
-  if [ "$MODE" = "server" ] || [ "$MODE" = "testrunner" ]; then
-    echo "Error: .env is missing or still has CHANGE_ME values." >&2
-    if [ -f .env ]; then
-      echo "       Change: $(grep -oE '^[A-Z_]+=CHANGE_ME_' .env | cut -d= -f1 | tr '\n' ' ')" >&2
-    fi
-    echo "       For multi-server setups, copy .env from the server box and" >&2
-    echo "       adjust it per deploy/PRODUCTION.md before running this script." >&2
+# A testrunner on its own machine uses only these secrets from .env, so its
+# .env can be just the lines that --testrunner-env prints on the server.
+TESTRUNNER_SECRETS='^(REDIS_PASSWORD|QUEUE_SECRET|MINIO_PASSWORD)=CHANGE_ME_'
+if [ "$MODE" = "testrunner" ]; then
+  if [ ! -f .env ] || ! grep -qE '^REDIS_PASSWORD=.' .env || grep -qE "$TESTRUNNER_SECRETS" .env; then
+    echo "Error: .env is missing, or does not have the passwords of the server." >&2
+    echo "       On the server machine, run" >&2
+    echo "         ./deploy/update.sh --mode server --testrunner-env" >&2
+    echo "       and put the lines that it prints in .env on this machine." >&2
     exit 1
   fi
-  if [ "$MODE" = "all-in-one" ] && [ -z "$DOMAIN" ] && [ -t 0 ]; then
+elif [ ! -f .env ] || { [ "$MODE" != "local" ] && grep -qE '^[A-Z_]+=CHANGE_ME_' .env; }; then
+  if [ "$MODE" != "local" ] && [ -z "$DOMAIN" ] && [ -t 0 ]; then
     read -r -p "Public domain for this onlinetest instance (for example onlinetest.example.com): " DOMAIN
   fi
-  if [ "$MODE" = "all-in-one" ] && [ -z "$DOMAIN" ]; then
+  if [ "$MODE" != "local" ] && [ -z "$DOMAIN" ]; then
     echo "Error: first install needs the public domain. Run again with --domain your.domain.com" >&2
     exit 1
   fi
@@ -206,7 +225,7 @@ if [ ! -f .env ] || { [ "$MODE" != "local" ] && grep -qE '^[A-Z_]+=CHANGE_ME_' .
   if [ ! -f .env ]; then
     cp .env.example .env
   fi
-  if [ "$MODE" = "all-in-one" ]; then
+  if [ "$MODE" != "local" ]; then
     set_env DOMAIN "$DOMAIN"
     set_env RESULT_BASE_URL "\"https://${DOMAIN}/sitespeedio\""
     set_env SITESPEED.IO_HTML_HOMEURL "\"https://${DOMAIN}/\""
@@ -254,10 +273,40 @@ fi
 # A new release can add settings to .env.example, but it does not change .env
 # sort and comm must use the same order. On Ubuntu 26.04 (Rust coreutils)
 # they do not agree in en_US.UTF-8, and comm then stops the script (set -e).
-MISSING="$(LC_ALL=C comm -23 <(grep -oE '^[A-Za-z_.]+=' .env.example | LC_ALL=C sort -u) <(grep -oE '^[A-Za-z_.]+=' .env | LC_ALL=C sort -u) | tr -d =)"
+MISSING=""
+[ "$MODE" != "testrunner" ] && MISSING="$(LC_ALL=C comm -23 <(grep -oE '^[A-Za-z_.]+=' .env.example | LC_ALL=C sort -u) <(grep -oE '^[A-Za-z_.]+=' .env | LC_ALL=C sort -u) | tr -d =)"
 if [ -n "$MISSING" ]; then
   echo "Warning: these settings from .env.example are not in .env. Copy them over:" >&2
   echo "   ${MISSING//$'\n'/$'\n'   }" >&2
+fi
+
+# An .env from an older release pins the versions that it was installed
+# with, so an update did not change them. A tag with only the major version
+# of sitespeed.io came from .env.example, an exact version is a choice.
+for key in SITESPEED_IO_CONTAINER REDIS_DOCKER_VERSION POSTGRESQL_DOCKER_VERSION SEAWEEDFS_DOCKER_VERSION; do
+  pinned="$(grep -m1 "^$key=" .env | cut -d= -f2- | tr -d '"' || true)"
+  release="$(release_default "$key")"
+  if [ -z "$pinned" ] || [ -z "$release" ] || [ "$pinned" = "$release" ]; then
+    continue
+  fi
+  if [ "$key" = "SITESPEED_IO_CONTAINER" ] && ! [[ "$pinned" =~ ^sitespeedio/sitespeed\.io:[0-9]+$ ]]; then
+    continue
+  fi
+  echo "Warning: .env sets $key=$pinned, but this release uses $release." >&2
+  if [ "$key" = "POSTGRESQL_DOCKER_VERSION" ] && [ "${pinned%%.*}" != "${release%%.*}" ]; then
+    echo "   Keep the line: PostgreSQL ${release%%.*} cannot read the data of PostgreSQL ${pinned%%.*}. To move, back up" >&2
+    echo "   the database (see Back up PostgreSQL in deploy/PRODUCTION.md), remove the line and restore it." >&2
+  else
+    echo "   Remove the line from .env to get the version of the release." >&2
+  fi
+done
+
+# Throttling (3g, 4g, cable) needs the ifb kernel module on Linux. Without
+# it, the tests run without the connectivity that the user chose.
+if [ "$MODE" != "server" ] && [ "$(uname -s)" = "Linux" ] && [ ! -d /sys/module/ifb ] && ! grep -qE '^LOCATION_CONNECTIVITY="?native"?$' .env; then
+  echo "Warning: the ifb kernel module is not loaded, so tests cannot use 3g, 4g or cable. Load it now and at every boot:" >&2
+  echo "   sudo modprobe ifb numifbs=1" >&2
+  echo "   echo ifb | sudo tee /etc/modules-load.d/ifb.conf" >&2
 fi
 
 if { [ "$MODE" = "server" ] || [ "$MODE" = "testrunner" ]; } && ! has_queue_secret; then
@@ -267,19 +316,9 @@ if { [ "$MODE" = "server" ] || [ "$MODE" = "testrunner" ]; } && ! has_queue_secr
 fi
 
 if [ -n "$VERSION" ]; then
-  # Rewrite the two version pins in .env atomically. awk handles the keys
-  # that already exist; we don't add them if they're missing, on the
-  # assumption the operator started from .env.example which already
-  # documents both.
-  TMP="$(mktemp "${REPO_ROOT}/.env.update.XXXXXX")"
-  trap 'rm -f "$TMP"' EXIT
-  awk -v v="$VERSION" '
-    /^SITESPEED_IO_SERVER_VERSION=/ { print "SITESPEED_IO_SERVER_VERSION=" v; next }
-    /^SITESPEED_IO_TESTRUNNER_VERSION=/ { print "SITESPEED_IO_TESTRUNNER_VERSION=" v; next }
-    { print }
-  ' .env > "$TMP"
-  mv "$TMP" .env
-  trap - EXIT
+  # The release sets the versions, so .env has them only when you pin one
+  set_env SITESPEED_IO_SERVER_VERSION "$VERSION"
+  set_env SITESPEED_IO_TESTRUNNER_VERSION "$VERSION"
   echo "Pinned server/testrunner versions to $VERSION in .env"
 fi
 
@@ -295,6 +334,7 @@ docker compose "${COMPOSE_FILES[@]}" pull
 # pull it. Without this, the first image that was pulled stays forever.
 if [ "$MODE" != "server" ]; then
   SITESPEED_IO_CONTAINER="$(grep -m1 '^SITESPEED_IO_CONTAINER=' .env | cut -d= -f2- | tr -d '"' || true)"
+  SITESPEED_IO_CONTAINER="${SITESPEED_IO_CONTAINER:-$(release_default SITESPEED_IO_CONTAINER)}"
   if [ -n "$SITESPEED_IO_CONTAINER" ]; then
     docker pull "$SITESPEED_IO_CONTAINER"
   fi
@@ -337,6 +377,20 @@ if [ "$MODE" = "local" ]; then
      --api.key ${API_KEY} --api.testType desktop https://www.sitespeed.io
  The command needs sitespeed.io: npm install -g sitespeed.io
  Update: ./deploy/update.sh --mode local   Stop: docker compose down
+================================================================
+EOF
+elif [ "$INSTALL" -eq 1 ] && [ "$MODE" = "server" ]; then
+  cat <<EOF
+
+================================================================
+ The onlinetest server is installed for https://${DOMAIN}/
+ Next:
+ 1. Let your reverse proxy send https://${DOMAIN}/ to port 3000 and
+    /sitespeedio/ to port 9000 (deploy/PRODUCTION.md has examples).
+ 2. On each testrunner machine, put the lines that this prints in .env:
+      ./deploy/update.sh --mode server --testrunner-env
+    and run ./deploy/update.sh --mode testrunner there.
+ 3. Open Redis (6379) and SeaweedFS (9000) only to your testrunners.
 ================================================================
 EOF
 elif [ "$INSTALL" -eq 1 ]; then

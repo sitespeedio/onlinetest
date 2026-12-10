@@ -10,22 +10,22 @@ x-logging: &logging
 services:
   sitespeed.io-testrunner:
     logging: *logging
-    image: sitespeedio/testrunner:${SITESPEED_IO_TESTRUNNER_VERSION}
+    image: sitespeedio/testrunner:${SITESPEED_IO_TESTRUNNER_VERSION:-7}
     env_file:
       - .env
     environment:
-      redis_host: ${REDIS_HOST}
-      location_name: ${LOCATION_NAME}
-      docker_container: ${SITESPEED_IO_CONTAINER}
+      redis_host: ${REDIS_HOST:-redis}
+      location_name: ${LOCATION_NAME:-default}
+      docker_container: ${SITESPEED_IO_CONTAINER:-sitespeedio/sitespeed.io:44}
       docker_extraparameters: "--cap-add=NET_ADMIN --network=skynet"
-      sitespeed.io_s3_endpoint: ${SITESPEED_IO_S3_ENDPOINT}
+      sitespeed.io_s3_endpoint: ${SITESPEED_IO_S3_ENDPOINT-http://seaweedfs:9000}
       sitespeed.io_s3_bucketname: 'sitespeedio'
-      sitespeed.io_s3_key: ${MINIO_USER}
+      sitespeed.io_s3_key: ${MINIO_USER:-sitespeedio}
       sitespeed.io_s3_secret: ${MINIO_PASSWORD}
       sitespeed.io_s3_region: "motown"
       sitespeed.io_s3_options_forcePathStyle: true
       sitespeed.io_s3_removeLocalResult: true
-      sitespeed.io_resultBaseURL: ${RESULT_BASE_URL}
+      sitespeed.io_resultBaseURL: ${RESULT_BASE_URL:-http://127.0.0.1:9000/sitespeedio}
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock
       - /tmp:/tmp

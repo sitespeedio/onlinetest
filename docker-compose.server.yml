@@ -10,7 +10,7 @@ x-logging: &logging
 services:
   sitespeed.io-server:
     logging: *logging
-    image: sitespeedio/server:${SITESPEED_IO_SERVER_VERSION}
+    image: sitespeedio/server:${SITESPEED_IO_SERVER_VERSION:-7}
     # Node as PID 1 ignores SIGTERM, so Docker waited 10 seconds before it
     # killed the server and the site was down that much longer on each
     # update. With an init process, SIGTERM stops the server at once.
@@ -18,8 +18,11 @@ services:
     env_file:
       - .env
     environment:
-      redis_host: ${REDIS_HOST}
-      postgresql_server: ${POSTGRESQL_HOST}
+      redis_host: ${REDIS_HOST:-redis}
+      postgresql_server: ${POSTGRESQL_HOST:-postgresql}
+      postgresql_user: ${POSTGRESQL_USER:-sitespeedio}
+      postgresql_db: ${POSTGRESQL_DB:-sitespeedio}
+      postgresql_port: ${POSTGRESQL_PORT:-5432}
       validTestDomains: ${VALID_TEST_DOMAINS}
     ports:
       - "3000:3000"
