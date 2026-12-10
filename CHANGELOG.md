@@ -2,6 +2,11 @@
 
 This changelog combines the server and testrunner changes. The changelog do [semantic versioning](https://semver.org).
 
+## 7.10.1 - 2026-12-10
+
+### Fixed
+* The server did not start with 7.10.0 when `server.local.yaml` had no settings, which is how `./deploy/update.sh` makes the file: js-yaml cannot read a file with only comments, so the server stopped with "expected a document, but the input is empty" and Docker restarted it again and again. A file with only comments, or an empty file, now means no settings. If you updated to 7.10.0 and the server does not start, add a line with `{}` to `server.local.yaml`, or update to 7.10.1 [#359](https://github.com/sitespeedio/onlinetest/pull/359).
+
 ## 7.10.0 - 2026-12-09
 
 ### Added
