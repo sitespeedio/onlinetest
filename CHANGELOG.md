@@ -2,6 +2,20 @@
 
 This changelog combines the server and testrunner changes. The changelog do [semantic versioning](https://semver.org).
 
+## 7.11.0 - 2026-12-10
+
+### Added
+* A *Replay* tab runs the test against a [WebPageReplay](https://www.sitespeed.io/documentation/sitespeed.io/webpagereplay/) recording of the page. A test against a live site also measures the network and the servers of the site, so the metrics change from run to run and a change to the page itself is hard to see. The testrunner first records the page and then runs every iteration against the recording. The replay uses the connectivity from the Settings tab (native, cable, 4g or 3g) for the latency, and on Linux the download speed, between the browser and the recording. Before, the web GUI could only turn replay on through the command line tab. The tab is shown by default; only testrunners that run tests in Docker, and Android phones, can replay, and the tab says so for other testrunners. Set `html.useWebPageReplay: false` to hide it. Texts that a language does not have yet are now shown in English instead of as the name of the key [#360](https://github.com/sitespeedio/onlinetest/pull/360) [#361](https://github.com/sitespeedio/onlinetest/pull/361).
+* A replay from the API uses the connectivity of the test, in the same way as the Replay tab: a profile like `-c 3g`, or `-c custom --latency 120` (and `--downstreamKbps`) for your own values. Before, an API replay always had 100 ms latency, so you could not compare it with a replay from the web GUI or replay on a slow network. A test without a connectivity still gets 100 ms. Update the testrunners [#364](https://github.com/sitespeedio/onlinetest/pull/364).
+* The search marks tests that ran against a recording with a *replay* tag that shows the connectivity, for example *replay 3g*. Click the tag, or use `replay:` in the search, to find the replays; `replay:3g` finds the replays with that connectivity [#365](https://github.com/sitespeedio/onlinetest/pull/365).
+
+### Fixed
+* The running page of a replay shows a *Recording* step before *Testing*. Before, the recording looked like a test with one iteration, and then the count jumped to the real iterations, so the test seemed to start over. The log is folded away by default, because the steps tell the progress [#365](https://github.com/sitespeedio/onlinetest/pull/365).
+* The start page and search are calmer and more consistent. The device dropdown only shows for Android, the URL field shows an example URL instead of a regular expression when `html.urlPlaceholder` is not set, links in texts use the color of the theme, the Analyze button has the same place on every tab, the search filters are light chips, Previous and Next only show when there are more pages, and a search without results says what to try [#363](https://github.com/sitespeedio/onlinetest/pull/363).
+* The web GUI did not fit a phone screen. The URL field grew to a box about 300 px tall, the tabs wrapped onto two rows, the search table was wider than the screen and broke URLs after every few characters, and in the memphis theme the logo was wider than the screen. On a phone, each test in the search is now a card with the URL, the date, the status and the compare box [#362](https://github.com/sitespeedio/onlinetest/pull/362).
+* The running page counted the time from when you opened the page, so a test that had run for a minute could say 0:02. The time now comes from the server: the time in the queue while the test waits, then the time since it started [#365](https://github.com/sitespeedio/onlinetest/pull/365).
+* Links in the start page text (`html.intro`) and in the supporter text had the default blue and purple of the browser in the console theme. They now have the color of the theme, in light and dark.
+
 ## 7.10.1 - 2026-12-10
 
 ### Fixed
