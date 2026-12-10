@@ -37,6 +37,7 @@ const ENV_LIST = [
   'docker_container',
   'location_name',
   'location_hostname',
+  'location_connectivity',
   'location_apiOnly',
   'test_timeout',
   'sitespeed.io_s3_endpoint',
