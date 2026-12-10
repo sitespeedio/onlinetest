@@ -166,10 +166,17 @@ fi
 # The value that the compose files of this mode use when .env does not set
 # KEY: the version that this release was tested with.
 release_default() {
-  local file
+  local file match
   for file in "${COMPOSE_PATHS[@]}"; do
-    grep -oE "\\\$\{$1:?-[^}]*\}" "$file" | sed -E "s/^\\\$\{$1:?-(.*)\}$/\1/"
-  done | head -1
+    # No pipes: with pipefail, grep without a match or an early head stops the script
+    match="$(grep -m1 -oE "\\\$\{$1:?-[^}]*\}" "$file" || true)"
+    match="${match%%$'\n'*}"
+    if [ -n "$match" ]; then
+      match="${match#*-}"
+      echo "${match%\}}"
+      return
+    fi
+  done
 }
 
 # Set KEY=VALUE in .env. Replace the first KEY= line, remove the other

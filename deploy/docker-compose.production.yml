@@ -120,9 +120,6 @@ services:
     environment:
       redis_host: ${REDIS_HOST:-redis}
       postgresql_server: ${POSTGRESQL_HOST:-postgresql}
-      postgresql_user: ${POSTGRESQL_USER:-sitespeedio}
-      postgresql_db: ${POSTGRESQL_DB:-sitespeedio}
-      postgresql_port: ${POSTGRESQL_PORT:-5432}
       validTestDomains: ${VALID_TEST_DOMAINS}
     restart: always
     # Your own settings, see server.local.yaml. update.sh makes the file,
