@@ -1856,3 +1856,12 @@ form#search-form .field { margin-bottom: 0; }
 .search-empty .message-body { font-family: var(--font-sans); }
 .search-empty .message-body p { margin: 0; }
 .search-empty-hint { margin-top: 6px !important; font-size: 14px; color: var(--text-muted); }
+
+/* --- Running page log --------------------------------------------------- */
+.running-log { margin-top: 18px; }
+.running-log > summary {
+  cursor: pointer;
+  width: fit-content;
+  margin: 0 auto 10px;
+  font-size: 14px;
+}

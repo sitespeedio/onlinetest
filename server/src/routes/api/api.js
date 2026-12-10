@@ -222,6 +222,12 @@ api.get('/status/:testId', async function (request, response) {
     scriptingName: testConfig.scriptingName,
     message: message,
     placeInQueue,
+    // Time in the queue, or time since the test started
+    elapsed: Date.now() - (job.processedOn || job.timestamp),
+    replay: Boolean(
+      job.data.config?.webpagereplay ||
+      job.data.extras?.includes('--webpagereplay')
+    ),
     result: resultUrl || ''
   });
 });

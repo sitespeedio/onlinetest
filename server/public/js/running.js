@@ -1,7 +1,7 @@
 const runningScript = document.currentScript;
 const testId = runningScript.dataset.testId;
 const showRandomAIImage = runningScript.dataset.showRandomAiImage === 'true';
-const STEPS = ['queued', 'starting', 'testing', 'report'];
+const STEPS = ['queued', 'starting', 'recording', 'testing', 'report'];
 const startTime = Date.now();
 let pollTimer;
 let resultUrl;
@@ -19,10 +19,17 @@ document.addEventListener('visibilitychange', function() {
 // Read the progress from the sitespeed.io log lines, for example
 // "Testing url https://www.sitespeed.io/ iteration 2".
 function parseProgress(logs) {
-  const progress = { iteration: 0, iterations: 0, completed: 0, results: [], report: false };
+  const progress = { iteration: 0, iterations: 0, completed: 0, results: [], report: false, recording: false, recorded: false };
   for (const line of logs.join('\n').split('\n')) {
     let match;
-    if ((match = line.match(/Running tests using \S+ - (\d+) iteration/))) {
+    // A replay first records the page in its own browsertime run
+    if (line.includes('Start WebPageReplay Record')) {
+      progress.recording = true;
+    } else if (line.includes('Stopped WebPageReplay record')) {
+      Object.assign(progress, { iteration: 0, iterations: 0, completed: 0, results: [], recording: false, recorded: true });
+    } else if (progress.recording) {
+      continue;
+    } else if ((match = line.match(/Running tests using \S+ - (\d+) iteration/))) {
       progress.iterations = Number(match[1]);
     } else if ((match = line.match(/Testing url (\S+) iteration (\d+)/))) {
       progress.iteration = Number(match[2]);
@@ -42,8 +49,8 @@ function parseProgress(logs) {
   return progress;
 }
 
-function formatElapsed() {
-  const seconds = Math.floor((Date.now() - startTime) / 1000);
+function formatElapsed(elapsed) {
+  const seconds = Math.floor((elapsed ?? Date.now() - startTime) / 1000);
   return Math.floor(seconds / 60) + ':' + String(seconds % 60).padStart(2, '0');
 }
 
@@ -105,7 +112,16 @@ function getTitle(testName) {
   }
 }
 
-function renderProgress(status, logs, testName, placeInQueue) {
+function addRecordingStep() {
+  if (document.querySelector('.progress-steps li[data-step="recording"]')) return;
+  const item = document.createElement('li');
+  item.dataset.step = 'recording';
+  item.textContent = 'Recording';
+  document.querySelector('.progress-steps li[data-step="testing"]').before(item);
+}
+
+function renderProgress(status, logs, testName, placeInQueue, elapsed, replay) {
+  if (replay) addRecordingStep();
   const progress = parseProgress(logs);
   let step = 'starting';
   let stage = 'Starting the test';
@@ -114,10 +130,18 @@ function renderProgress(status, logs, testName, placeInQueue) {
     step = 'queued';
     stage = 'Waiting in the queue';
     titleStage = placeInQueue > 1 ? 'Queued #' + placeInQueue : 'Queued';
+  } else if (progress.recording) {
+    step = 'recording';
+    stage = 'Recording the page';
+    titleStage = 'Recording';
   } else if (progress.report) {
     step = 'report';
     stage = 'Building the report';
     titleStage = 'Report';
+  } else if (progress.recorded && progress.iteration === 0) {
+    step = 'testing';
+    stage = 'Starting the replay';
+    titleStage = 'Testing';
   } else if (progress.iteration > 0) {
     step = 'testing';
     stage = progress.iterations > 0
@@ -132,7 +156,9 @@ function renderProgress(status, logs, testName, placeInQueue) {
 
   const stageElement = document.getElementById('progress-stage');
   if (stageElement.textContent !== stage) stageElement.textContent = stage;
-  document.getElementById('progress-detail').textContent = formatElapsed() + ' elapsed';
+  document.getElementById('progress-detail').textContent = status === 'waiting'
+    ? (placeInQueue > 1 ? 'Number ' + placeInQueue + ' in the queue · ' : '') + formatElapsed(elapsed) + ' in the queue'
+    : formatElapsed(elapsed) + ' elapsed';
 
   const bar = document.getElementById('progress-bar');
   bar.hidden = step !== 'testing' && step !== 'report';
@@ -187,7 +213,7 @@ function worker() {
       });
       if (atBottom) messageElement.scrollTop = messageElement.scrollHeight;
     }
-    renderProgress(serverResponse.status, serverResponse.logs, testName, serverResponse.placeInQueue);
+    renderProgress(serverResponse.status, serverResponse.logs, testName, serverResponse.placeInQueue, serverResponse.elapsed, serverResponse.replay);
     if (serverResponse.status === 'waiting') {
       document.getElementById('title').textContent = "Waiting to run tests " + testName;
       document.getElementById('message').textContent = serverResponse.message;

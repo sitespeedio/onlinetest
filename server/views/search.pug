@@ -151,7 +151,7 @@ block content
                           else
                             span #{test.scripting_name ? fixScriptName(test.scripting_name) : shortURL(test.url, true)}
                           if test.replay
-                            span.replay-tag(title=getText('search.result.replaytitle')) #{getText('search.result.replay')}
+                            span.replay-tag(title=getText('search.result.replaytitle')) #{getText('search.result.replay')} #{test.replay_profile || ''}
                       td.col-optional
                         if nconf.get('search:showLabel') === true
                           a(role='button' data-add='label:' + test.label title='Add label to search') #{test.label}
