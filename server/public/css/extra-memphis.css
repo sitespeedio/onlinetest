@@ -1952,3 +1952,15 @@ kbd {
   text-underline-offset: 4px;
 }
 .supporter-text a:hover { color: var(--pink); }
+
+/* A test that ran against a WebPageReplay recording, in the search */
+.replay-tag {
+  margin-left: 6px;
+  padding: 1px 6px;
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  background: var(--paper-2);
+  color: var(--ink);
+  font-size: 0.75rem;
+  white-space: nowrap;
+}

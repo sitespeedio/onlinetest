@@ -1,0 +1,22 @@
+p.help-line #{getText('index.tab.replay.description')}
+
+.field
+    .control
+      input(type='checkbox' name='webpagereplay' id='webpagereplay')
+      .checkbox-text
+        label.checkbox.label.is-normal(for='webpagereplay') #{getText('index.tab.replay.enable')}
+    p.help-line(id='replay-not-possible' hidden) #{getText('index.tab.replay.notpossible')}
+
+.field
+    label.label.is-normal(for='replayProfile') #{getText('index.tab.replay.connectivity')}
+    .select.is-normal
+      select(id='replayProfile' name='replayProfile' aria-describedby='replayProfile-hint')
+        option(value='cable') cable
+        option(value='4g' selected) 4g
+        option(value='3g') 3g
+    small.field-hint(id='replayProfile-hint') #{getText('index.tab.replay.connectivityhint')}
+
+p.control
+    button.button.is-primary.is-medium(accesskey='s' id='submittest' type='submit')
+        | #{getText('index.button.analyze')}
+        kbd ⌘↵

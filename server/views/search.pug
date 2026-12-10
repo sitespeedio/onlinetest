@@ -149,6 +149,8 @@ block content
                             a(href=test.result_url title=extras) #{test.scripting_name ? fixScriptName(test.scripting_name) : shortURL(test.url, true)}
                           else
                             span #{test.scripting_name ? fixScriptName(test.scripting_name) : shortURL(test.url, true)}
+                          if test.replay
+                            span.replay-tag(title=getText('search.result.replaytitle')) #{getText('search.result.replay')}
                       td
                         if nconf.get('search:showLabel') === true
                           a(role='button' data-add='label:' + test.label title='Add label to search') #{test.label}
