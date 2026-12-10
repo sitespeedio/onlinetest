@@ -1759,9 +1759,11 @@ p.has-background-white.has-text-black { color: var(--text-muted); }
 .replay-tag {
   margin-left: 6px;
   padding: 1px 6px;
-  border: 1px solid var(--border-strong);
+  border: 1px solid var(--info);
   border-radius: 999px;
-  color: var(--text-muted);
+  background: var(--info-soft);
+  color: var(--info);
+  cursor: pointer;
   font-size: 0.75rem;
   white-space: nowrap;
 }
@@ -1856,3 +1858,12 @@ form#search-form .field { margin-bottom: 0; }
 .search-empty .message-body { font-family: var(--font-sans); }
 .search-empty .message-body p { margin: 0; }
 .search-empty-hint { margin-top: 6px !important; font-size: 14px; color: var(--text-muted); }
+
+/* --- Running page log --------------------------------------------------- */
+.running-log { margin-top: 18px; }
+.running-log > summary {
+  cursor: pointer;
+  width: fit-content;
+  margin: 0 auto 10px;
+  font-size: 14px;
+}

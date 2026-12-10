@@ -26,10 +26,13 @@ block content
         p#iteration-latest
         p
           small TTFB / First paint / LCP
-      article.message.is-success(aria-live='polite' aria-atomic='false')
-        .message-header
-          p#title
-        .message-body#message
+      //- The steps above tell the progress. The log is for when something goes wrong.
+      details.running-log(open=nconf.get('html:showRandomAIImage') === true)
+        summary Show the log
+        article.message.is-success(aria-live='polite' aria-atomic='false')
+          .message-header
+            p#title
+          .message-body#message
       noscript
         .level
           .level-item.has-text-centered
