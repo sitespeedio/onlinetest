@@ -1,6 +1,6 @@
 {
   "name": "@sitespeed.io/testrunner",
-  "version": "7.10.1",
+  "version": "7.11.0",
   "description": "A test runner for sitespeed.io server.",
   "type": "module",
   "exports": "./app.js",
