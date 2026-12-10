@@ -10,7 +10,7 @@ x-logging: &logging
 services:
   redis:
     logging: *logging
-    image: redis:${REDIS_DOCKER_VERSION}
+    image: redis:${REDIS_DOCKER_VERSION:-8.2.2}
     command: ["redis-server", "/usr/local/etc/redis/redis.conf", "--requirepass", "${REDIS_PASSWORD:?Set REDIS_PASSWORD in .env}"]
     restart: always
     ports:
@@ -27,14 +27,14 @@ services:
       retries: 30
   postgresql:
     logging: *logging
-    image: postgres:${POSTGRESQL_DOCKER_VERSION}
+    image: postgres:${POSTGRESQL_DOCKER_VERSION:-16.11}
     restart: always
     networks:
       - skynet
     environment:
-      - POSTGRES_USER=${POSTGRESQL_USER}
+      - POSTGRES_USER=${POSTGRESQL_USER:-sitespeedio}
       - POSTGRES_PASSWORD=${POSTGRESQL_PASSWORD}
-      - POSTGRES_DB=${POSTGRESQL_DB}
+      - POSTGRES_DB=${POSTGRESQL_DB:-sitespeedio}
     volumes:
       - ../server/database/setup/:/docker-entrypoint-initdb.d
       - postgres-data:/var/lib/postgresql/data
@@ -45,7 +45,7 @@ services:
       retries: 30
   seaweedfs:
     logging: *logging
-    image: chrislusf/seaweedfs:${SEAWEEDFS_DOCKER_VERSION}
+    image: chrislusf/seaweedfs:${SEAWEEDFS_DOCKER_VERSION:-4.46}
     restart: always
     volumes:
       - seaweedfs-data:/data
@@ -65,7 +65,7 @@ services:
     # than 4 MB into chunks, so the volume size does not limit the file size.
     command: server -filer -s3 -s3.port=9000 -s3.config=/etc/seaweedfs/s3.json -master.volumeSizeLimitMB=1024
     environment:
-      - AWS_ACCESS_KEY_ID=${MINIO_USER}
+      - AWS_ACCESS_KEY_ID=${MINIO_USER:-sitespeedio}
       - AWS_SECRET_ACCESS_KEY=${MINIO_PASSWORD}
     configs:
       - source: seaweedfs-s3
@@ -81,7 +81,7 @@ services:
       retries: 30
   seaweedfs-init:
     logging: *logging
-    image: chrislusf/seaweedfs:${SEAWEEDFS_DOCKER_VERSION}
+    image: chrislusf/seaweedfs:${SEAWEEDFS_DOCKER_VERSION:-4.46}
     depends_on:
       seaweedfs:
         condition: service_healthy
@@ -99,12 +99,16 @@ services:
       echo 'SeaweedFS bucket and TTL setup complete.'"
   sitespeed.io-server:
     logging: *logging
-    image: sitespeedio/server:${SITESPEED_IO_SERVER_VERSION}
+    image: sitespeedio/server:${SITESPEED_IO_SERVER_VERSION:-7}
     env_file:
       - ../.env
     environment:
-      redis_host: ${REDIS_HOST}
-      postgresql_server: ${POSTGRESQL_HOST}
+      redis_host: ${REDIS_HOST:-redis}
+      postgresql_server: ${POSTGRESQL_HOST:-postgresql}
+      # Also in server.yaml, but server images before 7.12.0 do not have them
+      postgresql_user: ${POSTGRESQL_USER:-sitespeedio}
+      postgresql_db: ${POSTGRESQL_DB:-sitespeedio}
+      postgresql_port: ${POSTGRESQL_PORT:-5432}
       validTestDomains: ${VALID_TEST_DOMAINS}
     ports:
       - "${SERVER_PUBLISH:-3000}:3000"

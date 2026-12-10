@@ -179,6 +179,13 @@ admin:
     login:
     password:
 
+# The PostgreSQL login. The password comes from POSTGRESQL_PASSWORD in .env,
+# and the host from postgresql.server (the service name in Docker).
+postgresql:
+  user: sitespeedio
+  db: sitespeedio
+  port: 5432
+
 # The number of jobs to keep in the queue
 # Depending on how many jobs you run and how much memory
 # you have on your Redis/KeyDb instance you can tune this.

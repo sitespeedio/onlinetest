@@ -10,21 +10,21 @@ x-logging: &logging
 services:
   sitespeed.io-testrunner:
     logging: *logging
-    image: sitespeedio/testrunner:${SITESPEED_IO_TESTRUNNER_VERSION}
+    image: sitespeedio/testrunner:${SITESPEED_IO_TESTRUNNER_VERSION:-7}
     env_file:
       - ../.env
     environment:
-      redis_host: ${REDIS_HOST}
-      location_name: ${LOCATION_NAME}
+      redis_host: ${REDIS_HOST:?Set REDIS_HOST in .env to the address of the server}
+      location_name: ${LOCATION_NAME:-default}
       location_apiOnly: ${LOCATION_API_ONLY:-false}
-      docker_container: ${SITESPEED_IO_CONTAINER}
+      docker_container: ${SITESPEED_IO_CONTAINER:-sitespeedio/sitespeed.io:44}
       docker_extraparameters: ${DOCKER_EXTRAPARAMETERS:---cap-add=NET_ADMIN}
       docker_baselinedir: ${DOCKER_BASELINEDIR:-}
       sitespeedioConfigFile: ${SITESPEEDIO_CONFIG_FILE:-}
       sitespeedioApiConfigFile: ${SITESPEEDIO_API_CONFIG_FILE:-}
       sitespeed.io_s3_endpoint: ${SITESPEED_IO_S3_ENDPOINT}
       sitespeed.io_s3_bucketname: 'sitespeedio'
-      sitespeed.io_s3_key: ${MINIO_USER}
+      sitespeed.io_s3_key: ${MINIO_USER:-sitespeedio}
       sitespeed.io_s3_secret: ${MINIO_PASSWORD}
       sitespeed.io_s3_region: "motown"
       sitespeed.io_s3_options_forcePathStyle: true

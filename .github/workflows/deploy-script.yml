@@ -54,6 +54,21 @@ jobs:
         ./deploy/update.sh --no-start --mode local
         if grep -E '^[A-Z_]+=CHANGE_ME_|^DOMAIN=' .env; then exit 1; fi
         grep -q '^COMPOSE_FILE=' .env
+    - name: Run server install (no-start)
+      run: |
+        set -e
+        rm .env
+        ./deploy/update.sh --no-start --mode server --domain=test.localhost
+        if grep -qE '^[A-Z_]+=CHANGE_ME_' .env; then exit 1; fi
+        grep -q '^RESULT_BASE_URL="https://test.localhost/sitespeedio"' .env
+        ./deploy/update.sh --mode server --testrunner-env > testrunner.env
+    - name: Run testrunner install with only the printed lines (no-start)
+      run: |
+        set -e
+        sed 's/SERVER_ADDRESS/127.0.0.1/' testrunner.env > .env
+        ./deploy/update.sh --no-start --mode testrunner
+        grep -q '^LOCATION_HOSTNAME=.' .env
+        docker compose --env-file .env -f deploy/docker-compose.production-testrunner.yml config > /dev/null
 
   integration:
     runs-on: ubuntu-latest
