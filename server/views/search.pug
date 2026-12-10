@@ -127,18 +127,18 @@ block content
               table.table.is-striped.is-fullwidth.is-narrow
                 tr 
                   th #{getText('search.result.urlscriptname')}
-                  th
+                  th.col-optional
                     if nconf.get('search:showLabel') === true
                       | #{getText('search.result.label')}
                     if nconf.get('search:showSlug') === true
                       | #{getText('search.result.slug')}
                   th #{getText('search.result.rundate')}
-                  th #{getText('search.result.location')}
-                  th #{getText('search.result.type')}
+                  th.col-optional #{getText('search.result.location')}
+                  th.col-optional #{getText('search.result.type')}
                   th #{getText('search.result.status')}
-                  th #{getText('search.result.browser')}
+                  th.col-optional #{getText('search.result.browser')}
                   th #{getText('search.result.compare')}
-                  th(colspan='2') #{getText('search.result.actions')}
+                  th.col-optional(colspan='2') #{getText('search.result.actions')}
                 each test in data.result
                   tr 
                     td
@@ -151,7 +151,7 @@ block content
                             span #{test.scripting_name ? fixScriptName(test.scripting_name) : shortURL(test.url, true)}
                           if test.replay
                             span.replay-tag(title=getText('search.result.replaytitle')) #{getText('search.result.replay')}
-                      td
+                      td.col-optional
                         if nconf.get('search:showLabel') === true
                           a(role='button' data-add='label:' + test.label title='Add label to search') #{test.label}
                         if nconf.get('search:showSlug') === true
@@ -159,9 +159,9 @@ block content
                     - var runMs = (test.run_date && test.finished_date) ? (new Date(test.finished_date) - new Date(test.run_date)) : null;
                     - var runLabel = (runMs != null && runMs >= 0) ? (runMs < 1000 ? runMs + 'ms' : runMs < 60000 ? (runMs/1000).toFixed(1) + 's' : Math.floor(runMs/60000) + 'm ' + Math.round((runMs%60000)/1000) + 's') : null;
                     td.run-date(title=runLabel ? 'Run time: ' + runLabel : undefined) #{dayjs(test.run_date?test.run_date:test.added_date).format(nconf.get('dateformat'))}
-                    td
+                    td.col-optional
                       a(role='button' data-add='location:' + test.location title='Add location to search') #{test.location}
-                    td.is-capitalized
+                    td.is-capitalized.col-optional
                       a(role='button' data-add='testType:' + test.test_type title='Add test type to search') #{test.test_type}
                     td 
                       if test.status === 'completed'
@@ -173,7 +173,7 @@ block content
                         a(href=('/result/' + test.id) title='Go to running test') #{test.status}
                       else
                         span #{test.status}
-                    td
+                    td.col-optional
                       a(role='button' data-add='browser:' + test.browser_name title='Add browser to search') #{test.browser_name}
                     td
                       label.checkbox(title=getText('search.compare.selectlabel'))
@@ -181,11 +181,11 @@ block content
                           input(type='checkbox' value=test.id name='har' aria-label=getText('search.compare.selectlabel'))
                         else
                           input(type='checkbox' value=test.id name='har' disabled aria-label=getText('search.compare.selectlabel'))
-                    td
+                    td.col-optional
                       a(role='button' data-add=(test.url ? 'url:' + test.url : 'name:' + test.scripting_name))
                         span.icon.is-small
                           img(src='/img/icons/content-copy.svg' alt='Add to search field' title='Add to search field')
-                    td
+                    td.col-optional
                       if !test.from_api
                         a(role='button' data-rerun-id=test.id data-rerun-url=(test.url || test.scripting_name) data-rerun-label=(test.label || ''))
                           span.icon.is-small

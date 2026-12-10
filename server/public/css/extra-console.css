@@ -1773,3 +1773,47 @@ p.has-background-white.has-text-black { color: var(--text-muted); }
   margin: 0 0 16px;
   line-height: 1.6;
 }
+
+/* --- Phone layout ------------------------------------------------------- */
+@media (max-width: 768px) {
+  /* In a column the flex basis is a height, so the URL field grew to about
+     300 px. Keep it one line high. */
+  .field.is-grouped > .control.is-expanded { flex: 0 0 auto; }
+  /* A keyboard hint means nothing on a phone */
+  .status-strip .stat-keyboard { display: none; }
+  /* One row of tabs that scrolls sideways */
+  .tabs {
+    flex-wrap: nowrap;
+    justify-content: flex-start;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .tabs.is-centered { justify-content: flex-start; }
+  .tabs .tab, .tabs li { flex-shrink: 0; white-space: nowrap; }
+  /* Nothing may be wider than the screen */
+  .section .container > .level:first-of-type .level-item img {
+    max-width: 100%;
+    height: auto;
+  }
+  .progress-steps li { min-width: 0; }
+  .progress-steps li:not(:last-child)::after { min-width: 6px; margin-right: 4px; }
+  #title, .message-body { overflow-wrap: anywhere; }
+  /* Each test in the search is a card: the URL on its own row, then the
+     date, the status and the compare box. The other columns are hidden. */
+  .table .col-optional, .table tr:has(th) { display: none; }
+  .table, .table tbody { display: block; }
+  .table tr {
+    display: grid;
+    grid-template-columns: 1fr auto auto;
+    align-items: center;
+    gap: 6px 12px;
+    padding: 10px 12px;
+  }
+  .table td { display: block; padding: 0; border: 0; }
+  .table td:first-child { grid-column: 1 / -1; }
+  .table td:first-child a, .table td:first-child span { overflow-wrap: anywhere; }
+  .table td label.checkbox { min-height: 0; padding: 0; }
+  /* Stripe the whole card, not each cell */
+  .table.is-striped tbody tr:nth-child(even) td { background: transparent; }
+  .table.is-striped tbody tr:nth-child(even) { background: var(--surface-2); }
+}
