@@ -17,9 +17,9 @@ jobs:
         allowed-endpoints: >
           accounts.google.com:443
           android.clients.google.com:443
+          archive.ubuntu.com:80
           auth.docker.io:443
           clients2.google.com:80
-          deb.debian.org:80
           dl.min.io:443
           download.docker.com:443
           en.wikipedia.org:443
@@ -32,6 +32,7 @@ jobs:
           registry-1.docker.io:443
           registry.npmjs.org:443
           release-assets.githubusercontent.com:443
+          security.ubuntu.com:80
           storage.googleapis.com:443
           upload.wikimedia.org:443
           www.google.com:443
