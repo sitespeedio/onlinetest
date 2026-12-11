@@ -178,6 +178,23 @@ function finish(url, failed, testName) {
   document.title = (failed ? '✗ Failed · ' : '✓ Done · ') + getTitle(testName);
 }
 
+// One tip at a time, and another one every 30 seconds, never the same twice
+// in a row. The tips come from config/tips.yaml.
+function startTips() {
+  const data = document.getElementById('tips-data');
+  if (!data) return;
+  const tips = JSON.parse(data.textContent);
+  const text = document.getElementById('running-tip-text');
+  // The server shows the first tip
+  let index = Math.max(tips.indexOf(text.textContent), 0);
+  if (tips.length > 1) {
+    setInterval(function () {
+      index = (index + 1 + Math.floor(Math.random() * (tips.length - 1))) % tips.length;
+      text.textContent = tips[index];
+    }, 30_000);
+  }
+}
+
 function worker() {
   clearTimeout(pollTimer);
   const images = ['/img/ai/performance-engineers-healthy-relationship-to-google.jpg'];
@@ -187,6 +204,11 @@ function worker() {
   xhr.onload = function() {
     const serverResponse = JSON.parse(xhr.responseText);
     const testName = serverResponse.url === '' ? serverResponse.scriptingName : serverResponse.url;
+    const urlElement = document.getElementById('running-url-text');
+    if (urlElement.textContent !== testName) {
+      urlElement.textContent = testName;
+      document.getElementById('running-url').title = testName;
+    }
 
     if (showRandomAIImage === true) {
       const index = Math.floor(Math.random() * images.length);
@@ -238,3 +260,9 @@ xhr.send();
 };
 
 worker();
+// The script runs in the head, before the page has the tip elements
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', startTips);
+} else {
+  startTips();
+}
