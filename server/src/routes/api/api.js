@@ -250,8 +250,9 @@ api.post(
 
     try {
       const userConfig = request.body;
-      let url = userConfig._[0];
       let scripting = userConfig.api.scripting;
+      // The database needs a URL, and a script test from the web GUI has ''
+      let url = scripting ? '' : userConfig._[0];
       let testType = userConfig.api.testType;
       let scriptingName = userConfig.api.scriptingName;
       let label = userConfig.api.label;

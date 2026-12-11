@@ -74,4 +74,5 @@ export const validateURL = (request, response, next) =>
 // The API key already gives full control of the test configuration, so the
 // domain check adds no protection for the API.
 export const validateURLForAPI = (request, response, next) =>
-  checkURL(request, next, false);
+  // A script test has the file name of the script in place of a URL
+  request.body.api?.scripting ? next() : checkURL(request, next, false);
