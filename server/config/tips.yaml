@@ -1,5 +1,5 @@
 # The tips on the page of a running test. The page shows one tip at a time
-# and shows another tip every 30 seconds.
+# and shows another tip every 15 seconds.
 #
 # To add a tip, add a line. Keep each tip to one or two sentences about how
 # to make a page faster, how to make performance tests that you can trust,
