@@ -178,7 +178,7 @@ function finish(url, failed, testName) {
   document.title = (failed ? '✗ Failed · ' : '✓ Done · ') + getTitle(testName);
 }
 
-// One tip at a time, and another one every 30 seconds, never the same twice
+// One tip at a time, and another one every 15 seconds, never the same twice
 // in a row. The tips come from config/tips.yaml.
 function startTips() {
   const data = document.getElementById('tips-data');
@@ -191,7 +191,7 @@ function startTips() {
     setInterval(function () {
       index = (index + 1 + Math.floor(Math.random() * (tips.length - 1))) % tips.length;
       text.textContent = tips[index];
-    }, 30_000);
+    }, 15_000);
   }
 }
 
