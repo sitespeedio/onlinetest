@@ -1,0 +1,27 @@
+# The tips on the page of a running test. The page shows one tip at a time
+# and shows another tip every 30 seconds.
+#
+# To add a tip, add a line. Keep each tip to one or two sentences about how
+# to make a page faster or how to make performance tests that you can trust.
+
+# Make the page faster
+- Every kilobyte of JavaScript costs CPU time on a slow phone. Ship less of it.
+- 'Cache files with a hash in the name for a year: Cache-Control: max-age=31536000, immutable.'
+- Third party scripts can block your page. Load them async, defer or skip them.
+
+# Test the right thing
+- One test is not enough. Test many times and compare the runs.
+- Test on a slow phone and a slow network, not only on your laptop.
+- A budget for size and requests is stable in CI. Timings are not.
+- Record a video and look at it. A cookie banner or an error page can give you very fast numbers.
+- Test with the same viewport every time. Another viewport can give you another LCP element.
+- Use the median of many runs, not the average. One slow run changes the average a lot.
+
+# Run tests that you can trust
+- 'Pin the CPU speed of your test machine: set the CPU governor to performance and turn off turbo, so the CPU runs at the same speed in every test.'
+- Run your tests on a dedicated machine. On a shared cloud server, other customers use the same CPU and your numbers change.
+- Look at the CPU benchmark in the result. If it changes between tests, your test machine changes, not your page.
+- Run one test at a time on a machine. Two browsers at the same time take CPU from each other.
+- Throttle the network outside the browser (--connectivity.engine throttle), so every request gets the same latency.
+- Replay the page with WebPageReplay, so the network and the server do not change your numbers.
+- Pin the version of your Docker container. A new browser can change your metrics without any change on your page.
