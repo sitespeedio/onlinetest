@@ -2,6 +2,22 @@
 
 This changelog combines the server and testrunner changes. The changelog do [semantic versioning](https://semver.org).
 
+## 7.12.0 - 2026-12-11
+
+### Added
+* The page of a running test shows the URL that it tests. The log is folded away since 7.11.0, and the URL was only in the log, so the page did not show what it tested. The page also shows a tip from the Coach about how to make a page faster or how to run performance tests that you can trust, and another tip every 30 seconds. The tips are in `server/config/tips.yaml`; to add a tip, add a line [#372](https://github.com/sitespeedio/onlinetest/pull/372).
+* `./deploy/update.sh --mode server --testrunner-env` prints the lines that the `.env` of a testrunner machine needs. Before, you copied six values from the `.env` of the server by hand, and a missing `QUEUE_SECRET` made the testrunner skip every test. A server machine of a multi-server setup now installs in one step like the single-server setup, with `--domain` [#369](https://github.com/sitespeedio/onlinetest/pull/369) [#370](https://github.com/sitespeedio/onlinetest/pull/370).
+* `LOCATION_CONNECTIVITY` in the `.env` of a testrunner sets the connectivity profiles that users can choose, for example `native`. Docker on macOS cannot throttle, but the web GUI offered 3g, 4g and cable, so a user got native without knowing it. `./deploy/update.sh --mode local` sets it to native on a Mac. On Linux, `update.sh` warns when the `ifb` module that throttling needs is not loaded [#369](https://github.com/sitespeedio/onlinetest/pull/369) [#370](https://github.com/sitespeedio/onlinetest/pull/370).
+
+### Fixed
+* An update of onlinetest did not update the versions of what it runs. Each onlinetest release now sets the versions of Redis, PostgreSQL, SeaweedFS, the server, the testrunner and the sitespeed.io image that runs the tests. Before, they were in `.env`, and `update.sh` never changes an existing `.env`, so an install kept the versions of the day it was installed: an install from May still ran sitespeed.io 41. `.env.example` now has only the passwords and the real choices. A version in your `.env` still pins that version, and `update.sh` warns for each pinned version that is not the version of the release. Remove the lines from `.env` to follow the releases [#370](https://github.com/sitespeedio/onlinetest/pull/370).
+* The server and the testrunner images could change without a test. They are now built on [sitespeedio/node](https://hub.docker.com/r/sitespeedio/node), pinned to a tag, instead of the floating `node:26-trixie-slim`, so every build could get another base image. Now a pull request updates the base image, in the same way as the browsers in sitespeed.io. It is the same Node build as in sitespeed.io and the image is about the same size [#371](https://github.com/sitespeedio/onlinetest/pull/371).
+* The Android replay used a `deterministic.js` from 2017. It now uses the `deterministic.js` from the same WebPageReplay build as the sitespeed.io binaries. It makes `navigator.onLine` and `navigator.connection` the same in every run, so pages that adapt to the network behave the same, and works in workers. It needs a `wpr` from November 2026 or later on the testrunner machine, so update `wpr` at the same time [#367](https://github.com/sitespeedio/onlinetest/pull/367).
+* A one-server install published the Prometheus metrics to everyone, although the documentation says to block them. The metrics show the versions and the load of the machines. Caddy now answers `/metrics` with 404; Prometheus still reads them inside the Docker network [#369](https://github.com/sitespeedio/onlinetest/pull/369).
+* A first install with a domain turns off label editing (`ALLOWLABELEDIT=false`). Before, every visitor of a public server could change the labels of the tests of other people [#369](https://github.com/sitespeedio/onlinetest/pull/369).
+* `update.sh` names a testrunner after the machine when `LOCATION_HOSTNAME` is not set. A testrunner in Docker used the container ID, which changes on each update [#369](https://github.com/sitespeedio/onlinetest/pull/369).
+* The Replay tab said that a replay makes the metrics much more stable. How much a replay helps depends on the page, so the text now says that the runs usually differ less from each other [#368](https://github.com/sitespeedio/onlinetest/pull/368).
+
 ## 7.11.0 - 2026-12-10
 
 ### Added
