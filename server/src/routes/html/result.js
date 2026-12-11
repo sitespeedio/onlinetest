@@ -7,6 +7,7 @@ import { getQueueById } from '../../queuehandler.js';
 import { getText } from '../../util/text.js';
 import { safeResultUrl } from '../../util/resulturl.js';
 import { getLocationSettings } from '../../util/locations.js';
+import { tips } from '../../util/tips.js';
 
 import { getTest } from '../../database/index.js';
 
@@ -111,6 +112,8 @@ result.get('/:id', async function (request, response) {
         message,
         id: id,
         url: testConfig.url,
+        testName: testConfig.url || testConfig.scriptingName,
+        tips,
         nconf,
         getText
       });
@@ -166,6 +169,8 @@ result.get('/:id', async function (request, response) {
     message: '',
     id: id,
     url: testResult.url,
+    testName: testResult.url || testResult.scripting_name,
+    tips,
     nconf,
     getText
   });

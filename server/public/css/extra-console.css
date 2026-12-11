@@ -1867,3 +1867,34 @@ form#search-form .field { margin-bottom: 0; }
   margin: 0 auto 10px;
   font-size: 14px;
 }
+
+/* --- Running page: the URL and the tips --------------------------------- */
+.running-url {
+  margin: 0 auto 14px;
+  max-width: 900px;
+  text-align: center;
+  font-family: var(--font-mono);
+  font-size: 15px;
+  color: var(--text-2);
+  overflow-wrap: anywhere;
+}
+.running-tip {
+  display: flex;
+  gap: 12px;
+  align-items: baseline;
+  margin: 18px 0 0;
+  padding: 12px 16px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--primary);
+  border-radius: var(--radius);
+}
+.running-tip-label {
+  flex-shrink: 0;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--primary);
+}
+.running-tip p { margin: 0; color: var(--text-2); }

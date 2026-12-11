@@ -10,6 +10,8 @@ block content
         img(src=nconf.get('html:logo:path') + '?v=' + assetVersion width=nconf.get('html:logo:width') alt=nconf.get('html:logo:alt'))
       if supporter
         +supporterBanner(supporter)
+      //- The log is folded away, so show what we test
+      p.running-url#running-url #{testName}
       .console-progress
         .spinner(aria-hidden='true')
         .label-stack
@@ -26,6 +28,11 @@ block content
         p#iteration-latest
         p
           small TTFB / First paint / LCP
+      if tips.length > 0
+        aside.running-tip#running-tip(aria-label='Performance tip' hidden)
+          span.running-tip-label Tip
+          p#running-tip-text
+        script(type='application/json' id='tips-data')!= JSON.stringify(tips).replace(/</g, '\\u003c')
       //- The steps above tell the progress. The log is for when something goes wrong.
       details.running-log(open=nconf.get('html:showRandomAIImage') === true)
         summary Show the log

@@ -2050,3 +2050,31 @@ form#search-form .field { margin-bottom: 0; }
   margin: 0 auto 10px;
   font-size: 14px;
 }
+
+/* --- Running page: the URL and the tips --------------------------------- */
+.running-url {
+  margin: 0 auto 14px;
+  max-width: 900px;
+  text-align: center;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+.running-tip {
+  display: flex;
+  gap: 12px;
+  align-items: baseline;
+  margin: 18px 0 0;
+  padding: 12px 16px;
+  background: var(--paper);
+  border: var(--border-thick);
+  box-shadow: var(--shadow-lg);
+}
+.running-tip-label {
+  flex-shrink: 0;
+  font-family: var(--font-display);
+  text-transform: uppercase;
+  color: var(--ink);
+  background: var(--sun);
+  padding: 0 6px;
+}
+.running-tip p { margin: 0; }
