@@ -2,6 +2,14 @@
 
 This changelog combines the server and testrunner changes. The changelog do [semantic versioning](https://semver.org).
 
+## 7.13.0 - 2026-12-11
+
+### Added
+* The page of a running test has 71 tips instead of 16, so a user who waits for a few tests does not see the same tips again and again. The new tips are about how to choose what to test, how to see when the numbers come from the test setup and not from the page, and how to make the page faster. A new group, *Get more out of sitespeed.io*, names one sitespeed.io option at a time and what you get from it. The Coach shows a new tip every 15 seconds instead of every 30, because many tests finish in a minute or two [#373](https://github.com/sitespeedio/onlinetest/pull/373) [#374](https://github.com/sitespeedio/onlinetest/pull/374).
+
+### Fixed
+* Script tests could not be added through the API. The sitespeed.io CLI sends the file name of the script where a URL test sends the URL, and the server checked that file name as a URL and answered that the URL is not valid. A script test from the API now skips the URL check and is stored without a URL, like a script test from the web GUI. Update the server [#375](https://github.com/sitespeedio/onlinetest/pull/375).
+
 ## 7.12.0 - 2026-12-11
 
 ### Added
