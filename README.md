@@ -203,7 +203,7 @@ You can customize the look and feel of the GUI and enable/disable features in th
 * **Basic auth** — protect the GUI with a login/password
 * **Data retention** — once a day the server removes tests older than `retention.days` (30 by default) from PostgreSQL. See [Data retention](deploy/PRODUCTION.md#data-retention)
 * **Lighthouse** — enable the Lighthouse integration with `html.useLighthouse: true` - also need the +1 container
-* **Tips while a test runs** — the page of a running test shows a performance tip and another one every 30 seconds. The tips are in [server/config/tips.yaml](server/config/tips.yaml): add a line to add a tip.
+* **Tips while a test runs** — the page of a running test shows a performance tip and another one every 15 seconds. The tips are in [server/config/tips.yaml](server/config/tips.yaml): add a line to add a tip.
 
 See the [full documentation](https://www.sitespeed.io/documentation/onlinetest/) for details on each option.
 
