@@ -2,12 +2,19 @@
 # and shows another tip every 15 seconds.
 #
 # To add a tip, add a line. Keep each tip to one or two sentences about how
-# to make a page faster or how to make performance tests that you can trust.
+# to make a page faster, how to make performance tests that you can trust,
+# or which sitespeed.io option gives you more.
 
 # Make the page faster
 - Every kilobyte of JavaScript costs CPU time on a slow phone. Ship less of it.
 - 'Cache files with a hash in the name for a year: Cache-Control: max-age=31536000, immutable.'
 - Third party scripts can block your page. Load them async, defer or skip them.
+- Every CSS file and synchronous script in the head delays the first paint. Keep them few and small.
+- Do not lazy load the image that is your Largest Contentful Paint. Lazy load the images below the fold.
+- Give images a width and a height, so the layout does not move when they load.
+- Use font-display swap or optional, so the text shows while the font loads.
+- Your first paint must not depend on a third party. If it does, fix that first.
+- A task that is longer than 50 ms blocks the main thread. Split long work, so the page answers a click fast.
 
 # Test the right thing
 - One test is not enough. Test many times and compare the runs.
@@ -16,6 +23,15 @@
 - Record a video and look at it. A cookie banner or an error page can give you very fast numbers.
 - Test with the same viewport every time. Another viewport can give you another LCP element.
 - Use the median of many runs, not the average. One slow run changes the average a lot.
+- There are no magic numbers. Set your own goals from your site and your users.
+- Start with your most important pages and one or two user journeys. Test them all the time.
+- Test as often as you release or change content, so you find a regression close to the change that caused it.
+- Test in more than one browser. Browsers render a page in different ways.
+- Collect many metrics to keep the history, but focus on a couple of them.
+- A test starts with an empty browser cache. Use a script to test a user that visits more than one page.
+- The Coach score does not change with the speed of the test machine. Timings do.
+- Synthetic tests and real user measurements work best together. A regression that shows in both is a real regression.
+- If people can change pages in production, crawl your site to find problems on pages that you do not test.
 
 # Run tests that you can trust
 - 'Pin the CPU speed of your test machine: set the CPU governor to performance and turn off turbo, so the CPU runs at the same speed in every test.'
@@ -25,3 +41,45 @@
 - Throttle the network outside the browser (--connectivity.engine throttle), so every request gets the same latency.
 - Replay the page with WebPageReplay, so the network and the server do not change your numbers.
 - Pin the version of your Docker container. A new browser can change your metrics without any change on your page.
+- Two cloud servers of the same type can differ 30 % in speed.
+- Look at the standard deviation of your metrics over time. A change can come from the test machine, not from your page.
+- Test a static copy of one of your pages that never changes. Its variation shows the noise in your setup.
+- Compare with the same day one week back to find regressions in the trend.
+- Monitor the CPU, memory and disk of your test machine. They can tell why your metrics are not stable.
+- Keep an eye on the DNS time. A slow or unstable DNS server changes all your numbers.
+- On Android, test on the same phone every time. Two phones of the same model can give different numbers.
+- A hot phone lowers its CPU speed. Check the battery temperature before each test.
+
+# Get more out of sitespeed.io
+- Add --cpu to see which scripts use the CPU and where the long tasks come from.
+- A trace makes the browser slower. Use --enableProfileRun to collect it in one extra run, so your metrics stay the same.
+- Add --axe.enable to test the accessibility of your page in the same test.
+- Add a CrUX key with --crux.key to see the metrics of your real Chrome users next to the lab metrics.
+- Use --compare.id with --compare.saveBaseline, and sitespeed.io tells you which metrics changed from your baseline test.
+- Add --trend.enable when you test the same page often, and sitespeed.io tells you when the page got slower over time.
+- Use --budget.configPath to fail your CI when a page gets too big, gets too many requests or gets too slow.
+- Set --firstParty to a regular expression for your domains, so you see which requests are third party.
+- Use --block or --chrome.blockDomainsExcept to test your page without third parties and see what they cost.
+- Add --thirdParty.cpu to see how much CPU time each third party tool uses.
+- Measure clicks in a single-page application with a script and --spa, so each measurement waits until the new view has loaded.
+- Use --preURL to visit another page of your site first. Your page then loads with the cache filled, like for a user who comes from that page.
+- Use --preScript with a script that logs in. The script runs before the test, so you measure the page that a logged in user gets.
+- Use --visualElements to measure when your most important image and heading show on the screen.
+- Add --sustainable.enable to see the carbon emissions of your page.
+- Use --injectJs to run your own JavaScript before the page loads, for example to remove a script. Then you see what a change gives before you make it in your code.
+- The default is 3 runs. Use -n to run more, for example -n 11, when you want to compare tests.
+- Use -c 4g or -c 3g to test on the same network speed every time.
+- Add --chrome.CPUThrottlingRate 4 to make Chrome run slower, closer to a phone with a slow CPU.
+- Use --mobile to test your page in the emulated mobile mode of Chrome.
+- Use --android.enabled to test in Chrome or Firefox on a real Android phone that is connected with USB.
+- Use -b firefox, -b edge or -b safari to test in other browsers than Chrome.
+- Test a user journey with a script. Use commands.measure.start('name') before each step, so each step gets its own name and metrics.
+- Add User Timing marks (performance.mark) to your page. sitespeed.io collects them, so you can measure what is important on your page.
+- Put your options in a JSON file and use --config, so every test runs with the same settings.
+- Send your metrics to Graphite with --graphite.host and use the sitespeed.io Grafana dashboards to follow your pages over time.
+- Use --budget.output junit or tap, so your CI shows which budget failed.
+- Use --preWarmServer when your server or CDN is cold, so the first run is not slower than the other runs.
+- Add --chrome.collectConsoleLog to save the console log from the browser, for example to see the errors and warnings that your page logs.
+- Use --webhook.url to send a summary of the test to your own service when the test is finished.
+- Do not use --headless if you need Speed Index or other visual metrics. Headless Chrome cannot record a video.
+- Run sitespeed.io in Docker. The image has the browsers, FFmpeg for the video, and all you need for visual metrics.
