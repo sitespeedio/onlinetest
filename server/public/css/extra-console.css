@@ -1877,24 +1877,37 @@ form#search-form .field { margin-bottom: 0; }
   font-size: 15px;
   color: var(--text-2);
   overflow-wrap: anywhere;
+  /* A long URL gets two lines and an ellipsis. The full URL is in the title. */
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
+}
+.running-url-label {
+  margin-right: 0.4em;
+  font-family: var(--font-sans);
+  font-weight: 600;
+  color: var(--text-muted);
 }
 .running-tip {
   display: flex;
   gap: 12px;
-  align-items: baseline;
-  margin: 18px 0 0;
+  align-items: center;
+  /* Room for two lines, so a longer tip does not move the page below */
+  min-height: 4.75rem;
+  box-sizing: border-box;
+  margin: 18px 0;
   padding: 12px 16px;
   background: var(--surface);
   border: 1px solid var(--border);
   border-left: 3px solid var(--primary);
   border-radius: var(--radius);
 }
-.running-tip-label {
+/* The Coach, the cat of sitespeed.io that gives advice, tells the tip */
+.running-tip-coach {
   flex-shrink: 0;
-  font-size: 12px;
-  font-weight: 600;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--primary);
+  width: 41px;
+  height: 48px;
 }
 .running-tip p { margin: 0; color: var(--text-2); }

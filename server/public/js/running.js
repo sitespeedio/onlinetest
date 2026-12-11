@@ -185,9 +185,8 @@ function startTips() {
   if (!data) return;
   const tips = JSON.parse(data.textContent);
   const text = document.getElementById('running-tip-text');
-  let index = Math.floor(Math.random() * tips.length);
-  text.textContent = tips[index];
-  document.getElementById('running-tip').hidden = false;
+  // The server shows the first tip
+  let index = Math.max(tips.indexOf(text.textContent), 0);
   if (tips.length > 1) {
     setInterval(function () {
       index = (index + 1 + Math.floor(Math.random() * (tips.length - 1))) % tips.length;
@@ -205,8 +204,11 @@ function worker() {
   xhr.onload = function() {
     const serverResponse = JSON.parse(xhr.responseText);
     const testName = serverResponse.url === '' ? serverResponse.scriptingName : serverResponse.url;
-    const urlElement = document.getElementById('running-url');
-    if (urlElement.textContent !== testName) urlElement.textContent = testName;
+    const urlElement = document.getElementById('running-url-text');
+    if (urlElement.textContent !== testName) {
+      urlElement.textContent = testName;
+      document.getElementById('running-url').title = testName;
+    }
 
     if (showRandomAIImage === true) {
       const index = Math.floor(Math.random() * images.length);

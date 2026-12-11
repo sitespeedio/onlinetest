@@ -11,7 +11,9 @@ block content
       if supporter
         +supporterBanner(supporter)
       //- The log is folded away, so show what we test
-      p.running-url#running-url #{testName}
+      p.running-url#running-url(title=testName)
+        span.running-url-label Testing:
+        span#running-url-text #{testName}
       .console-progress
         .spinner(aria-hidden='true')
         .label-stack
@@ -23,16 +25,18 @@ block content
         li(data-step='starting') Starting
         li(data-step='testing') Testing
         li(data-step='report') Building report
+      if tips.length > 0
+        //- The first tip is in the page, so the box does not appear later
+        - const firstTip = tips[Math.floor(Math.random() * tips.length)]
+        aside.running-tip#running-tip(aria-label='A tip from the Coach')
+          img.running-tip-coach(src='/img/coach.png?v=' + assetVersion alt='' width='41' height='48')
+          p#running-tip-text #{firstTip}
+        script(type='application/json' id='tips-data')!= JSON.stringify(tips).replace(/</g, '\\u003c')
       .iteration-strip#iteration-results(hidden)
         .bars#iteration-bars(aria-hidden='true')
         p#iteration-latest
         p
           small TTFB / First paint / LCP
-      if tips.length > 0
-        aside.running-tip#running-tip(aria-label='Performance tip' hidden)
-          span.running-tip-label Tip
-          p#running-tip-text
-        script(type='application/json' id='tips-data')!= JSON.stringify(tips).replace(/</g, '\\u003c')
       //- The steps above tell the progress. The log is for when something goes wrong.
       details.running-log(open=nconf.get('html:showRandomAIImage') === true)
         summary Show the log
