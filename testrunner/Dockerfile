@@ -1,4 +1,6 @@
-FROM node:26-trixie-slim
+# The release workflow of sitespeedio/docker-images opens a pull request
+# here when it publishes a new image
+FROM sitespeedio/node:ubuntu-24-04-nodejs-26.15.0-20261209
 WORKDIR /usr/src/app
 
 COPY package.json package-lock.json ./
@@ -11,9 +13,9 @@ RUN apt-get update && \
     curl \
     gnupg && \
     mkdir -p /etc/apt/keyrings && \
-    curl -fsSL https://download.docker.com/linux/debian/gpg | gpg --dearmor -o /etc/apt/keyrings/docker.gpg && \
-    CODENAME=$(grep -oP '(?<=VERSION_CODENAME=)[^ ]*' /etc/os-release) && \
-    echo "deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/docker.gpg] https://download.docker.com/linux/debian $CODENAME stable" | tee /etc/apt/sources.list.d/docker.list > /dev/null && \
+    . /etc/os-release && \
+    curl -fsSL "https://download.docker.com/linux/$ID/gpg" | gpg --dearmor -o /etc/apt/keyrings/docker.gpg && \
+    echo "deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/docker.gpg] https://download.docker.com/linux/$ID $VERSION_CODENAME stable" | tee /etc/apt/sources.list.d/docker.list > /dev/null && \
     apt-get update && \
     apt-get install -y --no-install-recommends docker-ce-cli && \
     rm -rf /var/lib/apt/lists/*
