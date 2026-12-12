@@ -1678,7 +1678,7 @@ p.has-background-white.has-text-black { color: var(--text-muted); }
     color: HighlightText;
     border-color: Highlight;
   }
-  .badge, td a.has-text-success, td span.has-text-danger {
+  .badge, td a.has-text-success, td span.has-text-danger, .replay-tag {
     border: 1px solid CanvasText !important;
     background: Canvas !important;
     color: CanvasText !important;
@@ -1756,15 +1756,17 @@ p.has-background-white.has-text-black { color: var(--text-muted); }
 .supporter-text { margin: 0; }
 
 /* A test that ran against a WebPageReplay recording, in the search */
+/* The same pill as the completed status, in the info colour */
 .replay-tag {
   margin-left: 6px;
-  padding: 1px 6px;
-  border: 1px solid var(--info);
+  padding: 2px 8px;
   border-radius: 999px;
   background: var(--info-soft);
   color: var(--info);
   cursor: pointer;
-  font-size: 0.75rem;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 500;
   white-space: nowrap;
 }
 
