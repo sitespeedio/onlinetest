@@ -1,7 +1,7 @@
 extends ./layouts/default.pug
 
 block content
-  script(src='/js/search.js?v=' + assetVersion data-select-first=getText('search.compare.selectfirst') data-select-one-more=getText('search.compare.selectonemore'))
+  script(src='/js/search.js?v=' + assetVersion data-select-first=getText('search.compare.selectfirst') data-select-one-more=getText('search.compare.selectonemore') data-date-format=nconf.get('dateformat'))
 
   .modal#rerunModal(role='dialog' aria-modal='true' aria-labelledby='rerunTitle' aria-hidden='true')
     .modal-background(data-search-action='close-rerun')
@@ -137,7 +137,7 @@ block content
                       | #{getText('search.result.label')}
                     if nconf.get('search:showSlug') === true
                       | #{getText('search.result.slug')}
-                  th #{getText('search.result.rundate')}
+                  th.run-date-heading #{getText('search.result.rundate')}
                   th.col-optional #{getText('search.result.location')}
                   th.col-optional #{getText('search.result.type')}
                   th #{getText('search.result.status')}
@@ -149,9 +149,12 @@ block content
                     td
                       span.icon-text
                         span
-                          - const extras = `Go to test result.\n${test.connectivity?'Connectivity:' + test.connectivity + '\n':''}Added date:${dayjs(test.added_date).format(nconf.get('dateformat'))} ${test.run_date?'\nRun date:' + dayjs(test.run_date).format(nconf.get('dateformat')):''}`
+                          - const addedText = dayjs(test.added_date).format(nconf.get('dateformat'))
+                          - const runText = test.run_date ? dayjs(test.run_date).format(nconf.get('dateformat')) : undefined
+                          - const extras = `Go to test result.\n${test.connectivity?'Connectivity:' + test.connectivity + '\n':''}Added date:${addedText} ${test.run_date?'\nRun date:' + runText:''}`
                           if test.result_url
-                            a(href=test.result_url title=extras) #{test.scripting_name ? fixScriptName(test.scripting_name) : shortURL(test.url, true)}
+                            //- The server time is the fallback. search.js changes it to the time zone of the browser.
+                            a(href=test.result_url title=extras data-added=new Date(test.added_date).toISOString() data-added-text=addedText data-run=(test.run_date ? new Date(test.run_date).toISOString() : undefined) data-run-text=runText) #{test.scripting_name ? fixScriptName(test.scripting_name) : shortURL(test.url, true)}
                           else
                             span #{test.scripting_name ? fixScriptName(test.scripting_name) : shortURL(test.url, true)}
                           if test.replay
@@ -163,7 +166,8 @@ block content
                           a(role='button' data-add='slug:' + test.slug title='Add slug to search') #{test.slug}
                     - var runMs = (test.run_date && test.finished_date) ? (new Date(test.finished_date) - new Date(test.run_date)) : null;
                     - var runLabel = (runMs != null && runMs >= 0) ? (runMs < 1000 ? runMs + 'ms' : runMs < 60000 ? (runMs/1000).toFixed(1) + 's' : Math.floor(runMs/60000) + 'm ' + Math.round((runMs%60000)/1000) + 's') : null;
-                    td.run-date(title=runLabel ? 'Run time: ' + runLabel : undefined) #{dayjs(test.run_date?test.run_date:test.added_date).format(nconf.get('dateformat'))}
+                    td.run-date(title=runLabel ? 'Run time: ' + runLabel : undefined)
+                      time(datetime=new Date(test.run_date || test.added_date).toISOString()) #{dayjs(test.run_date?test.run_date:test.added_date).format(nconf.get('dateformat'))}
                     td.col-optional
                       a(role='button' data-add='location:' + test.location title='Add location to search') #{test.location}
                     td.col-optional
