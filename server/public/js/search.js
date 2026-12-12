@@ -98,6 +98,49 @@ function closeRerunModal() {
 // at stale DOM nodes after the swap.
 var SELECT_FIRST = document.currentScript.dataset.selectFirst;
 var SELECT_ONE_MORE = document.currentScript.dataset.selectOneMore;
+var DATE_FORMAT = document.currentScript.dataset.dateFormat;
+
+// Show the dates in the time zone of the browser. The server formats
+// them in its own time zone (often UTC). Only the plain dayjs tokens
+// are supported: with other tokens, keep the server text.
+function formatLocalDate(iso) {
+  if (!DATE_FORMAT || /[A-Za-z]/.test(DATE_FORMAT.replace(/YYYY|MM|DD|HH|mm|ss/g, ''))) {
+    return undefined;
+  }
+  var date = new Date(iso);
+  if (isNaN(date.getTime())) return undefined;
+  function pad(value) { return String(value).padStart(2, '0'); }
+  var parts = {
+    YYYY: String(date.getFullYear()),
+    MM: pad(date.getMonth() + 1),
+    DD: pad(date.getDate()),
+    HH: pad(date.getHours()),
+    mm: pad(date.getMinutes()),
+    ss: pad(date.getSeconds())
+  };
+  return DATE_FORMAT.replace(/YYYY|MM|DD|HH|mm|ss/g, function (token) { return parts[token]; });
+}
+
+function localizeDates(root) {
+  var converted = false;
+  root.querySelectorAll('time[datetime]').forEach(function (el) {
+    var text = formatLocalDate(el.getAttribute('datetime'));
+    if (text) { el.textContent = text; converted = true; }
+  });
+  root.querySelectorAll('a[data-added]').forEach(function (el) {
+    ['added', 'run'].forEach(function (name) {
+      var iso = el.getAttribute('data-' + name);
+      var serverText = el.getAttribute('data-' + name + '-text');
+      var text = iso && formatLocalDate(iso);
+      if (text && serverText) { el.title = el.title.replace(serverText, text); }
+    });
+  });
+  var heading = root.querySelector('.run-date-heading');
+  if (heading && converted) {
+    var zone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+    if (zone) heading.title = 'In your time zone: ' + zone;
+  }
+}
 
 function initCompare() {
   var form = document.getElementById('search-form-compare');
@@ -199,6 +242,7 @@ function initSearchAutoRefresh() {
       var fresh = doc.getElementById('search-results-region');
       if (fresh) {
         region.innerHTML = fresh.innerHTML;
+        localizeDates(region);
         // The compare-button gating closes over the checkboxes that
         // existed at init time; after a DOM swap those are gone, so
         // re-bind against the new ones.
@@ -278,6 +322,7 @@ document.addEventListener('DOMContentLoaded', function () {
     }
   });
 
+  localizeDates(document);
   initCompare();
   initSearchAutoRefresh();
 });
