@@ -2,6 +2,14 @@
 
 This changelog combines the server and testrunner changes. The changelog do [semantic versioning](https://semver.org).
 
+## 7.14.0 - 2026-12-12
+
+### Added
+* The search page shows the run and added dates in the time zone of your browser. Before, the dates were in the time zone of the server, often UTC in Docker, so you had to convert every time, and a test that ran just after midnight showed the day before. The date format from the configuration is kept. Without JavaScript, or with a date format that uses more than the plain date and time tokens, you see the server time as before. The `date:`, `before:` and `after:` filters still use the day of the database [#376](https://github.com/sitespeedio/onlinetest/pull/376).
+
+### Fixed
+* The replay tag in the search results had a blue border and was the loudest thing in the row. It now has the same pill shape as the test status [#377](https://github.com/sitespeedio/onlinetest/pull/377).
+
 ## 7.13.0 - 2026-12-11
 
 ### Added
