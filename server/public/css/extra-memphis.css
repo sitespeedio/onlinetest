@@ -688,6 +688,36 @@ td span.has-text-success::before {
   border-radius: 50%;
   background: var(--green);
 }
+/* A running test: sun yellow, and the dot pulses so you can see that it
+   runs */
+td a.status-running {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 10px;
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  background: var(--pastel-sun);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-weight: 700;
+  text-transform: lowercase;
+  box-shadow: 2px 2px 0 var(--ink);
+  text-decoration: none;
+}
+td a.status-running::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border: 1px solid var(--ink);
+  border-radius: 50%;
+  background: var(--sun);
+  animation: running-pulse 1.6s ease-out infinite;
+}
+@keyframes running-pulse {
+  0% { box-shadow: 0 0 0 0 var(--sun); }
+  100% { box-shadow: 0 0 0 6px transparent; }
+}
 td span.has-text-danger {
   display: inline-flex;
   align-items: center;

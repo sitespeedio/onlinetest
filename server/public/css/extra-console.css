@@ -816,6 +816,13 @@ td a.has-text-success { display: inline-flex; align-items: center; gap: 5px; pad
 td a.has-text-success::before { content:""; width: 7px; height: 7px; border-radius: 50%; background: var(--success); }
 td span.has-text-danger { display: inline-flex; align-items: center; gap: 5px; padding: 2px 8px; border-radius: 999px; background: var(--danger-soft); color: var(--danger); font-family: var(--font-mono); font-size: 11.5px; font-weight: 500; }
 td span.has-text-danger::before { content:""; width: 7px; height: 7px; border-radius: 50%; background: var(--danger); }
+/* A running test: yellow, and the dot pulses so you can see that it runs */
+td a.status-running { display: inline-flex; align-items: center; gap: 5px; padding: 2px 8px; border-radius: 999px; background: var(--warning-soft); color: var(--warning); font-family: var(--font-mono); font-size: 11.5px; font-weight: 500; }
+td a.status-running::before { content:""; width: 7px; height: 7px; border-radius: 50%; background: var(--warning); animation: running-pulse 1.6s ease-out infinite; }
+@keyframes running-pulse {
+  0% { box-shadow: 0 0 0 0 var(--warning); }
+  100% { box-shadow: 0 0 0 6px transparent; }
+}
 
 /* --- Icon (small image buttons) ----------------------------------------- */
 .icon {
@@ -1678,7 +1685,7 @@ p.has-background-white.has-text-black { color: var(--text-muted); }
     color: HighlightText;
     border-color: Highlight;
   }
-  .badge, td a.has-text-success, td span.has-text-danger, .replay-tag {
+  .badge, td a.has-text-success, td span.has-text-danger, td a.status-running, .replay-tag {
     border: 1px solid CanvasText !important;
     background: Canvas !important;
     color: CanvasText !important;
