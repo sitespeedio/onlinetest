@@ -247,10 +247,12 @@ async function handleScriptingFile(job, workingDirectory) {
   const scriptExtension = job.data.scripting.includes('module.exports')
     ? '.cjs'
     : '.mjs';
-  const filename = join(
-    workingDirectory,
-    path.basename(job.data.scriptingName || job.id) + scriptExtension
-  );
+  // The API sends the file name of the script, for example login.js. Remove
+  // its extension, because the content sets the module type.
+  const name =
+    path.basename(job.data.scriptingName || job.id).replace(/\.[cm]?js$/, '') ||
+    job.id;
+  const filename = join(workingDirectory, name + scriptExtension);
   await writeFile(filename, job.data.scripting);
   return filename;
 }

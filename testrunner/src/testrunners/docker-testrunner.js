@@ -171,8 +171,12 @@ async function handleScriptingFile(job, workingDirectory) {
   // `scriptingName + ext` is always truthy (even "undefined.mjs") so the
   // `|| job.id + ext` branch never fired — scripted runs without a name
   // were written as `undefined.mjs`. Resolve the basename first.
-  const basename =
-    path.basename(job.data.scriptingName || job.id) + scriptExtension;
+  // The API sends the file name of the script, for example login.js. Remove
+  // its extension, because the content sets the module type.
+  const name =
+    path.basename(job.data.scriptingName || job.id).replace(/\.[cm]?js$/, '') ||
+    job.id;
+  const basename = name + scriptExtension;
   const filename = join(workingDirectory, basename);
 
   await writeFile(filename, job.data.scripting);
