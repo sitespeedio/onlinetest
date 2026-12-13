@@ -2,13 +2,14 @@
 
 This changelog combines the server and testrunner changes. The changelog do [semantic versioning](https://semver.org).
 
-## 7.14.0 - 2026-12-12
+## 7.14.0 - 2026-12-13
 
 ### Added
 * The search page shows the run and added dates in the time zone of your browser. Before, the dates were in the time zone of the server, often UTC in Docker, so you had to convert every time, and a test that ran just after midnight showed the day before. The date format from the configuration is kept. Without JavaScript, or with a date format that uses more than the plain date and time tokens, you see the server time as before. The `date:`, `before:` and `after:` filters still use the day of the database [#376](https://github.com/sitespeedio/onlinetest/pull/376).
 
 ### Fixed
 * The replay tag in the search results had a blue border and was the loudest thing in the row. It now has the same pill shape as the test status [#377](https://github.com/sitespeedio/onlinetest/pull/377).
+* A script test sent through the sitespeed.io API ran with a double file extension, for example `loginWikipedia.js.mjs`, and that name showed up in the result. The API sends the file name of the script and the testrunner added `.mjs` or `.cjs` to it. The testrunner now removes an existing `.js`, `.mjs` or `.cjs` first, and the content of the script still decides if it runs as an ES module or CommonJS. The same happened when a name typed in the web GUI ended with `.js`. Update the testrunner [#378](https://github.com/sitespeedio/onlinetest/pull/378).
 
 ## 7.13.0 - 2026-12-11
 
