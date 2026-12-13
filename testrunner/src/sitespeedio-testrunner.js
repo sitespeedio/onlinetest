@@ -134,16 +134,29 @@ export class SitespeedioTestRunner {
   }
 
   async stop() {
-    if (heartbeatTimer) {
-      clearInterval(heartbeatTimer);
-      heartbeatTimer = undefined;
-    }
     try {
       const serverConfig = nconf.get('location');
 
       const hostname = os.hostname();
       if (serverConfig.hostname === undefined) {
         serverConfig.hostname = hostname;
+      }
+
+      // Finish the running test before we stop: close() stops taking new
+      // tests and waits for the running ones. Without this an update killed
+      // the test, and it ran again from the start on the next testrunner.
+      // Keep the heartbeat and do not send stop until then, or the server
+      // removes this testrunner while it still works.
+      for (let queue of queues) {
+        logger.info(
+          'Closing down queue:' + queue.name + ' (waits for a running test)'
+        );
+        await queue.close();
+      }
+
+      if (heartbeatTimer) {
+        clearInterval(heartbeatTimer);
+        heartbeatTimer = undefined;
       }
 
       const testRunnerQueue = await queueHandler.getQueue('testrunners');
@@ -157,11 +170,6 @@ export class SitespeedioTestRunner {
         });
       } else {
         logger.info('No connnection to Redis');
-      }
-
-      for (let queue of queues) {
-        logger.info('Closing down queue:' + queue.name);
-        await queue.close();
       }
 
       logger.info('Stopping Redis connection');

@@ -32,7 +32,17 @@ try {
 
 const testRunner = new SitespeedioTestRunner();
 
+let stopping = false;
 async function cleanUpAgent(type) {
+  // A second signal, for example Ctrl+C again, stops at once and does not
+  // wait for the running test
+  if (stopping) {
+    if (type !== 'exit') {
+      process.exit(1);
+    }
+    return;
+  }
+  stopping = true;
   testRunner.stop(type);
 }
 
