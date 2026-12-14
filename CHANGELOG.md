@@ -2,6 +2,14 @@
 
 This changelog combines the server and testrunner changes. The changelog do [semantic versioning](https://semver.org).
 
+## 7.15.0 - 2026-12-14
+
+### Added
+* A running test on the search page is a yellow status with a dot that pulses, so you can see at a glance that it runs. Before, it was a plain "active" link, while completed and failed tests have colored pills. The dot does not pulse for users who ask for reduced motion [#380](https://github.com/sitespeedio/onlinetest/pull/380).
+
+### Fixed
+* An update or a restart of the testrunner killed the test that was running. Docker waits only 10 seconds after a stop and a test takes minutes, so the test ran again from the start on the next testrunner: it ran twice, and a monitoring test could send its metrics twice. The testrunner now stops taking new tests, finishes the running test and then exits, and keeps its heartbeat until then so the server does not remove it while it works. Docker waits up to 65 minutes, longer than the default test time limit; set `TESTRUNNER_STOP_GRACE_PERIOD` in `.env` if you have a longer `TEST_TIMEOUT`. A second Ctrl+C or signal still stops at once. This makes it safe to update a testrunner while it runs a test. Update the testrunner [#379](https://github.com/sitespeedio/onlinetest/pull/379).
+
 ## 7.14.0 - 2026-12-13
 
 ### Added
