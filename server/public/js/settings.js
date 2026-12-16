@@ -92,10 +92,14 @@
     });
   }
 
-  // Show the supporter of the chosen location, if it has one
+  // Show the supporter of the chosen location, if it has one, and the
+  // sites that it can test
   function showSupporter() {
     document.querySelectorAll('[data-supporter-location]').forEach(function (el) {
       el.hidden = el.dataset.supporterLocation !== locationEl.value;
+    });
+    document.querySelectorAll('[data-domains-location]').forEach(function (el) {
+      el.hidden = el.dataset.domainsLocation !== locationEl.value;
     });
   }
 

@@ -8,7 +8,10 @@ import { getGuiTestRunners } from '../../testrunners.js';
 import { addTest, reRunTest } from '../../util/add-test.js';
 import { updateLabel } from '../../database/index.js';
 import { getText } from '../../util/text.js';
-import { getLocationSettings } from '../../util/locations.js';
+import {
+  getAllowedDomainList,
+  getLocationSettings
+} from '../../util/locations.js';
 
 import { validateURL } from '../../middleware/validateurl.js';
 import { validateScripting } from '../../middleware/validatescripting.js';
@@ -38,6 +41,7 @@ index.get('/', async function (request, response) {
       description: getText('index.pagedescription'),
       serverConfig: testRunners,
       getLocationSettings,
+      getAllowedDomainList,
       testDomains: testDomain,
       nconf,
       getText,

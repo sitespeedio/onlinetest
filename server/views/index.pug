@@ -23,6 +23,22 @@ block content
           div(data-supporter-location=setup.name hidden=index !== 0)
             +supporterBanner(supporter)
 
+      //- The sites that each location can test, when validTestDomains is a
+      //- list of domains. A regular expression cannot be shown as a list.
+      - const domainRequestUrl = nconf.get('html:domainRequestUrl')
+      each setup, index in serverConfig
+        - const domains = getAllowedDomainList(setup.name)
+        if domains
+          details.allowed-domains(data-domains-location=setup.name hidden=index !== 0)
+            summary #{getText('index.domains.summary')}
+            p #{getText('index.domains.list')}
+            ul
+              each domain in domains
+                li= domain
+            if domainRequestUrl
+              p
+                a(href=String(domainRequestUrl).split('{domain}').join('') rel='noopener') #{getText('index.domains.request')}
+
       if serverConfig.length > 0
         script(src='/js/index-tabs.js?v=' + assetVersion)
 
