@@ -60,18 +60,24 @@ index.post(
   validateURL,
   (request, response, next) => {
     if (request.inputValidationError) {
+      // A link where the user can ask to test the domain, when the server
+      // has one. {domain} in it becomes the domain.
+      const domainRequestUrl =
+        request.domainNotAllowed && nconf.get('html:domainRequestUrl')
+          ? String(nconf.get('html:domainRequestUrl'))
+              .split('{domain}')
+              .join(encodeURIComponent(request.notAllowedDomain))
+          : undefined;
       return response.render('error', {
         message: request.inputValidationError,
         showIntro: request.domainNotAllowed,
+        domainRequestUrl,
+        notAllowedDomain: request.notAllowedDomain,
         nconf,
         getText
       });
     }
-    if (request.body.id) {
-      return next('route');
-    }
-
-    return next();
+    return request.body.id ? next('route') : next();
   },
   validateParameters,
   validateScripting,

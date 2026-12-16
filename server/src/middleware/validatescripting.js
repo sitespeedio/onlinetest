@@ -5,13 +5,13 @@ const { isURL } = validator;
 const logger = getLogger('sitespeedio.server');
 
 import { getText } from '../util/text.js';
-import { getValidTestDomains } from '../util/locations.js';
+import { getValidTestDomains, isAllowedDomain } from '../util/locations.js';
 
 export const validateScripting = (request, response, next) => {
   const testDomain = getValidTestDomains(request.body.location);
-  let validRegEx;
   try {
-    validRegEx = new RegExp(testDomain);
+    // Throws early for a regular expression that is not valid
+    isAllowedDomain('example.invalid', testDomain);
   } catch (error) {
     logger.error('Could not use regular expression', error);
     request.inputValidationError = getText(
@@ -33,7 +33,7 @@ export const validateScripting = (request, response, next) => {
       for (let url of urls) {
         if (isURL(url)) {
           const urlObject = new URL(url);
-          if (validRegEx.test(urlObject.hostname) === false) {
+          if (!isAllowedDomain(urlObject.hostname, testDomain)) {
             logger.error(
               'Non valid domain %s matching regex for url %s',
               urlObject.hostname,
