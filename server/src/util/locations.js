@@ -47,6 +47,19 @@ export function isAllowedDomain(hostname, validTestDomains) {
     : new RegExp(validTestDomains).test(hostname);
 }
 
+/**
+ * The domains that a location can test, when validTestDomains is a list,
+ * so the start page can show them. A regular expression cannot be shown
+ * as a list, so then undefined.
+ */
+export function getAllowedDomainList(location) {
+  const validTestDomains = getValidTestDomains(location);
+  return typeof validTestDomains === 'string' &&
+    DOMAIN_LIST.test(validTestDomains)
+    ? validTestDomains.split(',').map(domain => domain.trim())
+    : undefined;
+}
+
 export function getValidTestDomains(location) {
   return (
     getLocationSettings(location).validTestDomains ??

@@ -1412,6 +1412,26 @@ kbd {
   line-height: 1.5;
 }
 
+/* The sites that the chosen location can test, under the intro */
+.allowed-domains {
+  max-width: 640px;
+  margin: -8px auto 20px;
+  text-align: center;
+  color: var(--ink);
+}
+.allowed-domains summary {
+  cursor: pointer;
+  text-decoration: underline wavy var(--grape);
+  text-underline-offset: 4px;
+}
+.allowed-domains ul { list-style: none; margin: 8px 0; padding: 0; }
+.allowed-domains li { display: inline-block; margin: 2px 8px; font-weight: 700; }
+.allowed-domains a {
+  color: var(--ink);
+  text-decoration: underline wavy var(--grape);
+  text-underline-offset: 4px;
+}
+
 /* Small caption below an input row */
 .help-line {
   margin: -4px 0 14px;
