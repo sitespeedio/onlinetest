@@ -30,7 +30,9 @@ api:
   # The status endpoint stays open because the GUI's running page polls it.
   protectReads: false
 
-# Regular expression that needs to match the domain that you test. If there's a miss match, no tests will run.
+# The domains that the web GUI can test. A list of domains ("example.com,
+# mysite.org") allows each domain and its subdomains. Anything else is a
+# regular expression that the host name must match. If there's a miss match, no tests will run.
 validTestDomains: "^(?:[\\w-]+\\.)*wikipedia\\.org$"
 
 # Settings for one location, by the name of the location. A location without
@@ -157,6 +159,11 @@ html:
   # The image that chat and social media show in a link preview. Use an
   # absolute URL, because the server does not know its public address.
   ogImage:
+  # A page where users can ask you to add a domain that validTestDomains
+  # does not allow. The error page links to it. {domain} in the URL becomes
+  # the domain, for example
+  # https://github.com/you/repo/issues/new?template=add-domain.yml&title=Add+{domain}
+  domainRequestUrl:
 
 # How to format dates
 dateformat: "YYYY-MM-DD HH:mm:ss"

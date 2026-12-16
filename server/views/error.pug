@@ -19,5 +19,8 @@ block content
       if showIntro && nconf.get('html:intro')
         //- The intro tells what this server can test, and why.
         p.start-intro!= nconf.get('html:intro')
+      if domainRequestUrl
+        p.has-text-centered.mb-4
+          a(href=domainRequestUrl rel='noopener') #{getText('error.domainrequest', notAllowedDomain)}
       p.has-text-centered
         a.button.is-primary.is-medium(href='/') #{getText('index.button.backtostart')}

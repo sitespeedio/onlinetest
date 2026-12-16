@@ -5,7 +5,7 @@ import { getLogger } from '@sitespeed.io/log';
 const { isURL } = validator;
 
 import { getText } from '../util/text.js';
-import { getValidTestDomains } from '../util/locations.js';
+import { getValidTestDomains, isAllowedDomain } from '../util/locations.js';
 
 const logger = getLogger('sitespeedio.server');
 
@@ -41,8 +41,7 @@ function checkURL(request, next, checkDomain) {
 
     const urlObject = new URL(url);
     try {
-      const validRegEx = new RegExp(testDomain);
-      if (!validRegEx.test(urlObject.hostname)) {
+      if (!isAllowedDomain(urlObject.hostname, testDomain)) {
         logger.error(
           'Non valid domain %s matching regex for url %s',
           urlObject.hostname,
@@ -53,6 +52,7 @@ function checkURL(request, next, checkDomain) {
           urlObject.hostname
         );
         request.domainNotAllowed = true;
+        request.notAllowedDomain = urlObject.hostname;
 
         return next();
       }

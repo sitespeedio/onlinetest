@@ -1,0 +1,35 @@
+name: Test a site on online.sitespeed.io
+description: Ask us to let online.sitespeed.io test your site. Only for online.sitespeed.io, not for your own onlinetest server.
+title: "Add "
+labels: ["online.sitespeed.io"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        online.sitespeed.io only tests the sites that we have added. Tell us which site you want to test, and we add it if we can. Peter Hedenskog, who runs the server, decides which sites to add, and can say no to a site or remove it at any time, without giving a reason. Read [how online.sitespeed.io is set up](https://www.sitespeed.io/documentation/onlinetest/online-sitespeed-io/) first: everybody can see every test, and we keep the results for 7 days.
+
+        To test any site, as often as you want, [run your own server](https://www.sitespeed.io/documentation/onlinetest/).
+  - type: input
+    id: domain
+    attributes:
+      label: Domain
+      description: The domain to test. We also add its subdomains.
+      placeholder: example.com
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: What you want to test
+      description: Is it your own site, a client's site, or a site you want to compare with? What do you want to find out?
+    validations:
+      required: true
+  - type: checkboxes
+    id: rules
+    attributes:
+      label: The site
+      options:
+        - label: The site has no adult content, gambling, malware or other content that we would not want to show in public results.
+          required: true
+        - label: I know that everybody can see the results of the tests.
+          required: true

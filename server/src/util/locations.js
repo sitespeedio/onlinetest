@@ -26,6 +26,27 @@ export function getLocationSettings(location) {
   };
 }
 
+// A list of plain domains ("example.com, mysite.org") allows each domain
+// and its subdomains. As a regular expression, example.com also matched
+// example.com.evil.net and notexample.com. Any other value is a regular
+// expression.
+const DOMAIN_LIST =
+  /^\s*[\w-]+(?:\.[\w-]+)+(?:\s*,\s*[\w-]+(?:\.[\w-]+)+)*\s*$/;
+
+/**
+ * If validTestDomains allows the host name. Throws when validTestDomains
+ * is not a valid regular expression.
+ */
+export function isAllowedDomain(hostname, validTestDomains) {
+  const host = hostname.toLowerCase();
+  return DOMAIN_LIST.test(validTestDomains)
+    ? validTestDomains
+        .split(',')
+        .map(domain => domain.trim().toLowerCase())
+        .some(domain => host === domain || host.endsWith('.' + domain))
+    : new RegExp(validTestDomains).test(hostname);
+}
+
 export function getValidTestDomains(location) {
   return (
     getLocationSettings(location).validTestDomains ??
