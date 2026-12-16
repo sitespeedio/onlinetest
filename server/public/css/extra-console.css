@@ -209,24 +209,6 @@ input[type="checkbox"]:focus-visible, input[type="radio"]:focus-visible {
   height: 22px;
   width: auto;
 }
-.navbar-burger {
-  display: none;
-  width: 40px; height: 40px;
-  background: transparent;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
-  cursor: pointer;
-  align-items: center;
-  justify-content: center;
-  flex-direction: column;
-  gap: 4px;
-  margin-left: auto;
-}
-.navbar-burger span {
-  display: block;
-  width: 18px; height: 2px;
-  background: var(--text);
-}
 .navbar-menu {
   display: flex;
   align-items: center;
@@ -290,17 +272,7 @@ input[type="checkbox"]:focus-visible, input[type="radio"]:focus-visible {
 }
 
 @media (max-width: 920px) {
-  .navbar-burger { display: flex; }
   .status-strip { order: 99; flex-basis: 100%; padding: 6px 0; gap: 14px; flex-wrap: wrap; }
-  .navbar-menu {
-    flex: 1 1 100%;
-    flex-direction: column;
-    align-items: stretch;
-    display: none;
-    padding-top: 8px;
-  }
-  .navbar-menu.is-active { display: flex; }
-  .navbar-start { flex-direction: column; gap: 2px; }
   .navbar-menu .navbar-item:not(.navbar-brand .navbar-item) {
     padding: 10px 12px;
   }
