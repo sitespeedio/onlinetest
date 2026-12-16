@@ -2,6 +2,13 @@
 
 This changelog combines the server and testrunner changes. The changelog do [semantic versioning](https://semver.org).
 
+## 7.16.0 - 2026-12-16
+
+### Added
+* A server that only tests some domains can let users ask for more. Set `HTML_DOMAINREQUESTURL` in `.env` to a page where users can ask, for example a GitHub issue form, and the error page for a domain that the server cannot test links to it, with `{domain}` in the URL replaced by the domain. Before, the user only got "This server can't test example.com" and no way to ask for it [#381](https://github.com/sitespeedio/onlinetest/pull/381).
+* `VALID_TEST_DOMAINS` (and `validTestDomains` for a location) also takes a list of domains, for example `example.com,mysite.org`, that allows each domain and its subdomains. One regular expression is hard to read and easy to break when the list grows, and a domain used on its own as a regular expression also matched `example.com.evil.net` and `notexample.com`. A value with only domains is read as a list; anything else is still a regular expression, so your configuration works as before [#381](https://github.com/sitespeedio/onlinetest/pull/381).
+* The start page shows which sites you can test, in a fold under the intro, when the domains are a list. Before, users found out by getting an error after they had typed a URL. With several locations, it shows the sites of the chosen location, and the link to ask for another site when `HTML_DOMAINREQUESTURL` is set. A regular expression cannot be shown as a list, so with one the start page is as before [#382](https://github.com/sitespeedio/onlinetest/pull/382).
+
 ## 7.15.0 - 2026-12-14
 
 ### Added
