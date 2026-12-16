@@ -6,7 +6,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        online.sitespeed.io only tests the sites that we have added. Tell us which site you want to test, and we add it if we can. Read [how online.sitespeed.io is set up](https://www.sitespeed.io/documentation/onlinetest/online-sitespeed-io/) first: everybody can see every test, and we keep the results for 7 days.
+        online.sitespeed.io only tests the sites that we have added. Tell us which site you want to test, and we add it if we can. Peter Hedenskog, who runs the server, decides which sites to add, and can say no to a site or remove it at any time, without giving a reason. Read [how online.sitespeed.io is set up](https://www.sitespeed.io/documentation/onlinetest/online-sitespeed-io/) first: everybody can see every test, and we keep the results for 7 days.
 
         To test any site, as often as you want, [run your own server](https://www.sitespeed.io/documentation/onlinetest/).
   - type: input
