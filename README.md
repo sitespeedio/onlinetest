@@ -32,13 +32,13 @@ You can try onlinetest at [online.sitespeed.io](https://online.sitespeed.io). It
 
 The server has limits, because anyone can use it:
 
-* **You can only test pages on wikipedia.org and sitespeed.io.** A server that tests any URL can be used to send traffic to web sites that did not ask for it, and that traffic comes from our server.
+* **You can only test pages on the web sites that we have added.** The start page lists them under *Which sites can I test?*, and you can [ask us to add your site](https://github.com/sitespeedio/onlinetest/issues/new?template=add-domain.yml). A server that tests any URL can be used to send traffic to web sites that did not ask for it, and that traffic comes from our server.
 * **A test has at most 3 runs.** One testrunner runs one test at a time, so a long test makes everyone else wait.
 * **Scripting tests and command line options are turned off.** A script runs Node.js code on the testrunner, and command line options can make it open URLs that it is not allowed to test.
 * **The API needs an API key.**
 * **Results are kept for 7 days.**
 
-To test your own web site, set up your own server with the steps below. Then you decide which pages you can test and how long you keep the results. The server is paid for by the people and companies that support us on [Open Collective](https://opencollective.com/sitespeedio).
+To test any web site, as often as you want, set up your own server with the steps below. Then you decide which pages you can test and how long you keep the results. The server is paid for by the people and companies that support us on [Open Collective](https://opencollective.com/sitespeedio).
 
 ## Quick setup on your local machine (using Docker)
 
