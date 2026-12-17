@@ -222,23 +222,6 @@ body::after {
   height: auto;
   width: auto;
 }
-.navbar-burger {
-  display: none;
-  width: 44px; height: 44px;
-  background: var(--paper);
-  border: var(--border);
-  cursor: pointer;
-  align-items: center;
-  justify-content: center;
-  flex-direction: column;
-  gap: 4px;
-  box-shadow: var(--shadow);
-}
-.navbar-burger span {
-  display: block;
-  width: 22px; height: 3px;
-  background: var(--ink);
-}
 .navbar-menu {
   display: flex;
   align-items: center;
@@ -261,18 +244,6 @@ body::after {
   transform: translate(-1px,-1px);
   box-shadow: 4px 4px 0 var(--ink);
   background: var(--sun);
-}
-
-@media (max-width: 768px) {
-  .navbar-burger { display: flex; }
-  .navbar-menu {
-    flex: 0 0 100%;
-    flex-direction: column;
-    align-items: stretch;
-    display: none;
-  }
-  .navbar-menu.is-active { display: flex; }
-  .navbar-start { flex-direction: column; }
 }
 
 /* --- Footer ------------------------------------------------------------- */
