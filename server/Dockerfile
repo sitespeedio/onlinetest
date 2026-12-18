@@ -1,6 +1,6 @@
 # The release workflow of sitespeedio/docker-images opens a pull request
 # here when it publishes a new image
-FROM sitespeedio/node:ubuntu-24-04-nodejs-26.15.0-20261218
+FROM sitespeedio/node:ubuntu-24-04-nodejs-26.15.1-20261218
 
 WORKDIR /usr/src/app
 
