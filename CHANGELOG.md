@@ -2,6 +2,14 @@
 
 This changelog combines the server and testrunner changes. The changelog do [semantic versioning](https://semver.org).
 
+## 7.17.0 - 2026-12-18
+
+### Added
+* New connectivity `wifi` in the connectivity list, for tests and for replays: 240 Mbps down, 120 Mbps up and 1 ms RTT. There was no choice between `cable` (5 Mbps) and `native`, and `native` on a server in a data centre is much faster than the connection of any user. The testrunners need sitespeed.io 44.4.0 or later, which `./deploy/update.sh` gets: with an older version a test with `wifi` fails. If you pin `SITESPEED_IO_CONTAINER` to an older version, update it. If you set the connectivity list of a location yourself, add `wifi` to it to offer it. Update the server and the testrunners [#388](https://github.com/sitespeedio/onlinetest/pull/388).
+
+### Fixed
+* The menu links show on phones. On a phone, Home and Search were behind a hamburger button, so it took two taps to get to the search, and users had to guess what the button hides. Both links fit next to the logo, or on the line below it on a narrow phone [#383](https://github.com/sitespeedio/onlinetest/pull/383).
+
 ## 7.16.0 - 2026-12-16
 
 ### Added
