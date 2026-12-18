@@ -22,8 +22,11 @@ function parseProgress(logs) {
   const progress = { iteration: 0, iterations: 0, completed: 0, results: [], report: false, recording: false, recorded: false };
   for (const line of logs.join('\n').split('\n')) {
     let match;
-    // A replay first records the page in its own browsertime run
-    if (line.includes('Start WebPageReplay Record')) {
+    // A test that runs again after its testrunner stopped keeps the log of
+    // the first run, so start over when sitespeed.io starts.
+    if (line.includes('INFO: Versions OS:')) {
+      Object.assign(progress, { iteration: 0, iterations: 0, completed: 0, results: [], report: false });
+    } else if (line.includes('Start WebPageReplay Record')) {
       progress.recording = true;
     } else if (line.includes('Stopped WebPageReplay record')) {
       Object.assign(progress, { iteration: 0, iterations: 0, completed: 0, results: [], recording: false, recorded: true });
@@ -120,7 +123,7 @@ function addRecordingStep() {
   document.querySelector('.progress-steps li[data-step="testing"]').before(item);
 }
 
-function renderProgress(status, logs, testName, placeInQueue, elapsed, replay) {
+function renderProgress(status, logs, testName, placeInQueue, elapsed, replay, rerun) {
   if (replay) addRecordingStep();
   const progress = parseProgress(logs);
   let step = 'starting';
@@ -152,12 +155,19 @@ function renderProgress(status, logs, testName, placeInQueue, elapsed, replay) {
       : 'Testing';
   }
   renderSteps(step);
-  renderResults(progress.results);
+  if (status === 'waiting') {
+    // Results from a run that stopped are not the results of this test
+    document.getElementById('iteration-bars').replaceChildren();
+    document.getElementById('iteration-results').hidden = true;
+  } else {
+    renderResults(progress.results);
+  }
 
   const stageElement = document.getElementById('progress-stage');
   if (stageElement.textContent !== stage) stageElement.textContent = stage;
   document.getElementById('progress-detail').textContent = status === 'waiting'
-    ? (placeInQueue > 1 ? 'Number ' + placeInQueue + ' in the queue · ' : '') + formatElapsed(elapsed) + ' in the queue'
+    ? (placeInQueue > 1 ? 'Number ' + placeInQueue + ' in the queue · ' : '') +
+      (rerun ? 'The testrunner stopped during the test, so the test runs again' : formatElapsed(elapsed) + ' in the queue')
     : formatElapsed(elapsed) + ' elapsed';
 
   const bar = document.getElementById('progress-bar');
@@ -235,7 +245,7 @@ function worker() {
       });
       if (atBottom) messageElement.scrollTop = messageElement.scrollHeight;
     }
-    renderProgress(serverResponse.status, serverResponse.logs, testName, serverResponse.placeInQueue, serverResponse.elapsed, serverResponse.replay);
+    renderProgress(serverResponse.status, serverResponse.logs, testName, serverResponse.placeInQueue, serverResponse.elapsed, serverResponse.replay, serverResponse.rerun);
     if (serverResponse.status === 'waiting') {
       document.getElementById('title').textContent = "Waiting to run tests " + testName;
       document.getElementById('message').textContent = serverResponse.message;
