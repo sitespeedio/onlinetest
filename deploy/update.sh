@@ -334,6 +334,21 @@ if [ "$NO_START" -eq 1 ]; then
   exit 0
 fi
 
+# Compose names the project after the folder of the compose file, so the
+# production modes share one project. "up --remove-orphans" then removes the
+# containers of another mode: --mode testrunner on the server machine
+# removed the server, Redis and PostgreSQL.
+PROJECT="$(docker compose "${COMPOSE_FILES[@]}" config --no-interpolate | sed -n 's/^name: //p')"
+SERVICES="$(docker compose "${COMPOSE_FILES[@]}" config --no-interpolate --services)"
+OTHERS="$(docker ps -a --filter "label=com.docker.compose.project=$PROJECT" --format '{{.Label "com.docker.compose.service"}}' | sort -u | grep -vxF "$SERVICES" || true)"
+if [ -n "$OTHERS" ]; then
+  echo "Error: the containers of project $PROJECT also run ${OTHERS//$'\n'/, }, which --mode $MODE does not run." >&2
+  echo "   This update would remove them. Run update.sh in the folder and with the --mode that started them." >&2
+  echo "   If you change the mode of this machine on purpose, remove them first:" >&2
+  echo "     docker compose -p $PROJECT rm --stop --force ${OTHERS//$'\n'/ }" >&2
+  exit 1
+fi
+
 echo ">> Pulling images (mode=$MODE)…"
 docker compose "${COMPOSE_FILES[@]}" pull
 
@@ -372,6 +387,29 @@ if command -v timeout >/dev/null 2>&1; then
   # here, so swallow the non-zero exit. Plain `|| true` keeps `set -e` happy.
   timeout 10 docker compose "${COMPOSE_FILES[@]}" logs --tail 30 -f || true
 fi
+
+# The images follow the major version, so a pull before the release has
+# published its images gets the previous release, and nothing tells you.
+for service in sitespeed.io-server sitespeed.io-testrunner; do
+  grep -qxF "$service" <<< "$SERVICES" || continue
+  folder="${service#sitespeed.io-}"
+  key="SITESPEED_IO_$(tr '[:lower:]' '[:upper:]' <<< "$folder")_VERSION"
+  expected="$(grep -m1 "^$key=" .env | cut -d= -f2- | tr -d '"' || true)"
+  source=".env pins"
+  if ! [[ "$expected" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+    expected="$(sed -n 's/^  "version": "\(.*\)",$/\1/p' "$folder/package.json")"
+    source="this checkout is"
+  fi
+  running="$(docker compose "${COMPOSE_FILES[@]}" exec -T "$service" node -p "require('./package.json').version" 2>/dev/null || true)"
+  if [ -z "$running" ]; then
+    echo "Warning: could not read the version of $service. Check that it runs: docker compose ${COMPOSE_FILES[*]} ps" >&2
+  elif [ "$running" != "$expected" ]; then
+    echo "Warning: $service runs $running, but $source $expected." >&2
+    echo "   The images of a new release are published some minutes after the release. Run update.sh again later." >&2
+  else
+    echo ">> $service runs $running"
+  fi
+done
 
 if [ "$MODE" = "local" ]; then
   API_KEY="$(grep -m1 '^API_KEY=' .env | cut -d= -f2-)"
