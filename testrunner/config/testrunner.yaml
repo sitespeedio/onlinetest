@@ -12,7 +12,7 @@ location:
       # If you do not use Docker, you need to make sure you
       # install the browsers yourself
       browsers: ["chrome", "firefox", "edge"]
-      connectivity: ["native", "3g", "4g", "cable"]
+      connectivity: ["native", "3g", "4g", "cable", "wifi"]
       # If you choose to run sitespeed.io docker containers make sure
       # to run: sudo modprobe ifb numifbs=1
       # on the host so that setting connectivity will work
@@ -28,7 +28,7 @@ location:
     - name: "Emulated Mobile"
       type: "emulatedMobile"
       browsers: ["chrome"]
-      connectivity: ["native", "3g", "4g", "cable"]
+      connectivity: ["native", "3g", "4g", "cable", "wifi"]
       useDocker: false
 
     # Here's an example of setting up a Android phone

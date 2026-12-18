@@ -21,7 +21,7 @@ This file has two parts: how to deploy onlinetest for a user, and how to change 
 - **Limit what the web GUI can test.** `.env.example` has `VALID_TEST_DOMAINS=.*`, which allows every site. On a server that other people can open, set it to a list of domains (`example.com,mysite.org`, which also allows the subdomains) or a regular expression for the host name. The API is not checked against it, so keep the API key secret.
 - **Block Redis (6379) and SeaweedFS (9000) for everyone except the testrunners.** Anyone who can use Redis can add tests that skip the checks in the server. Never publish the other SeaweedFS ports (9333, 8080, 8888): they have no authentication. When all testrunners run on the server machine, use `REDIS_PUBLISH=127.0.0.1:6379`. Docker ports skip `ufw`, so a firewall rule must go in the `DOCKER-USER` chain.
 - **Block `/metrics` in the reverse proxy** on a public server. Caddy in the one-server setup does it already.
-- **Load the `ifb` kernel module on Linux testrunners** (`sudo modprobe ifb numifbs=1`, and `/etc/modules-load.d/` for each boot). Without it, the tests run without the 3g, 4g or cable connectivity that the user chose. Docker on macOS cannot throttle, so `--mode local` sets `LOCATION_CONNECTIVITY=native` there.
+- **Load the `ifb` kernel module on Linux testrunners** (`sudo modprobe ifb numifbs=1`, and `/etc/modules-load.d/` for each boot). Without it, the tests run without the 3g, 4g, cable or wifi connectivity that the user chose. Docker on macOS cannot throttle, so `--mode local` sets `LOCATION_CONNECTIVITY=native` there.
 
 ### Where the settings go
 

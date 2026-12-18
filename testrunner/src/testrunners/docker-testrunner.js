@@ -187,6 +187,7 @@ async function handleScriptingFile(job, workingDirectory) {
 // sitespeed.io container can also limit the download on localhost.
 const REPLAY_PROFILES = {
   native: { rtt: 0 },
+  wifi: { rtt: 1, down: 240_000 },
   cable: { rtt: 14, down: 5000 },
   '4g': { rtt: 85, down: 9000 },
   '3g': { rtt: 150, down: 1600 }
