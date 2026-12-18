@@ -134,6 +134,8 @@ export class SitespeedioTestRunner {
   }
 
   async stop() {
+    // A queue that still waits for Redis must not keep the testrunner alive
+    queueHandler.stopping = true;
     try {
       const serverConfig = nconf.get('location');
 
