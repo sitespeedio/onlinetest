@@ -1,0 +1,36 @@
+name: Recover after a restart
+on:
+  push:
+    branches:
+    - main
+  pull_request:
+    branches:
+    - main
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+    - name: Harden Runner
+      uses: step-security/harden-runner@9af89fc71515a100421586dfdb3dc9c984fbf411 # v2.19.4
+      with:
+        egress-policy: audit
+    - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6
+    - name: Build server
+      run: docker build --load --tag sitespeedio/server:local-action -f ./server/Dockerfile server
+    - name: Build testrunner
+      run: docker build --load --tag sitespeedio/testrunner:local-action -f ./testrunner/Dockerfile testrunner
+    - name: Prepare env
+      run: cp .env.example .env
+    - name: Start production stack
+      env:
+        SITESPEED_IO_SERVER_VERSION: "local-action"
+        SITESPEED_IO_TESTRUNNER_VERSION: "local-action"
+        DOMAIN: ":80"
+      run: docker compose --env-file .env -f deploy/docker-compose.production.yml up -d
+    - name: Restart each part and run a test after each restart
+      env:
+        SITESPEED_IO_SERVER_VERSION: "local-action"
+        SITESPEED_IO_TESTRUNNER_VERSION: "local-action"
+        DOMAIN: ":80"
+        COMPOSE_ARGS: "--env-file .env -f deploy/docker-compose.production.yml"
+      run: test/scripts/recovery.sh
