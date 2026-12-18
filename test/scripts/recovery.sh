@@ -89,6 +89,15 @@ sleep 45
 compose start sitespeed.io-server
 check || fail "no test after the server was down"
 
+scenario "The server starts while Redis and PostgreSQL are down"
+compose stop redis postgresql
+compose restart sitespeed.io-server
+sleep 40
+[ "$(docker inspect -f '{{.State.Status}}' "$(compose ps -aq sitespeed.io-server)")" != exited ] ||
+  fail "the server stopped while Redis and PostgreSQL were down"
+compose start redis postgresql
+check || fail "no test after the server started without Redis and PostgreSQL"
+
 scenario "Redis restarts"
 compose restart redis
 check || fail "no test after a restart of Redis"
