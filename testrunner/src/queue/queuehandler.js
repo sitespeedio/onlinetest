@@ -13,6 +13,7 @@ class QueueHandler {
 
   constructor() {
     this.queues = {};
+    this.stopping = false;
   }
 
   async start(serverConfig) {
@@ -122,17 +123,19 @@ class QueueHandler {
       logger.error('lock-extension-failed in %s queue: %s', name, error);
     });
 
-    // give some time to connect
-    await delay(1000);
-
-    if (queue.client.status === 'ready') {
-      logger.info('Your queue %s is ready', name);
-    } else {
-      logger.error(
-        `Could not connect to the Redis like queue on ${host}:${port}`
-      );
-      throw new Error('The queue is not available');
+    // Redis can start after the testrunner, for example when the machine
+    // starts. Wait for it: Docker does not start a container again when it
+    // stopped less than 10 seconds after its start.
+    for (let seconds = 0; queue.client.status !== 'ready'; seconds++) {
+      if (this.stopping) {
+        throw new Error('The queue is not available');
+      }
+      if (seconds > 0 && seconds % 30 === 0) {
+        logger.info(`Waiting for the Redis like queue on ${host}:${port}`);
+      }
+      await delay(1000);
     }
+    logger.info('Your queue %s is ready', name);
     this.queues[name] = queue;
     return queue;
   }
