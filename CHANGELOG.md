@@ -2,6 +2,12 @@
 
 This changelog combines the server and testrunner changes. The changelog do [semantic versioning](https://semver.org).
 
+## 7.17.1 - 2026-12-18
+
+### Fixed
+* A testrunner that started while Redis was down gave up after one second and stayed down, because Docker does not start a container again when it stops that soon after its start. This happened after a reboot when the testrunner started before Redis, or when it started while the server machine was down or updated: the server then removed the testrunner, and the tests waited. The testrunner now waits until Redis is there, and still stops at once if you stop it while it waits. A new test restarts each part of the stack, and the whole machine, and checks that a test runs after each restart. Update the testrunner [#390](https://github.com/sitespeedio/onlinetest/pull/390) [#392](https://github.com/sitespeedio/onlinetest/pull/392).
+* `./deploy/update.sh` with the wrong `--mode`, for example `--mode testrunner` in the folder of the server, removed the containers of the other mode, like the server, Redis and PostgreSQL. It now stops before it changes anything and tells how to go on. After an update it also tells which version the server and the testrunner run, and warns when it is not the version of the checkout: the images of a new release are published some minutes after the release, and an update before that got the previous release without telling you [#391](https://github.com/sitespeedio/onlinetest/pull/391).
+
 ## 7.17.0 - 2026-12-18
 
 ### Added
