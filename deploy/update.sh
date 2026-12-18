@@ -308,10 +308,10 @@ for key in SITESPEED_IO_CONTAINER REDIS_DOCKER_VERSION POSTGRESQL_DOCKER_VERSION
   fi
 done
 
-# Throttling (3g, 4g, cable) needs the ifb kernel module on Linux. Without
+# Throttling (3g, 4g, cable, wifi) needs the ifb kernel module on Linux. Without
 # it, the tests run without the connectivity that the user chose.
 if [ "$MODE" != "server" ] && [ "$(uname -s)" = "Linux" ] && [ ! -d /sys/module/ifb ] && ! grep -qE '^LOCATION_CONNECTIVITY="?native"?$' .env; then
-  echo "Warning: the ifb kernel module is not loaded, so tests cannot use 3g, 4g or cable. Load it now and at every boot:" >&2
+  echo "Warning: the ifb kernel module is not loaded, so tests cannot use 3g, 4g, cable or wifi. Load it now and at every boot:" >&2
   echo "   sudo modprobe ifb numifbs=1" >&2
   echo "   echo ifb | sudo tee /etc/modules-load.d/ifb.conf" >&2
 fi

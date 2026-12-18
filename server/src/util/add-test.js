@@ -37,7 +37,7 @@ const logger = getLogger('sitespeedio.server');
 
 // The connectivity profiles that a replay can use, the same as in the
 // testrunner. native adds no latency.
-const REPLAY_PROFILES = new Set(['native', 'cable', '4g', '3g']);
+const REPLAY_PROFILES = new Set(['native', 'wifi', 'cable', '4g', '3g']);
 
 // A replay needs a testrunner that runs tests in Docker, or an Android phone
 function canReplay(location, testType) {
