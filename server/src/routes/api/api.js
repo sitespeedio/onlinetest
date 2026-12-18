@@ -224,6 +224,9 @@ api.get('/status/:testId', async function (request, response) {
     placeInQueue,
     // Time in the queue, or time since the test started
     elapsed: Date.now() - (job.processedOn || job.timestamp),
+    // A test waits after it started when its testrunner stopped during the
+    // test. Then the time since the first start is not the time in the queue.
+    rerun: status === 'waiting' && Boolean(job.processedOn),
     replay: Boolean(
       job.data.config?.webpagereplay ||
       job.data.extras?.includes('--webpagereplay')
