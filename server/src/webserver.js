@@ -12,7 +12,6 @@ import { nconf } from './config.js';
 import { getLogger } from '@sitespeed.io/log';
 const { urlencoded } = bodyParser;
 import responseTime from 'response-time';
-import { minify as _minify } from 'express-beautify';
 import fs from 'node:fs';
 
 import { index } from './routes/html/index.js';
@@ -59,14 +58,6 @@ function normalizeRoute(path) {
 function setupExpressServer() {
   const app = express();
 
-  const minify = _minify({
-    collapseWhitespace: true,
-    minifyCSS: true,
-    minifyJS: true,
-    removeAttributeQuotes: true,
-    removeComments: true
-  });
-
   app.use(compress());
   app.use(responseTime());
 
@@ -98,7 +89,6 @@ function setupExpressServer() {
     response.end(await register.metrics());
   });
 
-  app.use(minify);
   app.use(express.json());
 
   app.set('view engine', 'pug');
