@@ -38,7 +38,7 @@ jobs:
         npm install --prefix testrunner
         node testrunner/app.js --redis.host 127.0.0.1 > testrunner.log 2>&1 &
     - name: Install sitespeed.io globally
-      run: npm install sitespeed.io -g
+      run: npm install --ignore-scripts sitespeed.io -g
     - name: Show versions
       run: |
         docker --version
@@ -47,7 +47,7 @@ jobs:
       run: |
         git clone https://github.com/sitespeedio/sitespeed.io.git
         cd sitespeed.io
-        npm install
+        npm install --ignore-scripts
         bin/sitespeed.js https://www.wikipedia.org -n 1 --api.hostname 127.0.0.1  --api.location default --api.key CHANGE_ME_API_KEY --headless --api.json
     - name: Display Server log
       if: failure() || success()
