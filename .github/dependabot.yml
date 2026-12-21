@@ -1,0 +1,28 @@
+version: 2
+# Wait 7 days before a new version can be in a pull request. A compromised
+# release is usually found and removed in that time.
+# The base image of the Dockerfiles is updated by the release workflow of
+# sitespeedio/docker-images.
+updates:
+  - package-ecosystem: npm
+    directories:
+      - /server
+      - /testrunner
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    groups:
+      npm:
+        patterns:
+          - '*'
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    cooldown:
+      default-days: 7
+    groups:
+      actions:
+        patterns:
+          - '*'
