@@ -10,11 +10,8 @@ const delay = ms => new Promise(response => setTimeout(response, ms));
 
 class QueueHandler {
   redis;
-
-  constructor() {
-    this.queues = {};
-    this.stopping = false;
-  }
+  queues = {};
+  stopping = false;
 
   async start(serverConfig) {
     const port = nconf.get('redis:port') ?? 6379;

@@ -45,7 +45,10 @@ export default [
       'unicorn/no-break-in-nested-loop': 0,
       'unicorn/no-top-level-assignment-in-function': 0,
       'unicorn/prefer-await': 0,
-      'unicorn/require-array-sort-compare': 0
+      'unicorn/require-array-sort-compare': 0,
+      // A default parameter does not replace null, and the config and the job
+      // data can be null.
+      'unicorn/prefer-default-parameters': 0
     }
   }
 ];

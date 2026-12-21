@@ -49,12 +49,12 @@
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",
-    "eslint": "10.16.0",
-    "eslint-config-prettier": "10.1.9",
+    "eslint": "10.17.0",
+    "eslint-config-prettier": "10.2.0",
     "eslint-plugin-prettier": "5.5.7",
-    "eslint-plugin-unicorn": "80.0.0",
+    "eslint-plugin-unicorn": "81.0.2",
     "globals": "17.15.0",
-    "prettier": "3.10.2"
+    "prettier": "3.10.3"
   },
   "dependencies": {
     "@sitespeed.io/log": "2.0.0",
@@ -62,7 +62,7 @@
     "dotenv": "18.0.10",
     "execa": "10.2.1",
     "joi": "18.3.2",
-    "js-yaml": "5.5.0",
+    "js-yaml": "5.6.0",
     "lodash.get": "4.4.2",
     "nconf": "0.13.0"
   }
