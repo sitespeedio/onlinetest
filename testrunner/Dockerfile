@@ -3,7 +3,7 @@
 FROM sitespeedio/node:ubuntu-24-04-nodejs-26.15.1-20261218
 WORKDIR /usr/src/app
 
-COPY package.json package-lock.json ./
+COPY package.json package-lock.json .npmrc ./
 
 RUN npm ci --omit=dev
 
