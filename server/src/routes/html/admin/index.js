@@ -41,6 +41,10 @@ async function buildAdminView() {
     hostname: runner.hostname,
     location: runner.name,
     setup: runner.setup,
+    // An older testrunner does not send its versions
+    version: runner.versions?.testrunner,
+    sitespeedioImage: runner.versions?.sitespeedioImage,
+    sitespeedioImageCreated: runner.versions?.sitespeedioImageCreated,
     lastSeenAt: runner.lastSeenAt,
     secondsSinceSeen: runner.lastSeenAt
       ? Math.max(0, Math.round((now - runner.lastSeenAt) / 1000))
@@ -111,6 +115,11 @@ async function buildAdminView() {
   // 24 h failed count from here. The helper itself caches for 60s so
   // the admin auto-refresh doesn't beat on Postgres every 15s.
   const stats = await getStatistics();
+  for (const runner of testRunners) {
+    const activity = stats.byLocation?.[runner.location];
+    runner.lastCompleted = activity?.lastCompleted;
+    runner.unsignedTests = activity?.unsigned || 0;
+  }
 
   // Health banner aggregates everything an operator wants at a glance.
   // Pending/active are right-now Bull counts (truly ephemeral); failed

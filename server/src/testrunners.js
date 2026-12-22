@@ -198,6 +198,7 @@ export function setMachineMetrics(hostname, machine) {
 export function setVersionMetrics(hostname, versions) {
   const runner = testRunners[hostname];
   if (!runner || !versions) return;
+  runner.versions = versions;
   const infoLabels = {
     location: runner.name,
     hostname,

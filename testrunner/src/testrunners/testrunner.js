@@ -15,6 +15,12 @@ import get from 'lodash.get';
 
 import { queueHandler } from '../queue/queuehandler.js';
 import { getBaseFilePath, removeFlags, safeMerge } from '../utility.js';
+import {
+  addRunningTest,
+  removeRunningTest,
+  isCancelled,
+  CANCELLED_REASON
+} from '../cancel.js';
 const { join } = path;
 const __dirname = fileURLToPath(new URL('.', import.meta.url));
 
@@ -166,6 +172,7 @@ async function runTest(job, workingDirectory, configFileName, logger) {
       ...environment,
       timeout: getTestTimeout() * 60 * 1000
     });
+    addRunningTest(job.id, () => process.kill());
     process.stdout.on('data', chunk => {
       logger.debug(chunk.toString());
       job.log(chunk.toString());
@@ -181,8 +188,11 @@ async function runTest(job, workingDirectory, configFileName, logger) {
     logger.error(`Stdout: ${error.stdout}`);
     logger.error(`Stderr: ${error.stderr}`);
     exitCode = error.exitCode;
-    failedReason = buildFailedReason(error);
+    failedReason = isCancelled(job.id)
+      ? CANCELLED_REASON
+      : buildFailedReason(error);
   }
+  removeRunningTest(job.id);
   try {
     const result = await readFile(
       join(workingDirectory, `${job.queue.name}-${job.id}-result.json`)

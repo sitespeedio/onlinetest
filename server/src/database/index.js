@@ -363,7 +363,8 @@ function emptyStats() {
     last7d: emptyStatusTally(),
     last30d: emptyStatusTally(),
     hourly: buckets,
-    hourlyByLocation: {}
+    hourlyByLocation: {},
+    byLocation: {}
   };
 }
 
@@ -477,7 +478,8 @@ export async function getStatistics() {
       last24hResult,
       last7dResult,
       last30dResult,
-      hourlyResult
+      hourlyResult,
+      locationResult
     ] = await Promise.all([
       databaseHelper.query(
         `SELECT status, COUNT(*)::int AS count
@@ -522,6 +524,20 @@ export async function getStatistics() {
           ORDER BY hour`,
         undefined,
         'getStatistics'
+      ),
+      // The text comes from the signature check in the testrunner
+      // (testrunner/src/jobsignature.js)
+      databaseHelper.query(
+        `SELECT location,
+                MAX(finished_date) FILTER (WHERE status = 'completed') AS last_completed,
+                (COUNT(*) FILTER (WHERE status = 'failed'
+                   AND failed_reason LIKE '%has no valid signature%'
+                   AND finished_date >= NOW() - INTERVAL '24 hours'))::int AS unsigned
+           FROM sitespeed_io_test_runs
+          WHERE added_date >= NOW() - INTERVAL '30 days'
+          GROUP BY location`,
+        undefined,
+        'getStatistics'
       )
     ]);
     statsCache = {
@@ -530,7 +546,13 @@ export async function getStatistics() {
       last7d: tallyStatusRows(last7dResult.rows),
       last30d: tallyStatusRows(last30dResult.rows),
       hourly: buildHourlyBuckets(hourlyResult.rows),
-      hourlyByLocation: buildHourlyByLocation(hourlyResult.rows)
+      hourlyByLocation: buildHourlyByLocation(hourlyResult.rows),
+      byLocation: Object.fromEntries(
+        locationResult.rows.map(row => [
+          row.location,
+          { lastCompleted: row.last_completed, unsigned: row.unsigned }
+        ])
+      )
     };
     statsCachedAt = now;
     return statsCache;

@@ -13,6 +13,12 @@ import {
 
 import { queueHandler } from '../queue/queuehandler.js';
 import { removeFlags, safeMerge } from '../utility.js';
+import {
+  addRunningTest,
+  removeRunningTest,
+  isCancelled,
+  CANCELLED_REASON
+} from '../cancel.js';
 const { join } = path;
 
 const parseDockerExtraParameters = parameters => {
@@ -268,6 +274,9 @@ async function runDocker(
   // same container name, and the first container can still run. Docker then
   // does not start the test.
   await execa('docker', ['rm', '--force', containerName]).catch(() => {});
+  addRunningTest(job.id, () =>
+    execa('docker', ['kill', containerName]).catch(() => {})
+  );
   try {
     const process = execa('docker', parameters, {
       timeout: getTestTimeout() * 60 * 1000
@@ -291,8 +300,11 @@ async function runDocker(
       await execa('docker', ['kill', containerName]).catch(() => {});
     }
     exitCode = error.exitCode;
-    failedReason = buildFailedReason(error);
+    failedReason = isCancelled(job.id)
+      ? CANCELLED_REASON
+      : buildFailedReason(error);
   }
+  removeRunningTest(job.id);
 
   try {
     const result = await readFile(join(workingDirectory, resultFileName));
