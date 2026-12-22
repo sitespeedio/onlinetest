@@ -861,3 +861,17 @@ body[data-stage="initial"] .stats-chart-svg rect.bar-enter {
   [aria-label='Tests'] .row-head { display: none; }
   [aria-label='Tests'] .cell.action { justify-content: flex-start; }
 }
+
+/* Usage page */
+.usage-table .row { grid-template-columns: 1fr 80px 80px 110px; }
+.cell.usage-number {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  text-align: right;
+  color: var(--text-muted);
+}
+.cell.usage-number.is-failed { color: var(--danger); }
+
+@media (max-width: 700px) {
+  .usage-table .row { grid-template-columns: 1fr 48px 48px 72px; }
+}

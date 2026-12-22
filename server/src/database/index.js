@@ -329,6 +329,34 @@ export async function isDatabaseHealthy() {
   }
 }
 
+// The URLs and scripts with the most tests per location since the given
+// interval, for the usage page in admin.
+export async function getMostTested(interval, limit) {
+  try {
+    const result = await DatabaseHelper.getInstance().query(
+      `SELECT * FROM (
+         SELECT location, url, scripting_name,
+                COUNT(*)::int AS tests,
+                (COUNT(*) FILTER (WHERE status = 'failed'))::int AS failed,
+                MAX(added_date) AS last_added,
+                ROW_NUMBER() OVER (PARTITION BY location
+                  ORDER BY COUNT(*) DESC, MAX(added_date) DESC) AS rank
+           FROM sitespeed_io_test_runs
+          WHERE added_date >= NOW() - $1::interval
+          GROUP BY location, url, scripting_name
+       ) AS ranked
+       WHERE rank <= $2
+       ORDER BY location, rank`,
+      [interval, limit],
+      'getMostTested'
+    );
+    return result.rows;
+  } catch (error) {
+    logError('Could not get the most tested URLs', error);
+    return [];
+  }
+}
+
 // Admin-page statistics: status breakdowns over 24 h and 7 d plus
 // hourly buckets for the activity chart. Cached for STATS_CACHE_TTL_MS
 // so the 15-second admin auto-refresh doesn't punish Postgres — the
