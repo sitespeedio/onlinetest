@@ -40,7 +40,7 @@ html(lang='en')
                 span.test-status(class='is-' + test.status)= test.status
               span.cell.test-date(role='cell')= new Date(test.added_date).toISOString().slice(0, 16).replace('T', ' ')
               span.cell.action(role='cell')
-                if test.status === 'waiting'
+                if test.status === 'waiting' || test.status === 'active'
                   button.empty-btn(data-admin-post='/admin/tests/cancel' data-id=test.id data-back=back data-confirm='Cancel this test?') Cancel
                 if !test.from_api
                   button.admin-btn(data-admin-post='/admin/tests/rerun' data-id=test.id data-back=back data-confirm='Run this test again?') Run again
