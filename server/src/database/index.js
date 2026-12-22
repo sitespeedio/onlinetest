@@ -64,6 +64,11 @@ export async function saveTest(
   }
 }
 
+// Each query can get another connection from the pool, so two updates of
+// the same test can finish in the wrong order. A test that fails at once
+// then stays active. Write the updates of a test one after the other.
+const statusUpdates = new Map();
+
 /**
  * Update the status of the test. When the new status is terminal
  * (completed/failed) we also stamp finished_date so we can measure
@@ -71,7 +76,18 @@ export async function saveTest(
  * (Bull failedReason, caught error, etc.) so /admin can surface it
  * without having to round-trip through Bull's retained-failures list.
  */
-export async function updateStatus(id, status, reason) {
+export function updateStatus(id, status, reason) {
+  const update = (statusUpdates.get(id) ?? Promise.resolve()).then(() =>
+    writeStatus(id, status, reason)
+  );
+  statusUpdates.set(id, update);
+  update.finally(() => {
+    if (statusUpdates.get(id) === update) statusUpdates.delete(id);
+  });
+  return update;
+}
+
+async function writeStatus(id, status, reason) {
   logger.info('Update %s with %s', id, status);
   let update;
   let values;
