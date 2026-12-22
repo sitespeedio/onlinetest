@@ -1,16 +1,13 @@
 doctype html
 html(lang='en')
   head
-    meta(charset='utf-8')
-    meta(name='viewport' content='width=device-width, initial-scale=1')
     title Queues — onlinetest
-    link(rel='preload' as='font' type='font/woff2' href='/fonts/ibm-plex-sans-var.woff2' crossorigin)
-    link(rel='stylesheet' href='/css/admin.css' + (assetVersion ? '?v=' + assetVersion : ''))
-    script(src='/js/admin.js?v=' + assetVersion)
+    include head
   body(data-stage='initial')
     a.skip-link(href='#main') Skip to content
     header(role='banner')
       h1 Admin
+      include nav
     main#main(role='main')
       if health
         .health-bar(role='status' aria-label='Server status')

@@ -228,6 +228,19 @@ export async function getTest(id) {
 }
 
 /**
+ * Delete a test. The result files stay in the result storage until the
+ * retention removes them.
+ */
+export async function deleteTest(id) {
+  const query = 'DELETE FROM sitespeed_io_test_runs WHERE id = $1';
+  try {
+    await DatabaseHelper.getInstance().query(query, [id], 'deleteTest');
+  } catch (error) {
+    logError('Could not delete test by id', error);
+  }
+}
+
+/**
  * Get the browsertime result for a test id.
  */
 export async function getTestBrowsertime(id) {

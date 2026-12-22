@@ -1,23 +1,33 @@
 document.addEventListener('click', function (e) {
   var button = e.target.closest('[data-empty-queue]');
-  if (button) confirmAndSubmit(button.getAttribute('data-empty-queue'));
+  if (button) {
+    var queue = button.getAttribute('data-empty-queue');
+    if (confirm(`Are you sure you want to empty the queue: ${queue}?`)) {
+      post('/admin/', { queueName: queue });
+    }
+  }
+  var action = e.target.closest('[data-admin-post]');
+  if (action && confirm(action.getAttribute('data-confirm'))) {
+    post(action.getAttribute('data-admin-post'), {
+      id: action.getAttribute('data-id'),
+      back: action.getAttribute('data-back')
+    });
+  }
 });
 
-function confirmAndSubmit(queue) {
-  if (confirm(`Are you sure you want to empty the queue: ${queue}?`)) {
-    var form = document.createElement('form');
-    form.method = 'POST';
-    form.action = '/admin/';
-
+function post(url, fields) {
+  var form = document.createElement('form');
+  form.method = 'POST';
+  form.action = url;
+  for (var name in fields) {
     var input = document.createElement('input');
     input.type = 'hidden';
-    input.name = 'queueName';
-    input.value = queue;
+    input.name = name;
+    input.value = fields[name];
     form.appendChild(input);
-
-    document.body.appendChild(form);
-    form.submit();
   }
+  document.body.appendChild(form);
+  form.submit();
 }
 
 // Auto-refresh: poll the admin page and swap <main> innerHTML.
@@ -151,6 +161,8 @@ function confirmAndSubmit(queue) {
   }
 
   document.addEventListener('DOMContentLoaded', function () {
+    // Only the overview refreshes: it replaces <main> with the overview
+    if (!document.getElementById('refresh-indicator')) return;
     tickIndicator();
     setInterval(tickIndicator, 1000);
     setInterval(refresh, REFRESH_INTERVAL_MS);
@@ -162,6 +174,8 @@ function confirmAndSubmit(queue) {
   });
 
   document.addEventListener('visibilitychange', function () {
-    if (!document.hidden) refresh();
+    if (!document.hidden && document.getElementById('refresh-indicator')) {
+      refresh();
+    }
   });
 })();

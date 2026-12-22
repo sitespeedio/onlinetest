@@ -120,12 +120,24 @@ header h1::before {
   font-family: var(--font-mono);
   font-weight: 400;
 }
-header::after {
-  content: "queue control";
-  font-family: var(--font-mono);
-  font-size: 13px;
-  color: var(--text-muted);
+/* --- Tabs for the admin pages ---------------------------------------- */
+.admin-nav {
   margin-left: auto;
+  display: flex;
+  gap: 4px;
+}
+.admin-nav a {
+  font-size: 14px;
+  color: var(--text-muted);
+  text-decoration: none;
+  padding: 6px 12px;
+  border-radius: var(--radius-sm);
+}
+.admin-nav a:hover { background: var(--surface-2); color: var(--text); }
+.admin-nav a[aria-current='page'] {
+  background: var(--surface-3);
+  color: var(--text);
+  font-weight: 600;
 }
 
 main {
@@ -738,4 +750,98 @@ body[data-stage="initial"] .stats-chart-svg rect.bar-enter {
   body[data-stage="initial"] .stats-chart-svg rect.bar-enter {
     animation: none !important;
   }
+}
+
+/* --- Tests page ------------------------------------------------------ */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+.admin-search {
+  max-width: 980px;
+  margin: 0 auto 16px;
+  display: flex;
+  gap: 8px;
+}
+.admin-search input {
+  flex: 1;
+  font: inherit;
+  font-size: 15px;
+  padding: 8px 12px;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+}
+.admin-search button,
+.admin-btn {
+  font-family: var(--font-sans);
+  font-weight: 500;
+  font-size: 13.5px;
+  padding: 6px 12px;
+  border: 1px solid var(--border-strong);
+  background: var(--surface);
+  color: var(--text);
+  cursor: pointer;
+  border-radius: var(--radius-sm);
+  white-space: nowrap;
+}
+.admin-search button:hover,
+.admin-btn:hover { border-color: var(--primary); color: var(--primary); }
+.admin-message,
+.admin-count,
+.admin-pages {
+  max-width: 980px;
+  margin: 0 auto 12px;
+  font-size: 14px;
+  color: var(--text-muted);
+}
+.admin-message {
+  padding: 10px 14px;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+}
+.admin-pages {
+  margin-top: 12px;
+  display: flex;
+  gap: 16px;
+  justify-content: center;
+}
+.admin-pages a { color: var(--primary); }
+
+[aria-label='Tests'] .row {
+  grid-template-columns: 1fr 150px 90px 130px 210px;
+}
+.cell.test-target {
+  font-size: 13.5px;
+  word-break: break-all;
+}
+.cell.test-target a { color: var(--text); }
+.cell.test-target a:hover { color: var(--primary); }
+.cell.test-target .tag {
+  display: inline-block;
+  margin-left: 8px;
+  padding: 0 7px;
+  font-size: 11px;
+  border-radius: 999px;
+  border: 1px solid var(--border-strong);
+  color: var(--text-muted);
+}
+.cell.test-date { font-family: var(--font-mono); font-size: 12.5px; }
+[aria-label='Tests'] .cell.action { display: flex; gap: 6px; justify-content: flex-end; }
+.test-status { font-size: 13px; color: var(--text-muted); }
+.test-status.is-completed { color: var(--success); }
+.test-status.is-failed { color: var(--danger); }
+.test-status.is-active { color: var(--primary); }
+
+@media (max-width: 700px) {
+  [aria-label='Tests'] .row { grid-template-columns: 1fr; }
+  [aria-label='Tests'] .row-head { display: none; }
+  [aria-label='Tests'] .cell.action { justify-content: flex-start; }
 }
