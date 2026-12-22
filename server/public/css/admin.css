@@ -857,6 +857,9 @@ body[data-stage="initial"] .stats-chart-svg rect.bar-enter {
 .test-status.is-active { color: var(--primary); }
 
 @media (max-width: 700px) {
+  header { flex-wrap: wrap; }
+  .admin-nav { margin-left: 0; width: 100%; overflow-x: auto; }
+  .admin-nav a { padding: 6px 10px; }
   [aria-label='Tests'] .row { grid-template-columns: 1fr; }
   [aria-label='Tests'] .row-head { display: none; }
   [aria-label='Tests'] .cell.action { justify-content: flex-start; }
@@ -874,4 +877,28 @@ body[data-stage="initial"] .stats-chart-svg rect.bar-enter {
 
 @media (max-width: 700px) {
   .usage-table .row { grid-template-columns: 1fr 48px 48px 72px; }
+}
+
+/* Settings page */
+.settings-table .row { grid-template-columns: minmax(200px, 1fr) 2fr 150px; }
+.cell.setting-name code, .cell.setting-value code {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  color: var(--text);
+  word-break: break-all;
+}
+.setting-env {
+  display: block;
+  margin-top: 2px;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  color: var(--text-faint);
+}
+.setting-unset { font-size: 13px; color: var(--text-faint); }
+.cell.setting-source { font-size: 13px; color: var(--text-muted); }
+.settings-table .row.is-changed .setting-source { color: var(--primary); font-weight: 600; }
+
+@media (max-width: 700px) {
+  .settings-table .row { grid-template-columns: 1fr; }
+  .settings-table .row-head { display: none; }
 }
