@@ -333,7 +333,23 @@ footer p { margin: 0; }
    defaults to a four-column queue layout; this overrides it for the
    testrunners container without disturbing the queue table. */
 [aria-label='Connected testrunners'] .row {
-  grid-template-columns: 48px 1fr 1fr 2fr 110px;
+  grid-template-columns: 48px 1fr 0.8fr 2fr 90px 90px;
+}
+.runner-versions {
+  display: block;
+  margin-top: 4px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--text-faint);
+}
+.runner-versions .is-mismatch { color: var(--warning, #b06400); font-weight: 600; }
+.runner-alert {
+  display: block;
+  margin-top: 4px;
+  font-family: var(--font-sans);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--danger, #c0392b);
 }
 .cell.runner-host {
   font-family: var(--font-mono);

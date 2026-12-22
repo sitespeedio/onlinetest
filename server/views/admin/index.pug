@@ -98,7 +98,13 @@ html(lang='en')
             span.cell.runner-host(role='columnheader') Hostname
             span.cell.runner-loc(role='columnheader') Location
             span.cell.runner-setup(role='columnheader') Setup
+            span.cell.runner-seen(role='columnheader') Last test
             span.cell.runner-seen(role='columnheader') Last seen
+          -
+            var ageLabel = function (time) {
+              var s = Math.max(0, Math.round((Date.now() - new Date(time).getTime()) / 1000));
+              return s < 60 ? s + 's ago' : s < 3600 ? Math.round(s / 60) + 'm ago' : s < 172800 ? Math.round(s / 3600) + 'h ago' : Math.round(s / 86400) + 'd ago';
+            };
           each runner, runnerIndex in testRunners
             -
               var fresh = runner.secondsSinceSeen !== undefined && runner.secondsSinceSeen <= 60;
@@ -110,13 +116,26 @@ html(lang='en')
                   : Math.round(runner.secondsSinceSeen / 60) + 'm ago';
             .row(role='row')
               span.cell.idx(role='cell') #{runnerIndex+1}
-              code.cell.runner-host(role='cell') #{runner.hostname}
+              span.cell.runner-host(role='cell')
+                code #{runner.hostname}
+                if runner.unsignedTests > 0
+                  span.runner-alert(title='The tests failed because they had no valid signature. Give the server and this testrunner the same QUEUE_SECRET.') #{runner.unsignedTests} unsigned · 24 h
               span.cell.runner-loc(role='cell') #{runner.location}
               span.cell.runner-setup(role='cell')
                 each s, sIndex in (runner.setup || [])
                   if sIndex > 0
                     | ,
                   |  #{s.type}/#{(s.browsers || []).join('+') || (s.deviceId || '?')}
+                span.runner-versions
+                  if runner.version
+                    span(class=(runner.version !== health.serverVersion ? 'is-mismatch' : '') title=(runner.version !== health.serverVersion ? 'The server runs ' + health.serverVersion : undefined)) testrunner #{runner.version}
+                  else
+                    span testrunner version unknown
+                  if runner.sitespeedioImage
+                    |  · #{runner.sitespeedioImage}
+                    if runner.sitespeedioImageCreated
+                      |  (built #{ageLabel(runner.sitespeedioImageCreated * 1000)})
+              span.cell.runner-seen(role='cell') #{runner.lastCompleted ? ageLabel(runner.lastCompleted) : '—'}
               span.cell.runner-seen(role='cell' class=(fresh ? 'is-fresh' : (stale ? 'is-stale' : '')))
                 | #{seenLabel}
       if activeJobs && activeJobs.length > 0

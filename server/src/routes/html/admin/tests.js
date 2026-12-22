@@ -5,7 +5,7 @@ import { nconf } from '../../../config.js';
 import { getText } from '../../../util/text.js';
 import { getSearchPage } from '../../../util/search-page.js';
 import { reRunTest } from '../../../util/add-test.js';
-import { removeWaitingJob } from '../../../queuehandler.js';
+import { publish, removeWaitingJob } from '../../../queuehandler.js';
 import { deleteTest, getTest, updateStatus } from '../../../database/index.js';
 
 const logger = getLogger('sitespeedio.server');
@@ -14,7 +14,9 @@ export const tests = Router();
 
 const MESSAGES = {
   cancelled: 'The test is cancelled.',
-  notwaiting: 'The test does not wait to run, so it cannot be cancelled.',
+  finished: 'The test is finished, so it cannot be cancelled.',
+  stopping:
+    'The testrunner stops the test. An older testrunner does not, and the test runs to the end.',
   deleted:
     'The test is deleted. Its result files stay until the retention removes them.',
   running: 'The test runs. Delete it when it is finished.',
@@ -53,15 +55,19 @@ tests.get('/', async function (request, response) {
 tests.post('/cancel', async function (request, response) {
   const id = request.body.id;
   const test = await getTest(id);
-  if (
-    test?.status !== 'waiting' ||
-    (await removeWaitingJob(id)) === 'running'
-  ) {
-    return redirectBack(request, response, 'notwaiting');
+  if (test?.status !== 'waiting' && test?.status !== 'active') {
+    return redirectBack(request, response, 'finished');
   }
-  await updateStatus(id, 'failed', 'Cancelled by an admin');
-  logger.info('An admin cancelled test %s', id);
-  redirectBack(request, response, 'cancelled');
+  if (test.status === 'waiting' && (await removeWaitingJob(id)) !== 'running') {
+    await updateStatus(id, 'failed', 'Cancelled by an admin');
+    logger.info('An admin cancelled test %s', id);
+    return redirectBack(request, response, 'cancelled');
+  }
+  // The test runs, or it started after the check. The testrunner that runs
+  // it stops it and sends the result with the reason.
+  await publish('server', `cancel ${id}`);
+  logger.info('An admin asked to cancel running test %s', id);
+  redirectBack(request, response, 'stopping');
 });
 
 tests.post('/delete', async function (request, response) {

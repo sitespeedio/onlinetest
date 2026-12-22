@@ -3,6 +3,7 @@ import Redis from 'ioredis';
 
 import { nconf } from '../config.js';
 import { getLogger } from '@sitespeed.io/log';
+import { cancelTest } from '../cancel.js';
 
 const logger = getLogger('sitespeedio.testrunner');
 
@@ -63,6 +64,17 @@ class QueueHandler {
     // Lets tell the world (or the testsrunners queue) that we are live
     const testRunnersQueue = await this.getQueue('testrunners');
     testRunnersQueue.add({ type: 'start', serverConfig: serverConfig });
+
+    // An admin cancels a running test. Every testrunner gets the message.
+    this.redis.on('message', async (channel, message) => {
+      if (channel !== 'server' || !message.startsWith('cancel ')) {
+        return;
+      }
+      const id = message.slice('cancel '.length);
+      if (await cancelTest(id)) {
+        logger.info('An admin cancelled test %s', id);
+      }
+    });
 
     // If the server comes online, lets tell it that we are ready
     this.redis.on('message', (channel, message) => {
