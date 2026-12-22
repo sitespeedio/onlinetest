@@ -2,6 +2,19 @@
 
 This changelog combines the server and testrunner changes. The changelog do [semantic versioning](https://semver.org).
 
+## 7.18.0 - 2026-12-22
+
+### Added
+* The admin page has tabs, and a new *Tests* tab where you can find a test and cancel, delete or run it again. Before, an admin could not act on one test: a test that should not have run stayed in the search, and a test stuck in the queue could only go when you emptied the whole queue. The tab has the same search as the search page, so a public server can turn off the search page with `DISABLESEARCHGUI` and keep the search for its admins. A deleted test keeps its result pages until the retention removes them. Update the server [#403](https://github.com/sitespeedio/onlinetest/pull/403).
+* Cancel a running test on the *Tests* tab. Its testrunner stops the container at once, and the test does not run again. Before, a test against the wrong site or a test that hung kept the testrunner busy until the timeout. The overview also shows the version and the sitespeed.io image of each testrunner, marks a version that is not the version of the server, shows when its location last completed a test, and warns when tests failed because they had no valid signature, which means that the server and the testrunner do not have the same `QUEUE_SECRET`. Update the server, and the testrunners to cancel running tests: an older testrunner runs the test to the end [#404](https://github.com/sitespeedio/onlinetest/pull/404).
+* A *Usage* tab in admin with the most tested URLs and scripts per location for the last 24 hours and the last 7 days, with how many failed. Each one links to its tests on the *Tests* tab. Before, you had to query the database to see who used a public server and for what. Update the server [#406](https://github.com/sitespeedio/onlinetest/pull/406).
+* A *Settings* tab in admin that shows the settings the server runs with, where each value comes from (the default, `server.local.yaml` or `.env`) and when `.env` overrides `server.local.yaml`. Before, you had to read three files and know which one wins. It never shows secrets: only if a password, key or secret is set. It also warns when a location is set both in `.env` and in `server.local.yaml`, because the server then uses only one of them. Update the server [#407](https://github.com/sitespeedio/onlinetest/pull/407).
+
+### Fixed
+* A page on another site could make the browser of a logged-in admin empty a queue, because the browser sends the admin login with each request to the server. The admin page now refuses changes that come from another site. Update the server [#402](https://github.com/sitespeedio/onlinetest/pull/402).
+* A test that failed within milliseconds, for example a test without a valid signature, could show as active in the search and on the admin page for five minutes. The server got the status changes in the right order, but wrote them on different database connections, so a later one could finish first. The status changes of a test are now written one after the other. Update the server [#405](https://github.com/sitespeedio/onlinetest/pull/405).
+* Empty queue on the admin page gave an error page when the server had restarted after you opened the page [#403](https://github.com/sitespeedio/onlinetest/pull/403).
+
 ## 7.17.2 - 2026-12-22
 
 ### Fixed
