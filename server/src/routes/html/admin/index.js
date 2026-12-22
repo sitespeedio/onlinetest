@@ -11,6 +11,7 @@ import {
   isRedisHealthy
 } from '../../../queuehandler.js';
 import { getTestRunners } from '../../../testrunners.js';
+import { tests } from './tests.js';
 import {
   isDatabaseHealthy,
   getStatistics,
@@ -21,6 +22,8 @@ const require = createRequire(import.meta.url);
 const serverVersion = require('../../../../package.json').version;
 
 export const admin = Router();
+
+admin.use('/tests', tests);
 
 // Internal queues created by the server itself for orchestration — they
 // don't have an external testrunner consuming them, so the "no worker"
@@ -172,6 +175,7 @@ async function buildAdminView() {
 
 function renderAdmin(response, view) {
   response.render('admin/index', {
+    adminPage: 'overview',
     bodyId: 'index',
     title: getText('index.pagetitle'),
     description: getText('index.pagedescription'),
@@ -191,7 +195,8 @@ admin.get('/', async function (request, response) {
 admin.post('/', async function (request, response) {
   const name = request.body.queueName;
   const queue = await getExistingQueue(name);
-  await queue.empty();
+  // The queue is gone if the server restarted after the page was loaded
+  if (queue) await queue.empty();
   response.set('Cache-Control', 'no-store');
   renderAdmin(response, await buildAdminView());
 });

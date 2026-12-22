@@ -182,6 +182,27 @@ export async function retryFailedJob(queueName, jobId) {
   }
 }
 
+// Remove the job of a test that waits to run. The id of a test is also the
+// id of its job. Look in each queue, because the map from id to queue is
+// lost when the server restarts. Returns 'removed', 'running' (the job runs
+// or is finished) or 'missing'.
+export async function removeWaitingJob(id) {
+  for (const queue of Object.values(queues)) {
+    try {
+      const job = await queue.getJob(id);
+      if (!job) continue;
+      const state = await job.getState();
+      if (state !== 'waiting' && state !== 'delayed') return 'running';
+      // Throws if a testrunner took the job after the check
+      await job.remove();
+      return 'removed';
+    } catch {
+      return 'running';
+    }
+  }
+  return 'missing';
+}
+
 // Cheap health probe. Any open Bull queue exposes its underlying ioredis
 // client; status 'ready' means the connection is up and authenticated.
 // We pick the first connected queue — if none exist yet (very first

@@ -1,0 +1,58 @@
+doctype html
+html(lang='en')
+  head
+    title Tests — onlinetest
+    include head
+  body
+    a.skip-link(href='#main') Skip to content
+    header(role='banner')
+      h1 Admin
+      include nav
+    main#main(role='main')
+      form.admin-search(method='get' action='/admin/tests/' role='search')
+        label.sr-only(for='search') Search tests
+        input#search(type='search' name='search' value=search placeholder='URL, label, location:, status:, date: …' autocomplete='off' spellcheck='false')
+        button(type='submit') Search
+      if message
+        p.admin-message(role='status')= message
+      -
+        var back = '/admin/tests/?search=' + encodeURIComponent(search) + '&page=' + currentPage;
+        var pageLink = function (page) { return '/admin/tests/?search=' + encodeURIComponent(search) + '&page=' + page; };
+      if data && data.count > 0
+        p.admin-count Showing #{firstResultIndex}–#{lastResultIndex} of #{data.count}
+        .container(role='table' aria-label='Tests')
+          .row.row-head(role='row')
+            span.cell(role='columnheader') URL / script
+            span.cell(role='columnheader') Location
+            span.cell(role='columnheader') Status
+            span.cell(role='columnheader') Added (UTC)
+            span.cell.action(role='columnheader' aria-label='Actions')
+          each test in data.result
+            .row(role='row')
+              span.cell.test-target(role='cell')
+                a(href='/result/' + test.id title=test.id)= test.scripting_name || test.url
+                if test.label
+                  span.tag= test.label
+                if test.from_api
+                  span.tag API
+              span.cell(role='cell') #{test.location} · #{test.browser_name}
+              span.cell(role='cell')
+                span.test-status(class='is-' + test.status)= test.status
+              span.cell.test-date(role='cell')= new Date(test.added_date).toISOString().slice(0, 16).replace('T', ' ')
+              span.cell.action(role='cell')
+                if test.status === 'waiting'
+                  button.empty-btn(data-admin-post='/admin/tests/cancel' data-id=test.id data-back=back data-confirm='Cancel this test?') Cancel
+                if !test.from_api
+                  button.admin-btn(data-admin-post='/admin/tests/rerun' data-id=test.id data-back=back data-confirm='Run this test again?') Run again
+                button.empty-btn(data-admin-post='/admin/tests/delete' data-id=test.id data-back=back data-confirm='Delete this test? This cannot be undone.' disabled=(test.status === 'active') title=(test.status === 'active' ? 'The test runs. Delete it when it is finished.' : undefined)) Delete
+        if totalPages > 1
+          nav.admin-pages(aria-label='Pages')
+            if currentPage > 1
+              a(href=pageLink(currentPage - 1)) ← Previous
+            span Page #{currentPage} of #{totalPages}
+            if currentPage < totalPages
+              a(href=pageLink(currentPage + 1)) Next →
+      else
+        p.admin-count No tests found.
+    footer(role='contentinfo')
+      p © 2026 sitespeed.io

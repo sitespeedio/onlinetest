@@ -5,8 +5,7 @@ import path from 'node:path';
 import { nconf } from '../../config.js';
 
 import { getText } from '../../util/text.js';
-import { getLatestTests } from '../../database/index.js';
-import { getTestByText } from '../../database/search.js';
+import { getSearchPage } from '../../util/search-page.js';
 import dayjs from 'dayjs';
 
 const require = createRequire(import.meta.url);
@@ -34,20 +33,8 @@ function fixScriptName(name) {
 }
 
 search.get('/', async function (request, response) {
-  const limit = request.query.limit || nconf.get('search:resultPerPage') || 100;
-  const currentPage = Math.trunc(Number(request.query.page)) || 1;
-  let result = await (request.query.search === '' ||
-  request.query.search === undefined
-    ? getLatestTests(limit, currentPage)
-    : getTestByText(request.query.search, limit, currentPage));
-
-  const totalPages = Math.ceil(result.count / limit);
-  const firstResultIndex = (currentPage - 1) * limit + 1;
-  let lastResultIndex = firstResultIndex + result.result.length - 1;
-  // Ensure lastResultIndex does not exceed total count
-  if (lastResultIndex > result.count) {
-    lastResultIndex = result.count;
-  }
+  const { data, currentPage, totalPages, firstResultIndex, lastResultIndex } =
+    await getSearchPage(request.query);
 
   response.render('search', {
     bodyId: 'search',
@@ -55,7 +42,7 @@ search.get('/', async function (request, response) {
     description: getText('search.pagedescription'),
     getText,
     nconf,
-    data: result,
+    data,
     dayjs,
     shortURL,
     fixScriptName,

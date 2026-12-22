@@ -24,6 +24,9 @@ function isSameOrigin(request) {
 // also with a form that another site submits. Refuse a change that comes
 // from another site.
 export const sameOriginOnly = (request, response, next) => {
+  // With the default policy no-referrer, a form on an admin page sends
+  // Origin: null, the same as a page on another site that hides its origin.
+  response.set('Referrer-Policy', 'same-origin');
   if (
     request.method === 'GET' ||
     request.method === 'HEAD' ||
