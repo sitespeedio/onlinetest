@@ -1,0 +1,34 @@
+doctype html
+html(lang='en')
+  head
+    title Settings — onlinetest
+    include head
+  body
+    a.skip-link(href='#main') Skip to content
+    header(role='banner')
+      h1 Admin
+      include nav
+    main#main(role='main')
+      p.admin-count The settings that the server runs with. Secrets show only if they are set. A setting in .env wins over server.local.yaml. After a change, run update.sh again.
+      each warning in warnings
+        p.admin-message(role='status')= warning
+      .container.settings-table(role='table' aria-label='Settings')
+        .row.row-head(role='row')
+          span.cell(role='columnheader') Setting
+          span.cell(role='columnheader') Value
+          span.cell(role='columnheader') From
+        each setting in settings
+          .row(role='row' class=(setting.source && setting.source !== 'default' ? 'is-changed' : ''))
+            span.cell.setting-name(role='cell')
+              code= setting.name
+              span.setting-env= setting.envName
+            span.cell.setting-value(role='cell')
+              if setting.value
+                code= setting.value
+              else
+                span.setting-unset not set
+            span.cell.setting-source(role='cell')
+              if setting.source
+                | #{setting.source}
+              if setting.overrides
+                span.setting-env also in #{setting.overrides}
