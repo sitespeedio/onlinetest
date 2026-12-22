@@ -22,6 +22,7 @@ import { har } from './routes/html/har.js';
 import { api } from './routes/api/api.js';
 
 import { BasicAuth } from './middleware/basicauth.js';
+import { sameOriginOnly } from './middleware/sameorigin.js';
 import { error404, error500 } from './middleware/errorhandler.js';
 import { setupStatic, getAssetVersion } from './static/index.js';
 import { getBaseFilePath } from './util/fileutil.js';
@@ -189,6 +190,8 @@ function setupExpressServer() {
       adminAuth.authenticate(request, response, next)
     );
   }
+
+  app.use('/admin', sameOriginOnly);
 
   app.use(
     urlencoded({
