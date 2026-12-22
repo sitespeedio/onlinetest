@@ -1,0 +1,43 @@
+doctype html
+html(lang='en')
+  head
+    title Usage — onlinetest
+    include head
+  body
+    a.skip-link(href='#main') Skip to content
+    header(role='banner')
+      h1 Admin
+      include nav
+    main#main(role='main')
+      -
+        var searchLink = function (location, row) {
+          var target = row.scripting_name ? 'name:' + row.scripting_name : row.url;
+          return '/admin/tests/?search=' + encodeURIComponent('location:' + location + ' ' + target);
+        };
+        var ageLabel = function (time) {
+          var s = Math.max(0, Math.round((Date.now() - new Date(time).getTime()) / 1000));
+          return s < 60 ? s + 's ago' : s < 3600 ? Math.round(s / 60) + 'm ago' : s < 172800 ? Math.round(s / 3600) + 'h ago' : Math.round(s / 86400) + 'd ago';
+        };
+      if locations.length === 0
+        p.admin-count No tests in the last 7 days.
+      each entry in locations
+        - var location = entry[0];
+        each period in [['day', 'last 24 h'], ['week', 'last 7 days']]
+          - var rows = entry[1][period[0]];
+          h2.section-heading #{location} · most tested #{period[1]}
+          if rows.length === 0
+            p.admin-count No tests.
+          else
+            .container.usage-table(role='table' aria-label=location + ', most tested ' + period[1])
+              .row.row-head(role='row')
+                span.cell(role='columnheader') URL / script
+                span.cell.usage-number(role='columnheader') Tests
+                span.cell.usage-number(role='columnheader') Failed
+                span.cell.usage-number(role='columnheader') Last added
+              each row in rows
+                .row(role='row')
+                  span.cell.test-target(role='cell')
+                    a(href=searchLink(location, row) title='Show the tests in admin')= row.scripting_name || row.url
+                  span.cell.usage-number(role='cell')= row.tests
+                  span.cell.usage-number(role='cell' class=(row.failed > 0 ? 'is-failed' : ''))= row.failed
+                  span.cell.usage-number(role='cell' title=new Date(row.last_added).toISOString())= ageLabel(row.last_added)

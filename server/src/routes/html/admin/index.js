@@ -12,6 +12,7 @@ import {
 } from '../../../queuehandler.js';
 import { getTestRunners } from '../../../testrunners.js';
 import { tests } from './tests.js';
+import { usage } from './usage.js';
 import {
   isDatabaseHealthy,
   getStatistics,
@@ -24,6 +25,7 @@ const serverVersion = require('../../../../package.json').version;
 export const admin = Router();
 
 admin.use('/tests', tests);
+admin.use('/usage', usage);
 
 // Internal queues created by the server itself for orchestration — they
 // don't have an external testrunner consuming them, so the "no worker"
