@@ -2,6 +2,13 @@
 
 This changelog combines the server and testrunner changes. The changelog do [semantic versioning](https://semver.org).
 
+## 7.17.2 - 2026-12-22
+
+### Fixed
+* A test that went back to the queue because its testrunner stopped during the test, for example when an update replaced a testrunner older than 7.15.0, showed the iterations of the stopped run on the running page as if they were progress, and mixed them with the new run. Its time in the queue counted from the start of the stopped run, so a test that had waited a minute showed 14 minutes. While the test waits, the page now hides the old iterations, and it says that the test runs again instead of showing a queue time. Update the server [#393](https://github.com/sitespeedio/onlinetest/pull/393).
+* The HTML minifier of the server, which ran on each page, has a regular expression that can use the CPU of the server for a long time, and pages can hold text from users. The package is abandoned, so it will never be fixed. The minifier is removed: gzip already removes nearly all of what it saved. Other packages with known vulnerabilities (path-to-regexp, lodash and some more) are updated in the server and the testrunner. Update the server and the testrunners [#397](https://github.com/sitespeedio/onlinetest/pull/397).
+* The Docker images and the installs in CI no longer run the install scripts of the npm packages. An install script runs code from a package on the machine when it is installed, which is how a compromised package steals secrets, and no package of onlinetest needs one. If you install with Node.js, `npm ci` in `server` and `testrunner` also skips them [#396](https://github.com/sitespeedio/onlinetest/pull/396).
+
 ## 7.17.1 - 2026-12-18
 
 ### Fixed
