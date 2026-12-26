@@ -56,7 +56,7 @@ All other services communicate internally on the `skynet` Docker network. Caddy 
 
 ### Ask users to sign in
 
-On a public server anyone can add tests. You can ask users to sign in first, with GitHub or any OpenID Connect provider (Google, Microsoft, Okta, Keycloak and others). [oauth2-proxy](https://oauth2-proxy.github.io/oauth2-proxy/) handles the login and Caddy asks it when a user adds, re-runs or changes a test. A user who has not signed in can still open the start page and fill in the form; Analyse then goes to the sign-in, and back to the start page. Results, search and the API (it needs the API key) stay open, so you can still share links to results.
+On a public server anyone can add tests. You can ask users to sign in first, with GitHub or any OpenID Connect provider (Google, Microsoft, Okta, Keycloak and others). [oauth2-proxy](https://oauth2-proxy.github.io/oauth2-proxy/) handles the login and Caddy asks it when a user adds, re-runs or changes a test. A user who has not signed in can still open the start page and fill in the form; Analyse then goes to the sign-in page, and the test starts after the sign-in. Results, search and the API (it needs the API key) stay open, so you can still share links to results.
 
 1. **Register an OAuth app** at [GitHub → Settings → Developer settings → OAuth Apps](https://github.com/settings/developers) (use the settings of your organization if it should own the app):
     - Homepage URL: `https://yourdomain.com`
@@ -107,9 +107,10 @@ location = /oauth2/auth {
 }
 # Only a POST needs a login: the start page stays open. A redirect from a
 # form to the login provider is blocked by the CSP, so show the sign-in page.
+# The start page sends the test again after the sign-in.
 location @notsignedin {
     if ($request_method = POST) {
-        return 302 /oauth2/sign_in?rd=/;
+        return 302 /signin/;
     }
     proxy_set_header Host $host;
     proxy_set_header X-Auth-Request-User "";

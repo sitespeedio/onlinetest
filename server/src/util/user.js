@@ -71,11 +71,16 @@ async function getAccountCreated(user, token) {
 // A new GitHub account is free, so a minimum age stops a blocked user who
 // makes a new account. oauth2-proxy gives the token of the user to ask
 // GitHub (OAUTH2_PROXY_PASS_ACCESS_TOKEN).
-async function isAccountOldEnough(request, user) {
-  const minDays =
+export function getMinAccountAgeDays() {
+  return (
     nconf.get('mingithubaccountagedays') ??
     nconf.get('minGitHubAccountAgeDays') ??
-    0;
+    0
+  );
+}
+
+async function isAccountOldEnough(request, user) {
+  const minDays = getMinAccountAgeDays();
   if (minDays <= 0) {
     return true;
   }
@@ -87,6 +92,12 @@ async function isAccountOldEnough(request, user) {
   }
   const created = await getAccountCreated(user, token);
   return Date.now() - created >= minDays * ONE_DAY * 1000;
+}
+
+// The provider comes from the same .env as oauth2-proxy, and oauth2-proxy
+// uses GitHub when OAUTH2_PROXY_PROVIDER is not set.
+export function isGitHubLogin() {
+  return (nconf.get('oauth2:proxy:provider') ?? 'github') === 'github';
 }
 
 /**

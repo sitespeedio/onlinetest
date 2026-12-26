@@ -74,6 +74,8 @@ block content
                 | #{getText('index.tab.scripting.disabled')}
                 |
                 a.ext-link(href='https://www.sitespeed.io/documentation/onlinetest/' target='_blank' rel='noopener noreferrer') www.sitespeed.io/documentation/onlinetest/
+          //- After all fields: it fills them in after the sign-in
+          script(src='/js/signin-resume.js?v=' + assetVersion)
             
       else
         .level

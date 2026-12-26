@@ -1,0 +1,17 @@
+extends ./layouts/default.pug
+
+block content
+  section.section
+    .container
+      .level
+        .level-item.has-text-centered
+          img(src=nconf.get('html:logo:path') + '?v=' + assetVersion width=nconf.get('html:logo:width') alt=nconf.get('html:logo:alt'))
+      h1.title.has-text-centered #{getText('signin.heading')}
+      p.start-intro #{getText(github ? 'signin.textgithub' : 'signin.text')}
+      if minDays > 0
+        p.start-intro #{getText('signin.accountage', minDays)}
+      p.has-text-centered.mt-5
+        //- The start page sends the test again (resume=1)
+        a.button.is-primary.is-medium(href='/oauth2/start?rd=%2F%3Fresume%3D1') #{getText(github ? 'signin.buttongithub' : 'signin.button')}
+      p.start-intro.mt-4
+        a(href='/') #{getText('index.button.backtostart')}

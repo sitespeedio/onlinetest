@@ -18,13 +18,31 @@ import { validateScripting } from '../../middleware/validatescripting.js';
 import { validateParameters } from '../../middleware/validateparameters.js';
 import { validateQueue } from '../../middleware/validatequeue.js';
 import { getQueueSize } from '../../queuehandler.js';
-import { checkSignedInUser } from '../../util/user.js';
+import {
+  checkSignedInUser,
+  getMinAccountAgeDays,
+  isGitHubLogin
+} from '../../util/user.js';
 
 export const index = Router();
 const logger = getLogger('sitespeedio.server');
 
 const require = createRequire(import.meta.url);
 const version = require('../../../package.json').version;
+
+// Caddy and nginx send a user who adds a test without a login here. After
+// the sign-in, the start page sends the test again (js/signin-resume.js).
+index.get('/signin/', function (request, response) {
+  const github = isGitHubLogin();
+  response.render('signin', {
+    title: getText('signin.pagetitle'),
+    description: getText('signin.pagetitle'),
+    github,
+    minDays: github ? getMinAccountAgeDays() : 0,
+    nconf,
+    getText
+  });
+});
 
 index.get('/', async function (request, response) {
   try {
