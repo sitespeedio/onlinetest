@@ -52,6 +52,10 @@ block content
         +dropdown(getText('index.tab.settings.iterations'),'iterations')
             each n in [1, 3, 5, 7, 9, 11, 15, 21].filter(n => !maxIterations || n <= maxIterations)
                 option(selected=n === 3) #{n}
+        +dropdown(getText('index.tab.settings.consent'),'consent')
+            option(value='') #{getText('index.tab.settings.consent.none')}
+            option(value='accept') #{getText('index.tab.settings.consent.accept')}
+            option(value='reject') #{getText('index.tab.settings.consent.reject')}
 
     //- Repopulate testType/browser/connectivity/device when location changes.
     //- The server-rendered defaults match serverConfig[0].setup[0]; without

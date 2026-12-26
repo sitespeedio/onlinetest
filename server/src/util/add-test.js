@@ -196,6 +196,7 @@ export async function addTest(request) {
     sustainable,
     crux,
     cruxKey,
+    consent,
     lighthouse: useLighthouse
   } = request.body;
 
@@ -226,6 +227,12 @@ export async function addTest(request) {
 
   if (testType === 'emulatedMobile') {
     userConfig.mobile = true;
+  }
+
+  // Browsertime loads the page, accepts or rejects the cookie banner, and
+  // then tests the page with the consent
+  if (consent === 'accept' || consent === 'reject') {
+    userConfig.browsertime.consent = consent;
   }
 
   // A replay uses its own connectivity, also in the search
