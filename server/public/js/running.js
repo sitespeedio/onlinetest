@@ -123,6 +123,13 @@ function addRecordingStep() {
   document.querySelector('.progress-steps li[data-step="testing"]').before(item);
 }
 
+// The server counts this test too: place 1 runs next
+function queuePlace(placeInQueue) {
+  const before = (placeInQueue || 1) - 1;
+  if (before === 0) return 'Your test runs next';
+  return before + (before === 1 ? ' test' : ' tests') + ' before yours';
+}
+
 function renderProgress(status, logs, testName, placeInQueue, elapsed, replay, rerun) {
   if (replay) addRecordingStep();
   const progress = parseProgress(logs);
@@ -132,7 +139,7 @@ function renderProgress(status, logs, testName, placeInQueue, elapsed, replay, r
   if (status === 'waiting') {
     step = 'queued';
     stage = 'Waiting in the queue';
-    titleStage = placeInQueue > 1 ? 'Queued #' + placeInQueue : 'Queued';
+    titleStage = placeInQueue > 1 ? 'Queued #' + placeInQueue : 'Next';
   } else if (progress.recording) {
     step = 'recording';
     stage = 'Recording the page';
@@ -166,7 +173,7 @@ function renderProgress(status, logs, testName, placeInQueue, elapsed, replay, r
   const stageElement = document.getElementById('progress-stage');
   if (stageElement.textContent !== stage) stageElement.textContent = stage;
   document.getElementById('progress-detail').textContent = status === 'waiting'
-    ? (placeInQueue > 1 ? 'Number ' + placeInQueue + ' in the queue · ' : '') +
+    ? queuePlace(placeInQueue) + ' · ' +
       (rerun ? 'The testrunner stopped during the test, so the test runs again' : formatElapsed(elapsed) + ' in the queue')
     : formatElapsed(elapsed) + ' elapsed';
 
