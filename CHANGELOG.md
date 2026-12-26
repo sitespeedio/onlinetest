@@ -2,6 +2,11 @@
 
 This changelog combines the server and testrunner changes. The changelog do [semantic versioning](https://semver.org).
 
+## 8.2.0 - 2026-12-26
+
+### Added
+* While a test waits, the running page tells how many tests are before it in the queue, or that it runs next. Before, the page showed the place only from the second place on, so a test that would run next showed only the time in the queue, and users could not tell if they waited for one test or for many. The tab title says *Next* when the test runs next. Update the server [#413](https://github.com/sitespeedio/onlinetest/pull/413).
+
 ## 8.1.0 - 2026-12-26
 
 ### Added
