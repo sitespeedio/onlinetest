@@ -33,6 +33,24 @@ fi
 
 npm whoami >/dev/null
 
+# The compose files pull the images of one major version, so each update
+# gets the newest release of that major. Set it to the major version of this
+# release, also in .env.example. Pre-releases keep the current version.
+COMPOSE_FILES=(docker-compose.server.yml docker-compose.testrunner.yml deploy/docker-compose.production.yml deploy/docker-compose.production-server.yml deploy/docker-compose.production-testrunner.yml)
+if [[ "$VERSION" != *-* ]]; then
+  MAJOR="${VERSION%%.*}"
+  cd "${ROOT_DIR}"
+  sed -i.bak -E "s/(SITESPEED_IO_(SERVER|TESTRUNNER)_VERSION:-)[0-9]+\}/\1${MAJOR}}/" "${COMPOSE_FILES[@]}"
+  sed -i.bak -E "s/^(# )?(SITESPEED_IO_(SERVER|TESTRUNNER)_VERSION=)[0-9]+$/\1\2${MAJOR}/" .env.example
+  for file in "${COMPOSE_FILES[@]}" .env.example; do
+    rm "$file.bak"
+    if ! grep -qE "SITESPEED_IO_[A-Z]+_VERSION(:-${MAJOR}\}|=${MAJOR}$)" "$file"; then
+      echo "Could not set the major version ${MAJOR} in $file."
+      exit 1
+    fi
+  done
+fi
+
 echo "Releasing server version $VERSION"
 cd "${ROOT_DIR}/server"
 npm version "$VERSION" --no-git-tag-version
@@ -45,21 +63,7 @@ npm publish
 
 cd "${ROOT_DIR}"
 
-# New installs copy .env.example, so point it and the README at the major
-# version of this release. Pre-releases keep the current version.
-if [[ "$VERSION" != *-* ]]; then
-  MAJOR="${VERSION%%.*}"
-  for file in .env.example README.md; do
-    awk -v v="$MAJOR" '
-      /^SITESPEED_IO_SERVER_VERSION=/ { print "SITESPEED_IO_SERVER_VERSION=" v; next }
-      /^SITESPEED_IO_TESTRUNNER_VERSION=/ { print "SITESPEED_IO_TESTRUNNER_VERSION=" v; next }
-      { print }
-    ' "$file" > "$file.tmp"
-    mv "$file.tmp" "$file"
-  done
-fi
-
-git add server/package.json server/package-lock.json testrunner/package.json testrunner/package-lock.json .env.example README.md
+git add server/package.json server/package-lock.json testrunner/package.json testrunner/package-lock.json .env.example "${COMPOSE_FILES[@]}"
 git commit -m "Release v$VERSION"
 git push
 

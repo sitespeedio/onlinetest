@@ -2,6 +2,16 @@
 
 This changelog combines the server and testrunner changes. The changelog do [semantic versioning](https://semver.org).
 
+## 8.0.0 - 2026-12-26
+
+Before you update, [back up PostgreSQL](deploy/PRODUCTION.md#back-up-postgresql) and follow [Upgrading to a new major version](deploy/PRODUCTION.md#upgrading-to-a-new-major-version).
+
+**Major version because the database schema changes.** Run `server/database/migrations/003-test-owner.sh apply` against your PostgreSQL *before* you update the server. The new server does not start until the migration is applied, and the log tells you what to run. The previous server works on the migrated schema, so migrate first and update after. The migration adds a column for the user who added each test, and an index on it. It does not rewrite the table. New installs get the new schema automatically [#409](https://github.com/sitespeedio/onlinetest/pull/409).
+
+### Added
+* Ask users to sign in with GitHub, or with any OpenID Connect provider (Google, Microsoft, Okta, Keycloak and others), before they add, re-run or change a test. On a public server, limits per IP address do not stop someone who changes address, and with a login, abuse costs an account. oauth2-proxy does the login, and it is off until you set `COMPOSE_PROFILES=login` and the keys of your OAuth app in `.env`. The start page, the results, search and the API stay open: a user who did not sign in can fill in the form, and *Analyse* shows the sign-in page first. Signed-in users see their user name and can sign out. `MAXTESTSPERUSERPERHOUR` limits how many tests one user can add in an hour. `MINGITHUBACCOUNTAGEDAYS` refuses tests from GitHub accounts younger than that number of days, so a user that you block cannot just make a new account; when GitHub does not answer, the test is refused. The single-server setup does it all with its Caddy. With `--mode server`, oauth2-proxy runs on `127.0.0.1:4180` and your own reverse proxy must ask it: the production guide has an example for nginx. Your proxy must remove the `X-Auth-Request-*` headers when a client sends them, or anyone can say that they are another user. Update the server and run `update.sh` from the new release, which has the new compose files and Caddy configuration [#408](https://github.com/sitespeedio/onlinetest/pull/408).
+* With the login on, `SEARCH_ONLYOWNTESTS=true` makes search show signed-in users only the tests that they added, and the tests from the API, for example your monitoring tests. Before, everyone could see which sites other users test. Users who did not sign in see only the tests from the API, admin still shows all tests, and a result page stays open for everyone who has its link. Tests from the web GUI that were added before the migration have no user, so only admin shows them. Needs migration 003. Update the server [#409](https://github.com/sitespeedio/onlinetest/pull/409).
+
 ## 7.18.0 - 2026-12-22
 
 ### Added

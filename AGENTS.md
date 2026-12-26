@@ -14,7 +14,7 @@ This file has two parts: how to deploy onlinetest for a user, and how to change 
 
 ### Rules that break an install when you forget them
 
-- **Check out a release tag** (`git checkout v7.x.y`), not `main`. `update.sh` does not run `git pull`; to update, fetch the new tag, check it out and run `update.sh` again.
+- **Check out a release tag** (`git checkout vX.Y.Z`), not `main`. `update.sh` does not run `git pull`; to update, fetch the new tag, check it out and run `update.sh` again.
 - **Always give the `--mode` of the machine.** Without `--mode`, `update.sh` uses `all-in-one`, and on a testrunner machine it then starts a second server, Redis and PostgreSQL.
 - **Never write `.env` by hand from scratch.** The first run of `update.sh` creates it with generated passwords, an API key and `QUEUE_SECRET`. A testrunner machine needs only the lines that `./deploy/update.sh --mode server --testrunner-env` prints on the server machine, with `SERVER_ADDRESS` set to the server machine and a `LOCATION_NAME`. Never commit or paste `.env`: it has the passwords.
 - **`QUEUE_SECRET` must be the same on the server and on every testrunner.** The server signs each test and the testrunners run only signed tests. Add a new secret to the server first: a testrunner with the secret skips every test from a server without it.
@@ -33,7 +33,7 @@ This file has two parts: how to deploy onlinetest for a user, and how to change 
 ### Versions
 
 - The release sets the versions of Redis, PostgreSQL and SeaweedFS in the compose files.
-- The server and the testrunner images follow the major version (`sitespeedio/server:7`), and the sitespeed.io image that runs the tests follows its major version (`sitespeedio/sitespeed.io:44`). So each `update.sh` gets the newest release of that major, also when you check out an older tag. To pin or roll back, use `./deploy/update.sh --mode <mode> --version 7.x.y`, and `SITESPEED_IO_CONTAINER` in `.env` for sitespeed.io.
+- The server and the testrunner images follow the major version (`sitespeedio/server:8` for 8.x), and the sitespeed.io image that runs the tests follows its major version (`sitespeedio/sitespeed.io:44`). So each `update.sh` gets the newest release of that major, also when you check out an older tag. To pin or roll back, use `./deploy/update.sh --mode <mode> --version X.Y.Z`, and `SITESPEED_IO_CONTAINER` in `.env` for sitespeed.io.
 - Update the server first, then each testrunner. A testrunner can be updated while it runs a test: it finishes the test first (up to `TESTRUNNER_STOP_GRACE_PERIOD`, 65 minutes by default).
 - Before a new major version, back up PostgreSQL and read the upgrade notes in [deploy/PRODUCTION.md](deploy/PRODUCTION.md#upgrading-to-a-new-major-version).
 

@@ -451,11 +451,11 @@ It pulls the latest images, runs `docker compose up -d --remove-orphans`, prints
 To move to a new major release of the server/testrunner, pass `--version`:
 
 ```bash
-./deploy/update.sh --mode server --version 7
-./deploy/update.sh --mode testrunner --version 7
+./deploy/update.sh --mode server --version 8
+./deploy/update.sh --mode testrunner --version 8
 ```
 
-This rewrites `SITESPEED_IO_SERVER_VERSION` and `SITESPEED_IO_TESTRUNNER_VERSION` in `.env` to `7` before pulling. With only the major version, later 7.x releases come with each update. Read [Upgrading to a new major version](#upgrading-to-a-new-major-version) before you change the major version.
+This rewrites `SITESPEED_IO_SERVER_VERSION` and `SITESPEED_IO_TESTRUNNER_VERSION` in `.env` to `8` before pulling. With only the major version, later 8.x releases come with each update. Read [Upgrading to a new major version](#upgrading-to-a-new-major-version) before you change the major version.
 
 ### Back up PostgreSQL
 
@@ -489,6 +489,20 @@ A major version changes how onlinetest works, and you can need to change `.env` 
     ```bash
     docker compose --env-file .env -f deploy/docker-compose.production.yml logs sitespeed.io-server | grep -i warn
     ```
+
+#### Upgrading to 8.0
+
+* **Run migration 003 before you update the server.** The new server does not start until it is applied. Run it from the repository root while the old server still runs, with `COMPOSE_FILE` set to the compose file that you use:
+    ```bash
+    export COMPOSE_FILE=deploy/docker-compose.production.yml   # or docker-compose.production-server.yml
+    ./server/database/migrations/003-test-owner.sh backup
+    ./server/database/migrations/003-test-owner.sh dry-run
+    ./server/database/migrations/003-test-owner.sh apply
+    ./server/database/migrations/003-test-owner.sh verify
+    ```
+    The migration adds a column and an index. It does not change the tests that you have.
+* **Update with `--version 8`** (`./deploy/update.sh --mode <mode> --version 8`), the server first and then each testrunner. An install that once ran `--version 7` has `7` in `.env`, and stays on 7 without it.
+* **Nothing else changes until you turn it on.** The login (`COMPOSE_PROFILES=login`) and the search for own tests (`SEARCH_ONLYOWNTESTS`) are off by default, see [Ask users to sign in](#ask-users-to-sign-in).
 
 #### Upgrading to 7.0
 
