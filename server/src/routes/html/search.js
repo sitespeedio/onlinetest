@@ -6,6 +6,7 @@ import { nconf } from '../../config.js';
 
 import { getText } from '../../util/text.js';
 import { getSearchPage } from '../../util/search-page.js';
+import { getSignedInUser } from '../../util/user.js';
 import dayjs from 'dayjs';
 
 const require = createRequire(import.meta.url);
@@ -33,8 +34,11 @@ function fixScriptName(name) {
 }
 
 search.get('/', async function (request, response) {
+  const onlyOwnTests = nconf.get('search:onlyOwnTests') === true;
+  const owner = onlyOwnTests ? (getSignedInUser(request) ?? '') : undefined;
+  const signInNeeded = onlyOwnTests && !owner;
   const { data, currentPage, totalPages, firstResultIndex, lastResultIndex } =
-    await getSearchPage(request.query);
+    await getSearchPage(request.query, owner);
 
   response.render('search', {
     bodyId: 'search',
@@ -52,6 +56,8 @@ search.get('/', async function (request, response) {
     firstResultIndex,
     lastResultIndex,
     searchQuery: decodeURIComponent(request.query.search || ''),
+    onlyOwnTests,
+    signInNeeded,
     serverVersion: version
   });
 });

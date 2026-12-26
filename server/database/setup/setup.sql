@@ -21,7 +21,8 @@ CREATE TABLE sitespeed_io_test_runs (
     cli_params TEXT,
     failed_reason TEXT,
     finished_date TIMESTAMPTZ,
-    from_api BOOLEAN
+    from_api BOOLEAN,
+    owner TEXT
 );
 
 CREATE INDEX url_index ON sitespeed_io_test_runs (url);
@@ -29,3 +30,4 @@ CREATE INDEX run_date_index ON sitespeed_io_test_runs (run_date);
 CREATE INDEX added_date_index ON sitespeed_io_test_runs (added_date);
 CREATE INDEX scripting_name_index ON sitespeed_io_test_runs (scripting_name);
 CREATE INDEX label_index ON sitespeed_io_test_runs (label);
+CREATE INDEX owner_index ON sitespeed_io_test_runs (owner);

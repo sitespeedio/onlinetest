@@ -1,11 +1,11 @@
 # Users must sign in with oauth2-proxy to add, re-run or change tests (a POST
-# to / or /update). The start page stays open, and shows who signed in.
-# Results, search and the API (it needs the API key) stay open.
+# to / or /update). The start page and search stay open, and show who signed
+# in. Results and the API (it needs the API key) stay open.
 handle /oauth2/* {
     reverse_proxy oauth2-proxy:4180
 }
 
-@addtests path / /update
+@addtests path / /update /search /search/
 handle @addtests {
     forward_auth oauth2-proxy:4180 {
         uri /oauth2/auth

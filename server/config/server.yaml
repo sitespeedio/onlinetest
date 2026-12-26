@@ -126,6 +126,10 @@ search:
   showSlug: false
   # Show the label in the search result
   showLabel: true
+  # Show a signed-in user only the tests that the user added, and the tests
+  # from the API. Users who did not sign in see only the tests from the API.
+  # Needs the login (COMPOSE_PROFILES=login). Admin shows all tests.
+  onlyOwnTests: false
 ## Configure the GUI
 html:
   ## Visual theme. Two designs ship in the box:

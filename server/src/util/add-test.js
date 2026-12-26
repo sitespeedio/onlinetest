@@ -32,6 +32,7 @@ import {
   getTestRunnersConfiguration
 } from '../testrunners.js';
 import { signJob } from './jobsignature.js';
+import { getSignedInUser } from './user.js';
 
 const logger = getLogger('sitespeedio.server');
 
@@ -132,7 +133,9 @@ export async function reRunTest(request) {
         oldTest.slug,
         // oldTest.configuration.browsertime,
         oldTest.configuration,
-        extras
+        extras,
+        false,
+        getSignedInUser(request)
       );
 
       logger.info(`Adding test with id ${jobId} in queue ${queueName} (rerun)`);
@@ -274,7 +277,9 @@ export async function addTest(request) {
       label,
       slug,
       config,
-      extras
+      extras,
+      false,
+      getSignedInUser(request)
     );
 
     logger.info(`Adding test with id ${jobId} in queue ${queueName}`);

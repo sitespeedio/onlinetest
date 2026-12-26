@@ -31,10 +31,11 @@ export async function saveTest(
   slug,
   configuration,
   cliParameters,
-  fromAPI = false
+  fromAPI = false,
+  owner
 ) {
   const insert =
-    'INSERT INTO sitespeed_io_test_runs(added_date, browser_name, location, url, test_type, scripting_name, scripting, label, slug, configuration, cli_params, from_api, connectivity) VALUES($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13) RETURNING id';
+    'INSERT INTO sitespeed_io_test_runs(added_date, browser_name, location, url, test_type, scripting_name, scripting, label, slug, configuration, cli_params, from_api, connectivity, owner) VALUES($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14) RETURNING id';
   const values = [
     new Date(),
     browser,
@@ -48,7 +49,8 @@ export async function saveTest(
     configuration,
     cliParameters,
     fromAPI,
-    configuration?.browsertime?.connectivity?.profile
+    configuration?.browsertime?.connectivity?.profile,
+    owner
   ];
 
   try {
@@ -137,14 +139,19 @@ export async function getStaleActiveTestIds(graceMinutes) {
 /**
  * Get the latests tests.
  */
-export async function getLatestTests(limit, page) {
+export async function getLatestTests(limit, page, owner) {
+  const onlyOwner = owner !== undefined;
   const select =
     'SELECT ' +
     LIMITED_COLUMS +
-    ' FROM sitespeed_io_test_runs ORDER BY added_date DESC LIMIT $1 OFFSET $2';
-  const count = 'SELECT count(*) FROM sitespeed_io_test_runs';
+    ' FROM sitespeed_io_test_runs' +
+    (onlyOwner ? ' WHERE (owner = $3 OR from_api)' : '') +
+    ' ORDER BY added_date DESC LIMIT $1 OFFSET $2';
+  const count =
+    'SELECT count(*) FROM sitespeed_io_test_runs' +
+    (onlyOwner ? ' WHERE (owner = $1 OR from_api)' : '');
   const offset = (page - 1) * limit;
-  const values = [limit, offset];
+  const values = onlyOwner ? [limit, offset, owner] : [limit, offset];
   try {
     const result = await DatabaseHelper.getInstance().query(
       select,
@@ -153,7 +160,7 @@ export async function getLatestTests(limit, page) {
     );
     const numberOfHits = await DatabaseHelper.getInstance().query(
       count,
-      undefined,
+      onlyOwner ? [owner] : undefined,
       'getLatestTests count'
     );
     return { result: result.rows, count: numberOfHits.rows[0].count };
@@ -596,7 +603,8 @@ export async function getStatistics() {
 // fails to save. Stop at startup with the name of the migration instead.
 const REQUIRED_COLUMNS = [
   ['from_api', 'boolean'],
-  ['added_date', 'timestamp with time zone']
+  ['added_date', 'timestamp with time zone'],
+  ['owner', 'text']
 ];
 
 export async function checkDatabaseSchema() {
@@ -613,7 +621,7 @@ export async function checkDatabaseSchema() {
   );
   if (missing.length > 0) {
     throw new Error(
-      `The database schema is too old (${missing.map(([column]) => column).join(', ')}). Run server/database/migrations/002-api-tests-and-dates.sh apply, see server/database/migrations/README.md`
+      `The database schema is too old (${missing.map(([column]) => column).join(', ')}). Apply the migrations in server/database/migrations/ that you did not apply yet, see the README.md there`
     );
   }
 }
