@@ -54,6 +54,92 @@ Make sure your DNS points `yourdomain.com` to the server's IP. Caddy will automa
 
 All other services communicate internally on the `skynet` Docker network. Caddy does not publish the Prometheus metrics at `/metrics`: Prometheus reads them from the server inside the Docker network. A first install with `--domain` also sets `ALLOWLABELEDIT=false`, so visitors cannot change the labels of other people's tests.
 
+### Ask users to sign in
+
+On a public server anyone can add tests. You can ask users to sign in first, with GitHub or any OpenID Connect provider (Google, Microsoft, Okta, Keycloak and others). [oauth2-proxy](https://oauth2-proxy.github.io/oauth2-proxy/) handles the login and Caddy asks it when a user adds, re-runs or changes a test. A user who has not signed in can still open the start page and fill in the form; Analyse then goes to the sign-in, and back to the start page. Results, search and the API (it needs the API key) stay open, so you can still share links to results.
+
+1. **Register an OAuth app** at [GitHub → Settings → Developer settings → OAuth Apps](https://github.com/settings/developers) (use the settings of your organization if it should own the app):
+    - Homepage URL: `https://yourdomain.com`
+    - Authorization callback URL: `https://yourdomain.com/oauth2/callback`
+
+2. **Add the login settings to `.env`** and run `./deploy/update.sh` again:
+    ```
+    COMPOSE_PROFILES=login
+    OAUTH2_PROXY_CLIENT_ID=<client id of the app>
+    OAUTH2_PROXY_CLIENT_SECRET=<client secret of the app>
+    OAUTH2_PROXY_COOKIE_SECRET=<output of: openssl rand -hex 16>
+    ```
+
+By default every GitHub user can sign in, which is enough to stop anonymous scripts. To let only the members of your GitHub organization in, also set `OAUTH2_PROXY_GITHUB_ORG=your-org`.
+
+The GUI shows who is signed in and has a link to sign out. To limit how many tests one user can add, set `MAXTESTSPERUSERPERHOUR=10` (0, the default, is no limit). The server counts the tests in memory, so a restart starts the count again.
+
+A new GitHub account is free, so a user you block can make a new one. To let only accounts of a minimum age add tests, set `MINGITHUBACCOUNTAGEDAYS=30`. The server asks GitHub when the account was made, with the token of the user that oauth2-proxy gives it, and keeps the answer for a day. If GitHub does not answer, the test is refused and the user can try again later. The check works only with the GitHub login.
+
+For an OpenID Connect provider, set `OAUTH2_PROXY_PROVIDER=oidc` and `OAUTH2_PROXY_OIDC_ISSUER_URL` (for example `https://accounts.google.com`), and use the client ID and secret from that provider. Use `OAUTH2_PROXY_EMAIL_DOMAINS=example.com` to let only users with an email address at your company in.
+
+To turn the login off, remove `COMPOSE_PROFILES=login` from `.env` and run `./deploy/update.sh` again. Docker Compose does not stop the oauth2-proxy container then, so remove it:
+```bash
+docker compose --env-file .env -f deploy/docker-compose.production.yml --profile login rm -sf oauth2-proxy
+```
+
+#### Login with your own reverse proxy (`--mode server`)
+
+With `--mode server`, `COMPOSE_PROFILES=login` starts oauth2-proxy on `127.0.0.1:4180` (change it with `OAUTH2_PROXY_PUBLISH`), and your reverse proxy asks it when a test is added, like [login/login.caddy](login/login.caddy). Set the same `.env` settings as above, and `DOMAIN` to your domain.
+
+The server trusts the `X-Auth-Request-*` headers to know who signed in, so the reverse proxy must remove them from every request and set them only from the answer of oauth2-proxy. For nginx, with the server on `127.0.0.1:3001` (`SERVER_PUBLISH`):
+
+```nginx
+location /oauth2/ {
+    proxy_pass http://127.0.0.1:4180;
+    proxy_set_header Host $host;
+    proxy_set_header X-Forwarded-Proto $scheme;
+}
+location = /oauth2/auth {
+    internal;
+    proxy_pass http://127.0.0.1:4180;
+    proxy_set_header Host $host;
+    proxy_set_header X-Forwarded-Proto $scheme;
+    proxy_set_header Content-Length "";
+    proxy_pass_request_body off;
+}
+# Only a POST needs a login: the start page stays open. A redirect from a
+# form to the login provider is blocked by the CSP, so show the sign-in page.
+location @notsignedin {
+    if ($request_method = POST) {
+        return 302 /oauth2/sign_in?rd=/;
+    }
+    proxy_set_header Host $host;
+    proxy_set_header X-Auth-Request-User "";
+    proxy_set_header X-Auth-Request-Email "";
+    proxy_set_header X-Auth-Request-Access-Token "";
+    proxy_pass http://127.0.0.1:3001;
+}
+# The start page, add or re-run a test (POST /), and change a label (/update)
+location ~ ^/(update)?$ {
+    auth_request /oauth2/auth;
+    error_page 401 = @notsignedin;
+    auth_request_set $auth_user $upstream_http_x_auth_request_user;
+    auth_request_set $auth_email $upstream_http_x_auth_request_email;
+    auth_request_set $auth_token $upstream_http_x_auth_request_access_token;
+    proxy_set_header Host $host;
+    proxy_set_header X-Auth-Request-User $auth_user;
+    proxy_set_header X-Auth-Request-Email $auth_email;
+    proxy_set_header X-Auth-Request-Access-Token $auth_token;
+    proxy_pass http://127.0.0.1:3001;
+}
+location / {
+    proxy_set_header Host $host;
+    # A client must not say who it is
+    proxy_set_header X-Auth-Request-User "";
+    proxy_set_header X-Auth-Request-Email "";
+    proxy_set_header X-Auth-Request-Access-Token "";
+    proxy_pass http://127.0.0.1:3001;
+}
+```
+
+Add your other `proxy_set_header` lines to all three locations that pass to the server: nginx does not use the lines of the `server` block in a location that has its own.
+
 ---
 
 ## Multi-server deployment

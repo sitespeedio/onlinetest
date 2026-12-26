@@ -28,6 +28,7 @@ import { setupStatic, getAssetVersion } from './static/index.js';
 import { getBaseFilePath } from './util/fileutil.js';
 import { isScriptingAllowed } from './util/scripting.js';
 import { isCommandLineAllowed } from './util/commandline.js';
+import { getSignedInUser } from './util/user.js';
 import { register, httpRequestDuration, httpRequestsTotal } from './metrics.js';
 
 const logger = getLogger('sitespeedio.server');
@@ -107,6 +108,10 @@ function setupExpressServer() {
   app.locals.assetVersion = getAssetVersion();
   app.locals.isScriptingAllowed = isScriptingAllowed;
   app.locals.isCommandLineAllowed = isCommandLineAllowed;
+  app.use((request, response, next) => {
+    response.locals.signedInUser = getSignedInUser(request);
+    next();
+  });
 
   app.enable('view cache');
 

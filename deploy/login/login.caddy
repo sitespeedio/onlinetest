@@ -1,0 +1,24 @@
+# Users must sign in with oauth2-proxy to add, re-run or change tests (a POST
+# to / or /update). The start page stays open, and shows who signed in.
+# Results, search and the API (it needs the API key) stay open.
+handle /oauth2/* {
+    reverse_proxy oauth2-proxy:4180
+}
+
+@addtests path / /update
+handle @addtests {
+    forward_auth oauth2-proxy:4180 {
+        uri /oauth2/auth
+        copy_headers X-Auth-Request-User X-Auth-Request-Email X-Auth-Request-Access-Token
+        @unauthorized status 401
+        handle_response @unauthorized {
+            # The form is sent to the server only after the sign-in. The
+            # browser does not follow a redirect from a form to the login
+            # provider (CSP form-action), so show the sign-in page first.
+            @post method POST
+            redir @post /oauth2/sign_in?rd=/
+            reverse_proxy sitespeed.io-server:3000
+        }
+    }
+    reverse_proxy sitespeed.io-server:3000
+}

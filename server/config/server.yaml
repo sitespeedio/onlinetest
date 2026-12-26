@@ -83,6 +83,16 @@ maxIterations: 21
 # later. On a public server it stops one user from filling the queue. The
 # API has no limit, because it needs the API key. 0 turns the limit off.
 maxQueueSize: 0
+# The highest number of tests one signed-in user can add in the GUI in one
+# hour. It only works when users sign in (see "Ask users to sign in" in
+# deploy/PRODUCTION.md). 0 turns the limit off.
+maxTestsPerUserPerHour: 0
+
+# The youngest GitHub account, in days, that can add tests in the GUI. A new
+# GitHub account is free, so a minimum age stops a blocked user who makes a
+# new one. It only works with the GitHub login (see "Ask users to sign in"
+# in deploy/PRODUCTION.md). 0 turns the check off.
+minGitHubAccountAgeDays: 0
 
 # Let a user add sitespeed.io options to a test in the Command line tab of
 # the GUI. When it is off, the tab says so and links to how to run your own

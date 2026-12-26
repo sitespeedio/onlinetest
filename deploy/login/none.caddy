@@ -1,0 +1,1 @@
+# Users do not sign in. Set COMPOSE_PROFILES=login in .env to use login.caddy.

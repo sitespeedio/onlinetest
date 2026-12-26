@@ -8,6 +8,33 @@ x-logging: &logging
     max-file: "3"
 
 services:
+  # Only runs with COMPOSE_PROFILES=login. Your reverse proxy asks it if a
+  # user has signed in, see "Ask users to sign in" in deploy/PRODUCTION.md.
+  oauth2-proxy:
+    logging: *logging
+    image: quay.io/oauth2-proxy/oauth2-proxy:v7.15.6
+    profiles: ["login"]
+    restart: always
+    ports:
+      - "${OAUTH2_PROXY_PUBLISH:-127.0.0.1:4180}:4180"
+    environment:
+      OAUTH2_PROXY_HTTP_ADDRESS: "0.0.0.0:4180"
+      OAUTH2_PROXY_REVERSE_PROXY: "true"
+      OAUTH2_PROXY_UPSTREAMS: "static://202"
+      # Tell the reverse proxy who signed in, with the X-Auth-Request-* headers
+      OAUTH2_PROXY_SET_XAUTHREQUEST: "true"
+      # The server asks GitHub how old the account is (MINGITHUBACCOUNTAGEDAYS)
+      OAUTH2_PROXY_PASS_ACCESS_TOKEN: "true"
+      OAUTH2_PROXY_REDIRECT_URL: "https://${DOMAIN}/oauth2/callback"
+      OAUTH2_PROXY_PROVIDER: ${OAUTH2_PROXY_PROVIDER:-github}
+      OAUTH2_PROXY_OIDC_ISSUER_URL: ${OAUTH2_PROXY_OIDC_ISSUER_URL:-}
+      OAUTH2_PROXY_CLIENT_ID: ${OAUTH2_PROXY_CLIENT_ID:-}
+      OAUTH2_PROXY_CLIENT_SECRET: ${OAUTH2_PROXY_CLIENT_SECRET:-}
+      OAUTH2_PROXY_COOKIE_SECRET: ${OAUTH2_PROXY_COOKIE_SECRET:-}
+      OAUTH2_PROXY_EMAIL_DOMAINS: ${OAUTH2_PROXY_EMAIL_DOMAINS:-*}
+      OAUTH2_PROXY_GITHUB_ORG: ${OAUTH2_PROXY_GITHUB_ORG:-}
+    networks:
+      - skynet
   redis:
     logging: *logging
     image: redis:${REDIS_DOCKER_VERSION:-8.2.2}

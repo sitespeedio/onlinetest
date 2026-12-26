@@ -18,6 +18,7 @@ import { validateScripting } from '../../middleware/validatescripting.js';
 import { validateParameters } from '../../middleware/validateparameters.js';
 import { validateQueue } from '../../middleware/validatequeue.js';
 import { getQueueSize } from '../../queuehandler.js';
+import { checkSignedInUser } from '../../util/user.js';
 
 export const index = Router();
 const logger = getLogger('sitespeedio.server');
@@ -94,6 +95,14 @@ index.post(
         getText
       });
     }
+    const userError = await checkSignedInUser(request);
+    if (userError) {
+      return response.render('error', {
+        message: userError,
+        nconf,
+        getText
+      });
+    }
     let url = request.body.url;
     const id = await addTest(request);
     logger.info('New URL %s with id %s', url, id);
@@ -105,6 +114,10 @@ index.post('/', async (request, response) => {
   // Add validation that we have an id
   // const { id } = request.body;
   try {
+    const userError = await checkSignedInUser(request);
+    if (userError) {
+      throw new Error(userError);
+    }
     const newId = await reRunTest(request);
     return response.redirect(`/result/${newId}`);
   } catch (error) {

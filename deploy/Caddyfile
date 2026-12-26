@@ -1,4 +1,9 @@
 {$DOMAIN} {
+    # The server trusts these headers to know who signed in. Only
+    # oauth2-proxy can set them, see login/login.caddy.
+    request_header -X-Auth-Request-User
+    request_header -X-Auth-Request-Email
+    request_header -X-Auth-Request-Access-Token
     handle /sitespeedio/* {
         # Tests write the result files. The sandbox gives each result page
         # its own origin, so its scripts cannot act on the onlinetest site.
@@ -13,6 +18,7 @@
     handle /metrics* {
         respond 404
     }
+    import login/{$COMPOSE_PROFILES}.caddy
     handle {
         reverse_proxy sitespeed.io-server:3000
     }

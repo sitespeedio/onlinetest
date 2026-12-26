@@ -97,6 +97,23 @@ jobs:
         done
         echo "Server did not respond on https://test.localhost/api/ in time"
         exit 1
+    - name: Turn on the login
+      run: |
+        printf 'COMPOSE_PROFILES=login\nOAUTH2_PROXY_CLIENT_ID=ci\nOAUTH2_PROXY_CLIENT_SECRET=ci\nOAUTH2_PROXY_COOKIE_SECRET=%s\n' "$(openssl rand -hex 16)" >> .env
+        ./deploy/update.sh
+    - name: Verify that only adding tests needs a login
+      run: |
+        set -e
+        get() { curl -sk --resolve test.localhost:443:127.0.0.1 -o /dev/null -w '%{http_code} %{redirect_url}' "https://test.localhost$1" "${@:2}"; }
+        for _ in $(seq 1 30); do
+          if [ "$(get / -X POST)" = "302 https://test.localhost/oauth2/sign_in?rd=/" ]; then break; fi
+          sleep 2
+        done
+        test "$(get / -X POST)" = "302 https://test.localhost/oauth2/sign_in?rd=/"
+        test "$(get /)" = "200 "
+        get /oauth2/start | grep -q '^302 https://github.com/login/oauth/authorize'
+        test "$(get /api/)" = "200 "
+        test "$(get /search/)" = "200 "
     - name: Container status on failure
       if: failure()
       run: |
