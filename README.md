@@ -45,6 +45,8 @@ Check out a [release tag](https://github.com/sitespeedio/onlinetest/releases), n
 
 Read [Deploy on a server](https://www.sitespeed.io/documentation/onlinetest/#deploy-on-a-server) and the [checklist for production](https://www.sitespeed.io/documentation/onlinetest/#checklist-for-production) before you open the server to others. The [production guide](deploy/PRODUCTION.md) has reverse proxy examples, backups and upgrades.
 
+On a public server you can ask users to sign in with GitHub, Google or another provider before they add tests, see [Ask users to sign in](deploy/PRODUCTION.md#ask-users-to-sign-in).
+
 ## Development
 
 Run Redis, PostgreSQL and SeaweedFS in Docker, and the server and the testrunner with Node.js 24 or later:

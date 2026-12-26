@@ -8,6 +8,10 @@ nav.navbar(role='navigation' aria-label='main navigation')
       .navbar-start
         a.navbar-item(href='/') #{getText('navigationbar.home')}
         a.navbar-item(href='/search/') #{getText('navigationbar.search')}
+      if signedInUser
+        .navbar-end
+          span.navbar-item #{getText('navigationbar.signedin', signedInUser)}
+          a.navbar-item(href='/oauth2/sign_out?rd=/') #{getText('navigationbar.signout')}
     .status-strip(aria-hidden='true')
       span.stat
         span.dot
