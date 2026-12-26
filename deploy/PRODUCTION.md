@@ -76,6 +76,8 @@ The GUI shows who is signed in and has a link to sign out. To limit how many tes
 
 A new GitHub account is free, so a user you block can make a new one. To let only accounts of a minimum age add tests, set `MINGITHUBACCOUNTAGEDAYS=30`. The server asks GitHub when the account was made, with the token of the user that oauth2-proxy gives it, and keeps the answer for a day. If GitHub does not answer, the test is refused and the user can try again later. The check works only with the GitHub login.
 
+To show users only the tests that they added, set `SEARCH_ONLYOWNTESTS=true`. The server saves the user with each test from the web GUI. Search then shows a signed-in user the tests of that user and all tests from the API, for example your monitoring tests. Users who did not sign in see only the tests from the API, and admin shows all tests. A result page stays open for everyone who has its link. Tests from the web GUI that were added before the [migration 003](../server/database/migrations/003-test-owner.sql) have no user, so only admin shows them.
+
 For an OpenID Connect provider, set `OAUTH2_PROXY_PROVIDER=oidc` and `OAUTH2_PROXY_OIDC_ISSUER_URL` (for example `https://accounts.google.com`), and use the client ID and secret from that provider. Use `OAUTH2_PROXY_EMAIL_DOMAINS=example.com` to let only users with an email address at your company in.
 
 To turn the login off, remove `COMPOSE_PROFILES=login` from `.env` and run `./deploy/update.sh` again. Docker Compose does not stop the oauth2-proxy container then, so remove it:
@@ -115,8 +117,9 @@ location @notsignedin {
     proxy_set_header X-Auth-Request-Access-Token "";
     proxy_pass http://127.0.0.1:3001;
 }
-# The start page, add or re-run a test (POST /), and change a label (/update)
-location ~ ^/(update)?$ {
+# The start page, add or re-run a test (POST /), change a label (/update)
+# and search
+location ~ ^/(update|search/?)?$ {
     auth_request /oauth2/auth;
     error_page 401 = @notsignedin;
     auth_request_set $auth_user $upstream_http_x_auth_request_user;

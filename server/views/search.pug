@@ -118,6 +118,12 @@ block content
                 | - #{getText('search.help.byreplay')}
 
       #search-results-region
+        if signInNeeded
+          p.has-background-white.has-text-black.p-3.has-text-centered
+            | #{getText('search.owntests.signin')} 
+            a(href='/oauth2/start?rd=/search/') #{getText('search.owntests.signinlink')}
+        else if onlyOwnTests
+          p.has-text-centered.p-2 #{getText('search.owntests.info')}
         if data
           if data.count > 0
             p.has-background-white.has-text-black.p-3.has-text-centered 

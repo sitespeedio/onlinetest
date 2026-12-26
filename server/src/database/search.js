@@ -11,7 +11,7 @@ const LIMITED_COLUMS =
 /**
  *  Get a test by text (searching).
  */
-export async function getTestByText(text, limit, page) {
+export async function getTestByText(text, limit, page, owner) {
   const searchData = help(text);
   const { where, parameters } = generateMatch(searchData);
 
@@ -21,8 +21,13 @@ export async function getTestByText(text, limit, page) {
     text &&
     where.length === 0 // actually we should always have some text
   ) {
-    where.push('url ILIKE $1 OR scripting_name ILIKE $1');
+    where.push('(url ILIKE $1 OR scripting_name ILIKE $1)');
     parameters.push(`%${text}%`);
+  }
+
+  if (owner !== undefined) {
+    where.push('(owner = $' + (parameters.length + 1) + ' OR from_api)');
+    parameters.push(owner);
   }
 
   const select =
