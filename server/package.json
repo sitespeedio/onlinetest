@@ -1,6 +1,6 @@
 {
   "name": "@sitespeed.io/server",
-  "version": "7.18.0",
+  "version": "8.0.0",
   "description": "The sitespeed.io server",
   "type": "module",
   "exports": "./app.js",

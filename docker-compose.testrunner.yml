@@ -10,7 +10,7 @@ x-logging: &logging
 services:
   sitespeed.io-testrunner:
     logging: *logging
-    image: sitespeedio/testrunner:${SITESPEED_IO_TESTRUNNER_VERSION:-7}
+    image: sitespeedio/testrunner:${SITESPEED_IO_TESTRUNNER_VERSION:-8}
     # Docker kills the testrunner 10 seconds after a stop, also in the middle
     # of a test, and the test then runs again from the start. Give the
     # running test time to finish. Keep it longer than TEST_TIMEOUT.

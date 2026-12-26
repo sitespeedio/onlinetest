@@ -126,7 +126,7 @@ services:
       echo 'SeaweedFS bucket and TTL setup complete.'"
   sitespeed.io-server:
     logging: *logging
-    image: sitespeedio/server:${SITESPEED_IO_SERVER_VERSION:-7}
+    image: sitespeedio/server:${SITESPEED_IO_SERVER_VERSION:-8}
     env_file:
       - ../.env
     environment:
