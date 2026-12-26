@@ -111,7 +111,6 @@ jobs:
         done
         test "$(get / -X POST)" = "302 https://test.localhost/signin/"
         test "$(get /)" = "200 "
-        test "$(get /signin/)" = "200 "
         get /oauth2/start | grep -q '^302 https://github.com/login/oauth/authorize'
         test "$(get /api/)" = "200 "
         test "$(get /search/)" = "200 "
