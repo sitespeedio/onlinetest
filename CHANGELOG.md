@@ -2,6 +2,13 @@
 
 This changelog combines the server and testrunner changes. The changelog do [semantic versioning](https://semver.org).
 
+## 8.1.0 - 2026-12-26
+
+### Added
+* With the login on, a user who clicks *Analyze* without a login now gets a sign-in page in the design of onlinetest, and the test starts after the sign-in. Before, the user got the plain sign-in page of oauth2-proxy and came back to an empty start page, so the test had to be added again. The start page keeps the form in the browser tab during the sign-in and sends it when the user comes back. The sign-in page tells why the server asks for a sign-in, how old a GitHub account must be (`MINGITHUBACCOUNTAGEDAYS`) and that the user name is saved with the tests. Update the server and run `update.sh` from the new release, which has the new Caddy configuration. With your own reverse proxy (`--mode server`), change the redirect of a POST without a login from `/oauth2/sign_in?rd=/` to `/signin/`, see the nginx example in the [production guide](deploy/PRODUCTION.md#login-with-your-own-reverse-proxy---mode-server). The old redirect still works, but then the test must be added again [#410](https://github.com/sitespeedio/onlinetest/pull/410).
+* Accept or reject the cookie banner before a test, with the new *Cookie banner* choice on the start page. Most sites in Europe show a cookie banner on the first visit, so a test measured the banner, and a page with fewer third parties than most returning visitors get. *Leave it* tests the first visit, as before. *Accept it* and *Reject it* let Browsertime give the consent before the test, so you test the page that a returning visitor sees. The testrunner needs sitespeed.io 44.5.0 or later, which `update.sh` gets: an older version runs the test without the consent. Update the server [#411](https://github.com/sitespeedio/onlinetest/pull/411).
+* The admin pages link back to the start page, so an admin does not have to edit the address to add a test. Update the server [#412](https://github.com/sitespeedio/onlinetest/pull/412).
+
 ## 8.0.0 - 2026-12-26
 
 Before you update, [back up PostgreSQL](deploy/PRODUCTION.md#back-up-postgresql) and follow [Upgrading to a new major version](deploy/PRODUCTION.md#upgrading-to-a-new-major-version).
