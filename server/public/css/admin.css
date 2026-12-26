@@ -120,6 +120,12 @@ header h1::before {
   font-family: var(--font-mono);
   font-weight: 400;
 }
+.admin-home {
+  font-size: 18px;
+  color: var(--text-muted);
+  text-decoration: none;
+}
+.admin-home:hover { color: var(--primary); text-decoration: underline; }
 /* --- Tabs for the admin pages ---------------------------------------- */
 .admin-nav {
   margin-left: auto;
