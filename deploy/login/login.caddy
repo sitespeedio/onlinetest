@@ -15,8 +15,9 @@ handle @addtests {
             # The form is sent to the server only after the sign-in. The
             # browser does not follow a redirect from a form to the login
             # provider (CSP form-action), so show the sign-in page first.
+            # The start page sends the test again after the sign-in.
             @post method POST
-            redir @post /oauth2/sign_in?rd=/
+            redir @post /signin/
             reverse_proxy sitespeed.io-server:3000
         }
     }
