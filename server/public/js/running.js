@@ -162,6 +162,8 @@ function renderProgress(status, logs, testName, placeInQueue, elapsed, replay, r
       : 'Testing';
   }
   renderSteps(step);
+  const queueText = document.getElementById('queue-text');
+  if (queueText) queueText.hidden = status !== 'waiting';
   if (status === 'waiting') {
     // Results from a run that stopped are not the results of this test
     document.getElementById('iteration-bars').replaceChildren();
@@ -276,10 +278,20 @@ function worker() {
 xhr.send();
 };
 
+// Links in the queue text open in a new window, so the user keeps this page
+function openQueueTextLinksInNewWindow() {
+  document.querySelectorAll('#queue-text a').forEach(function (link) {
+    link.target = '_blank';
+    link.rel = 'noopener';
+  });
+}
+
 worker();
 // The script runs in the head, before the page has the tip elements
 if (document.readyState === 'loading') {
   document.addEventListener('DOMContentLoaded', startTips);
+  document.addEventListener('DOMContentLoaded', openQueueTextLinksInNewWindow);
 } else {
   startTips();
+  openQueueTextLinksInNewWindow();
 }

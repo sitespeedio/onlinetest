@@ -25,6 +25,12 @@ block content
         li(data-step='starting') Starting
         li(data-step='testing') Testing
         li(data-step='report') Building report
+      if nconf.get('html:queueText')
+        //- HTML in the text on purpose, like html.intro. running.js shows
+        //- it while the test waits in the queue.
+        .running-queue-text#queue-text(hidden)
+          aside.supporter
+            p.supporter-text!= nconf.get('html:queueText')
       if tips.length > 0
         //- The first tip is in the page, so the box does not appear later
         - const firstTip = tips[Math.floor(Math.random() * tips.length)]

@@ -167,6 +167,10 @@ html:
   # A text under the logo on the start page, for example what this server
   # can test. HTML is allowed, for example a link.
   intro:
+  # A text on the page of a test that waits in the queue, for example how
+  # users can help you run more testrunners. HTML is allowed, and links
+  # open in a new window, so the user keeps the page of the test.
+  queueText:
   # The placeholder of the URL field on the start page, for example a URL
   # that the server can test. Empty shows an example URL.
   urlPlaceholder:
