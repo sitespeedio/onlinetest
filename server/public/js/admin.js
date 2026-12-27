@@ -15,6 +15,27 @@ document.addEventListener('click', function (e) {
   }
 });
 
+// Show the test dates in the time zone of the browser, as on the search page
+document.addEventListener('DOMContentLoaded', function () {
+  function pad(value) {
+    return String(value).padStart(2, '0');
+  }
+  document.querySelectorAll('.test-date time[datetime]').forEach(function (el) {
+    var date = new Date(el.getAttribute('datetime'));
+    if (isNaN(date.getTime())) return;
+    el.textContent =
+      date.getFullYear() +
+      '-' +
+      pad(date.getMonth() + 1) +
+      '-' +
+      pad(date.getDate()) +
+      ' ' +
+      pad(date.getHours()) +
+      ':' +
+      pad(date.getMinutes());
+  });
+});
+
 function post(url, fields) {
   var form = document.createElement('form');
   form.method = 'POST';
