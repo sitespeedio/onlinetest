@@ -127,6 +127,7 @@
   "error.toomanytestsperuser": "You have added too many tests in the last hour. Try again later.",
   "error.githubaccounttooyoung": "Your GitHub account must be at least %s days old to add tests.",
   "error.githubaccountcheckfailed": "We could not check your GitHub account. Try again later.",
+  "error.githubsigninexpired": "Your GitHub sign-in does not work anymore. Sign out and sign in again.",
   "navigationbar.search": "Search",
   "navigationbar.home": "Home",
   "navigationbar.signedin": "Signed in as %s",
