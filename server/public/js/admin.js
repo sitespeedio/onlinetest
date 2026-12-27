@@ -16,11 +16,11 @@ document.addEventListener('click', function (e) {
 });
 
 // Show the test dates in the time zone of the browser, as on the search page
-document.addEventListener('DOMContentLoaded', function () {
+function localizeTestDates(root) {
   function pad(value) {
     return String(value).padStart(2, '0');
   }
-  document.querySelectorAll('.test-date time[datetime]').forEach(function (el) {
+  root.querySelectorAll('.test-date time[datetime]').forEach(function (el) {
     var date = new Date(el.getAttribute('datetime'));
     if (isNaN(date.getTime())) return;
     el.textContent =
@@ -34,7 +34,95 @@ document.addEventListener('DOMContentLoaded', function () {
       ':' +
       pad(date.getMinutes());
   });
+}
+
+document.addEventListener('DOMContentLoaded', function () {
+  localizeTestDates(document);
+  initTestsAutoRefresh();
 });
+
+// Auto-refresh of the test list, as on the search page. Off by
+// default, and the choice is kept in localStorage.
+function initTestsAutoRefresh() {
+  var toggle = document.getElementById('admin-autorefresh-toggle');
+  var status = document.getElementById('admin-autorefresh-status');
+  var region = document.getElementById('admin-tests-results');
+  if (!toggle || !status || !region) return;
+  var STORAGE_KEY = 'onlinetest.admin.tests.autorefresh';
+  var lastUpdatedAt = Date.now();
+  var refreshing = false;
+  var intervalId;
+
+  function renderStatus() {
+    if (!toggle.checked) {
+      status.textContent = '';
+    } else if (refreshing) {
+      status.textContent = 'Updating…';
+    } else {
+      var secs = Math.round((Date.now() - lastUpdatedAt) / 1000);
+      status.textContent = 'updated ' + secs + 's ago';
+    }
+  }
+
+  async function refresh() {
+    if (!toggle.checked || refreshing || document.hidden) return;
+    refreshing = true;
+    renderStatus();
+    try {
+      var res = await fetch(window.location.href, {
+        cache: 'no-store',
+        headers: { Accept: 'text/html' }
+      });
+      if (res.ok) {
+        var doc = new DOMParser().parseFromString(
+          await res.text(),
+          'text/html'
+        );
+        var fresh = doc.getElementById('admin-tests-results');
+        if (fresh) {
+          region.innerHTML = fresh.innerHTML;
+          localizeTestDates(region);
+          lastUpdatedAt = Date.now();
+        }
+      }
+    } catch {
+      // Keep the list and try again at the next tick
+    } finally {
+      refreshing = false;
+      renderStatus();
+    }
+  }
+
+  function applyToggleState() {
+    if (toggle.checked && !intervalId) {
+      intervalId = setInterval(refresh, 15_000);
+    } else if (!toggle.checked && intervalId) {
+      clearInterval(intervalId);
+      intervalId = undefined;
+    }
+    renderStatus();
+  }
+
+  try {
+    toggle.checked = localStorage.getItem(STORAGE_KEY) === '1';
+  } catch {
+    // localStorage can be blocked: start with auto-refresh off
+  }
+  toggle.addEventListener('change', function () {
+    try {
+      if (toggle.checked) localStorage.setItem(STORAGE_KEY, '1');
+      else localStorage.removeItem(STORAGE_KEY);
+    } catch {
+      // The choice is then only kept for this page
+    }
+    applyToggleState();
+  });
+  setInterval(renderStatus, 1000);
+  document.addEventListener('visibilitychange', function () {
+    if (!document.hidden) refresh();
+  });
+  applyToggleState();
+}
 
 function post(url, fields) {
   var form = document.createElement('form');

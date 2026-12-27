@@ -814,6 +814,22 @@ body[data-stage="initial"] .stats-chart-svg rect.bar-enter {
 }
 .admin-search button:hover,
 .admin-btn:hover { border-color: var(--primary); color: var(--primary); }
+.admin-autorefresh {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13.5px;
+  color: var(--text-muted);
+  white-space: nowrap;
+  cursor: pointer;
+}
+.admin-autorefresh-status {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--text-faint);
+  /* Keep the width when the number of seconds changes */
+  font-variant-numeric: tabular-nums;
+}
 .admin-message,
 .admin-count,
 .admin-pages {
