@@ -53,8 +53,6 @@ services:
       OAUTH2_PROXY_COOKIE_SECRET: ${OAUTH2_PROXY_COOKIE_SECRET:-}
       OAUTH2_PROXY_EMAIL_DOMAINS: ${OAUTH2_PROXY_EMAIL_DOMAINS:-*}
       OAUTH2_PROXY_GITHUB_ORG: ${OAUTH2_PROXY_GITHUB_ORG:-}
-      # Empty uses the default of the provider (user:email read:org for GitHub)
-      OAUTH2_PROXY_SCOPE: ${OAUTH2_PROXY_SCOPE:-}
     networks:
       - skynet
   redis:
