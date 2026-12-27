@@ -57,7 +57,9 @@ async function getAccountCreated(user, token) {
     signal: AbortSignal.timeout(5000)
   });
   if (!response.ok) {
-    throw new Error(`GitHub answered ${response.status}`);
+    const error = new Error(`GitHub answered ${response.status}`);
+    error.status = response.status;
+    throw error;
   }
   const account = await response.json();
   const created = Date.parse(account.created_at);
@@ -100,6 +102,10 @@ export function isGitHubLogin() {
   return (nconf.get('oauth2:proxy:provider') ?? 'github') === 'github';
 }
 
+export function isSignInExpired(message) {
+  return message === getText('error.githubsigninexpired');
+}
+
 /**
  * Check if the signed-in user can add a test now, and count the test.
  * @returns {Promise<string|undefined>} The error to show, or undefined.
@@ -120,7 +126,13 @@ export async function checkSignedInUser(request) {
   } catch (error) {
     // Refuse the test: a check that fails open lets every new account in
     logger.error('Could not check the GitHub account of %s: %s', user, error);
-    return getText('error.githubaccountcheckfailed');
+    // GitHub revoked the token, for example after 10 sign-ins with the app.
+    // To try again does not help, but a new sign-in gives a new token.
+    return getText(
+      error.status === 401
+        ? 'error.githubsigninexpired'
+        : 'error.githubaccountcheckfailed'
+    );
   }
   if (!countTestForUser(user)) {
     return getText('error.toomanytestsperuser');

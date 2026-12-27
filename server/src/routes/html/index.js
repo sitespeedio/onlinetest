@@ -20,6 +20,7 @@ import { validateQueue } from '../../middleware/validatequeue.js';
 import { getQueueSize } from '../../queuehandler.js';
 import {
   checkSignedInUser,
+  isSignInExpired,
   getMinAccountAgeDays,
   isGitHubLogin
 } from '../../util/user.js';
@@ -117,6 +118,7 @@ index.post(
     if (userError) {
       return response.render('error', {
         message: userError,
+        signOut: isSignInExpired(userError),
         nconf,
         getText
       });
@@ -141,6 +143,7 @@ index.post('/', async (request, response) => {
   } catch (error) {
     return response.render('error', {
       message: error,
+      signOut: isSignInExpired(error.message),
       nconf,
       getText
     });
