@@ -2,6 +2,11 @@
 
 This changelog combines the server and testrunner changes. The changelog do [semantic versioning](https://semver.org).
 
+## 8.3.0 - 2026-12-27
+
+### Added
+* Show your own text while a test waits in the queue, with `html.queueText` in `server.local.yaml` (`HTML_QUEUETEXT` in `.env`), for example how users can help you run more testrunners. When the queue is long, users look at the waiting page for a while, and that is a good place to ask for support. The text shows only while the test waits. HTML is allowed, and its links open in a new window, so the user keeps the page of the test. Without the setting nothing changes. Update the server [#414](https://github.com/sitespeedio/onlinetest/pull/414).
+
 ## 8.2.0 - 2026-12-26
 
 ### Added
