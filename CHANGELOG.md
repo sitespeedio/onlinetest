@@ -2,6 +2,11 @@
 
 This changelog combines the server and testrunner changes. The changelog do [semantic versioning](https://semver.org).
 
+## 8.3.1 - 2026-12-27
+
+### Fixed
+* With `MINGITHUBACCOUNTAGEDAYS`, a user whose GitHub token no longer works now gets "Your GitHub sign-in does not work anymore. Sign out and sign in again." and a link to sign out. Before, the test was refused with "Try again later", but to try again never helped. GitHub revokes a token, for example the oldest one after 10 sign-ins with the same app, while the sign-in cookie still has it, and only a new sign-in gives a new token. Update the server [#415](https://github.com/sitespeedio/onlinetest/pull/415).
+
 ## 8.3.0 - 2026-12-27
 
 ### Added
