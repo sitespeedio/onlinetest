@@ -72,6 +72,8 @@ On a public server anyone can add tests. You can ask users to sign in first, wit
 
 By default every GitHub user can sign in, which is enough to stop anonymous scripts. To let only the members of your GitHub organization in, also set `OAUTH2_PROXY_GITHUB_ORG=your-org`.
 
+GitHub asks each user to give the app access to their email address and to their organization and team memberships (`user:email read:org`, the default of oauth2-proxy). The organizations are necessary only for `OAUTH2_PROXY_GITHUB_ORG`. Without it, set `OAUTH2_PROXY_SCOPE=user:email`, so users do not share their organizations with your server.
+
 The GUI shows who is signed in and has a link to sign out. To limit how many tests one user can add, set `MAXTESTSPERUSERPERHOUR=10` (0, the default, is no limit). The server counts the tests in memory, so a restart starts the count again.
 
 A new GitHub account is free, so a user you block can make a new one. To let only accounts of a minimum age add tests, set `MINGITHUBACCOUNTAGEDAYS=30`. The server asks GitHub when the account was made, with the token of the user that oauth2-proxy gives it, and keeps the answer for a day. If GitHub does not answer, the test is refused and the user can try again later. The check works only with the GitHub login.
