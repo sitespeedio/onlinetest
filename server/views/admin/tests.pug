@@ -41,6 +41,8 @@ html(lang='en')
                     span.tag= test.label
                   if test.from_api
                     span.tag API
+                  if test.owner
+                    span.test-owner= test.owner
                 span.cell(role='cell') #{test.location} · #{test.browser_name}
                 span.cell(role='cell')
                   span.test-status(class='is-' + test.status)= test.status
