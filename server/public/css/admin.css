@@ -878,7 +878,10 @@ body[data-stage="initial"] .stats-chart-svg rect.bar-enter {
   color: var(--text-muted);
 }
 .cell.test-date { font-family: var(--font-mono); font-size: 12.5px; }
-[aria-label='Tests'] .cell.action { display: flex; gap: 6px; justify-content: flex-end; }
+/* Three buttons are wider than the column: wrap them, so they do not
+   cover the date */
+[aria-label='Tests'] .cell.action { display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end; }
+[aria-label='Tests'] .cell.action button { white-space: nowrap; }
 .test-status { font-size: 13px; color: var(--text-muted); }
 .test-status.is-completed { color: var(--success); }
 .test-status.is-failed { color: var(--danger); }
