@@ -2,6 +2,16 @@
 
 This changelog combines the server and testrunner changes. The changelog do [semantic versioning](https://semver.org).
 
+## 8.4.0 - 2026-12-28
+
+### Added
+* The *Tests* tab of the admin page shows the user who added each test from the web GUI, under the URL. Before, you could see that a test came from the web GUI but not from whom, so you had to look in the database to find the user behind a test that you want to stop. Tests from the API, and tests from before the login, have no user. Only admin shows the user: the search page does not. Update the server [#420](https://github.com/sitespeedio/onlinetest/pull/420).
+* The *Tests* tab of the admin page has an *Auto-refresh* switch, like the search page. It updates the list every 15 seconds and pauses when the tab is hidden, so you can watch the queue without reloading the page. It is off by default, and the browser remembers your choice. Update the server [#417](https://github.com/sitespeedio/onlinetest/pull/417).
+
+### Fixed
+* The *Tests* tab of the admin page shows the time in the time zone of the browser, as the search page does. Before, it showed UTC, so the same test had two different times on the two pages. Hold the mouse over a time to see it in UTC. Update the server [#416](https://github.com/sitespeedio/onlinetest/pull/416) and [#417](https://github.com/sitespeedio/onlinetest/pull/417).
+* The buttons of a test that waits or runs on the *Tests* tab of the admin page no longer cover the time the test was added. The three buttons did not fit, and now go on two lines. Update the server [#422](https://github.com/sitespeedio/onlinetest/pull/422).
+
 ## 8.3.1 - 2026-12-27
 
 ### Fixed
