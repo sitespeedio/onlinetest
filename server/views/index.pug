@@ -21,7 +21,7 @@ block content
         - const supporter = getLocationSettings(setup.name).supporter
         if supporter
           div(data-supporter-location=setup.name hidden=index !== 0)
-            +supporterBanner(supporter)
+            +supporterBanner(supporter, getSupporterText(supporter))
 
       //- The sites that each location can test, when validTestDomains is a
       //- list of domains. A regular expression cannot be shown as a list.

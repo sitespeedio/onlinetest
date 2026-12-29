@@ -6,7 +6,7 @@ import { getConfigByTestId } from '../../configs.js';
 import { getQueueById } from '../../queuehandler.js';
 import { getText } from '../../util/text.js';
 import { safeResultUrl } from '../../util/resulturl.js';
-import { getLocationSettings } from '../../util/locations.js';
+import { getLocationSettings, getSupporterText } from '../../util/locations.js';
 import { tips } from '../../util/tips.js';
 
 import { getTest } from '../../database/index.js';
@@ -105,8 +105,10 @@ result.get('/:id', async function (request, response) {
       response.header('Expires', 0);
       // The test in the database has the location, for its supporter
       const test = await getTest(id);
+      const supporter = getLocationSettings(test?.location).supporter;
       return response.render('running', {
-        supporter: getLocationSettings(test?.location).supporter,
+        supporter,
+        supporterText: getSupporterText(supporter, id),
         title: getTitle(testConfig.url, testConfig.scriptingName),
         status: stalled ? 'stalled' : status,
         message,
@@ -162,8 +164,10 @@ result.get('/:id', async function (request, response) {
   response.header('Cache-Control', 'no-cache, no-store, must-revalidate');
   response.header('Pragma', 'no-cache');
   response.header('Expires', 0);
+  const supporter = getLocationSettings(testResult.location).supporter;
   return response.render('running', {
-    supporter: getLocationSettings(testResult.location).supporter,
+    supporter,
+    supporterText: getSupporterText(supporter, id),
     title: getTitle(testResult.url, testResult.scripting_name),
     status: testResult.status,
     message: '',

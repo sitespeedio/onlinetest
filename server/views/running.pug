@@ -9,7 +9,7 @@ block content
       p.has-text-centered.mb-2
         img(src=nconf.get('html:logo:path') + '?v=' + assetVersion width=nconf.get('html:logo:width') alt=nconf.get('html:logo:alt'))
       if supporter
-        +supporterBanner(supporter)
+        +supporterBanner(supporter, supporterText)
       //- The log is folded away, so show what we test
       p.running-url#running-url(title=testName)
         span.running-url-label Testing:

@@ -26,6 +26,20 @@ export function getLocationSettings(location) {
   };
 }
 
+/**
+ * The text of a supporter. With a list of texts, the page of a test always
+ * gets the same text from its id, because the page loads again while the
+ * test runs. Without an id, the text is random.
+ */
+export function getSupporterText(supporter, id) {
+  const texts = [supporter?.text].flat().filter(Boolean);
+  if (texts.length < 2) return texts[0];
+  const index = id
+    ? [...String(id)].reduce((sum, char) => sum + char.codePointAt(0), 0)
+    : Math.floor(Math.random() * texts.length);
+  return texts[index % texts.length];
+}
+
 // A list of plain domains ("example.com, mysite.org") allows each domain
 // and its subdomains. As a regular expression, example.com also matched
 // example.com.evil.net and notexample.com. Any other value is a regular

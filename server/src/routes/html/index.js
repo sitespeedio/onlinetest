@@ -10,7 +10,8 @@ import { updateLabel } from '../../database/index.js';
 import { getText } from '../../util/text.js';
 import {
   getAllowedDomainList,
-  getLocationSettings
+  getLocationSettings,
+  getSupporterText
 } from '../../util/locations.js';
 
 import { validateURL } from '../../middleware/validateurl.js';
@@ -61,6 +62,7 @@ index.get('/', async function (request, response) {
       description: getText('index.pagedescription'),
       serverConfig: testRunners,
       getLocationSettings,
+      getSupporterText,
       getAllowedDomainList,
       testDomains: testDomain,
       nconf,
