@@ -2,6 +2,11 @@
 
 This changelog combines the server and testrunner changes. The changelog do [semantic versioning](https://semver.org).
 
+## 8.5.1 - 2026-12-29
+
+### Fixed
+* The supporter of a location shows only on the page of a running test, not on the start page. On the start page the text stood between the intro and the test form, where the user wants to start a test. On the page of a running test the user waits anyway. To name a sponsor on the start page, use `html.intro`. Update the server [#425](https://github.com/sitespeedio/onlinetest/pull/425).
+
 ## 8.5.0 - 2026-12-29
 
 ### Added
