@@ -2,6 +2,11 @@
 
 This changelog combines the server and testrunner changes. The changelog do [semantic versioning](https://semver.org).
 
+## 8.5.0 - 2026-12-29
+
+### Added
+* The text of a supporter in `locations` can be a list of texts. Before, a user who ran many tests saw the same text each time. Now each test shows one of the texts, and the page of the test keeps the same text while the test runs. The start page shows a random text from the list. A single text works as before. In `.env`, a list is a JSON array, for example `LOCATIONS_FRANKFURT_SUPPORTER_TEXT='["First text","Second text"]'`. Update the server [#424](https://github.com/sitespeedio/onlinetest/pull/424).
+
 ## 8.4.0 - 2026-12-28
 
 ### Added
