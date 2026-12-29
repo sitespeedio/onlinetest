@@ -32,6 +32,10 @@ services:
     # because Docker makes a folder when the file does not exist.
     volumes:
       - ./server.local.yaml:/usr/src/app/config/server.local.yaml:ro
+    # update.sh sets the checksum of server.local.yaml. A new checksum makes
+    # compose start a new server, which reads the changed file.
+    labels:
+      io.sitespeed.server-local-yaml: ${SERVER_LOCAL_YAML_CHECKSUM:-}
     networks:
       - skynet
     depends_on:
