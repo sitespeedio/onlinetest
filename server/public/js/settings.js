@@ -92,19 +92,15 @@
     });
   }
 
-  // Show the supporter of the chosen location, if it has one, and the
-  // sites that it can test
-  function showSupporter() {
-    document.querySelectorAll('[data-supporter-location]').forEach(function (el) {
-      el.hidden = el.dataset.supporterLocation !== locationEl.value;
-    });
+  // Show the sites that the chosen location can test
+  function showDomains() {
     document.querySelectorAll('[data-domains-location]').forEach(function (el) {
       el.hidden = el.dataset.domainsLocation !== locationEl.value;
     });
   }
 
   function applyLocation() {
-    showSupporter();
+    showDomains();
     var loc = byName[locationEl.value];
     if (!loc) return;
     refreshTestTypes(loc);
@@ -125,7 +121,7 @@
 
   locationEl.addEventListener('change', applyLocation);
   // The browser can keep the chosen location when the user goes back
-  showSupporter();
+  showDomains();
 
   var startLocation = byName[locationEl.value];
   if (startLocation) updateReplay(pickSetup(startLocation, testTypeEl.value));

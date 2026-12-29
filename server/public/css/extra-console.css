@@ -1725,7 +1725,7 @@ p.has-background-white.has-text-black { color: var(--text-muted); }
 
 /* (logo theming is handled via --logo-bg / --logo-pad-* variables above) */
 
-/* The supporter of a location, on the start page and the running page */
+/* The supporter of a location, on the running page */
 .supporter {
   display: flex;
   align-items: center;

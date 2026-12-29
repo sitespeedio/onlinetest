@@ -40,8 +40,8 @@ validTestDomains: "^(?:[\\w-]+\\.)*wikipedia\\.org$"
 # supporter pays for:
 #   validTestDomains: the domains that the web GUI can test in this location
 #   maxQueueSize: the highest number of tests that can wait in its queue
-#   supporter: shown on the start page when a user chooses the location, and
-#     on the page of a running test. HTML is allowed in text. text can also
+#   supporter: shown on the page of a running test. HTML is allowed in
+#     text. text can also
 #     be a list: then each test shows one of the texts. Serve the logo
 #     from your own server, for example from html.extras, so that the
 #     browsers of your users do not ask the supporter for it.
