@@ -374,6 +374,13 @@ if [ "$MODE" = "server" ]; then
   fi
 fi
 
+# The server reads server.local.yaml only when it starts, and compose does
+# not see a change in a mounted file
+if [ -e server.local.yaml ]; then
+  SERVER_LOCAL_YAML_CHECKSUM="$(cksum < server.local.yaml | cut -d' ' -f1)"
+  export SERVER_LOCAL_YAML_CHECKSUM
+fi
+
 echo ">> Restarting services…"
 docker compose "${COMPOSE_FILES[@]}" up -d --remove-orphans ${UP_OPTIONS[@]+"${UP_OPTIONS[@]}"}
 
