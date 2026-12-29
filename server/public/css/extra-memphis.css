@@ -1946,7 +1946,7 @@ kbd {
   white-space: nowrap;
 }
 
-/* The supporter of a location, on the start page and the running page */
+/* The supporter of a location, on the running page */
 .supporter {
   display: flex;
   align-items: center;

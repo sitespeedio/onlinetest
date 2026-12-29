@@ -29,14 +29,15 @@ export function getLocationSettings(location) {
 /**
  * The text of a supporter. With a list of texts, the page of a test always
  * gets the same text from its id, because the page loads again while the
- * test runs. Without an id, the text is random.
+ * test runs.
  */
 export function getSupporterText(supporter, id) {
   const texts = [supporter?.text].flat().filter(Boolean);
   if (texts.length < 2) return texts[0];
-  const index = id
-    ? [...String(id)].reduce((sum, char) => sum + char.codePointAt(0), 0)
-    : Math.floor(Math.random() * texts.length);
+  const index = [...String(id)].reduce(
+    (sum, char) => sum + char.codePointAt(0),
+    0
+  );
   return texts[index % texts.length];
 }
 
