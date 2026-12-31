@@ -47,7 +47,7 @@
   "index.tab.scripting.scriptname": "Name of your script, the name needs to match regex [-a-zA-Z0-9\\._-]",
   "index.tab.scripting.recommendation": "Autocomplete/code completion works best in Visual Studio Code",
   "index.tab.scripting.documentation": "documentation",
-  "index.tab.scripting.disabled": "Scripting is turned off on this server. With a script you can test a user journey, for example log in and then measure a page. Run onlinetest on your own server and you can turn it on.",
+  "index.tab.scripting.disabled": "Scripting is turned off on this server, because a script runs code on the test machine. With a script you test a user journey, not only one URL: log in and measure the pages behind the login, put a product in the shopping cart and measure the checkout, measure many pages in one test, or click, type and scroll and measure what happens after. It also measures a single-page app when the user navigates in it, and you can add your own metrics. Run onlinetest on your own server and you can turn it on.",
   "index.waitingtestrunners": "Waiting for test runners to come online.",
   "index.refresh": "Refresh",
   "index.waitingtorunnext": "Waiting to run next.",
