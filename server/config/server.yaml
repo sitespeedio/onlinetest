@@ -165,6 +165,9 @@ html:
   # recording of the page. Only testrunners that use Docker (and Android
   # phones) can replay; the tab says so for other testrunners.
   useWebPageReplay: true
+  # Show the Cookie banner choice, where a user can let the test accept or
+  # reject the cookie consent before it measures the page
+  useConsent: true
   # A text under the logo on the start page, for example what this server
   # can test. HTML is allowed, for example a link.
   intro:
