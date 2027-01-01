@@ -1,0 +1,108 @@
+publiccodeYmlVersion: "0.5.0"
+
+name: onlinetest
+url: "https://github.com/sitespeedio/onlinetest"
+landingURL: "https://www.sitespeed.io/documentation/onlinetest/"
+softwareVersion: "8.5.1"
+releaseDate: "2026-12-29"
+
+logo: server/public/img/logo.svg
+
+platforms:
+  - linux
+  - mac
+  - web
+
+categories:
+  - it-development
+  - data-analytics
+
+developmentStatus: stable
+softwareType: standalone/web
+
+dependsOn:
+  open:
+    - name: sitespeed.io
+    - name: Redis
+    - name: PostgreSQL
+    - name: SeaweedFS
+    - name: Docker
+
+description:
+  en:
+    localisedName: onlinetest
+    genericName: Web performance test server
+    shortDescription: >-
+      Self-hosted web GUI and API that send sitespeed.io tests to your
+      own test machines and keep the results and the test history.
+    longDescription: >
+      onlinetest is a self-hosted web GUI and REST API that run
+      sitespeed.io tests on your own test machines. A user adds a test
+      in the browser or from the sitespeed.io command line, follows it
+      while it runs, and gets the full sitespeed.io result page: Core
+      Web Vitals, a video of the page load, visual metrics, the HAR
+      waterfall and the Coach advice for performance, best practice and
+      privacy.
+
+
+      The server sends each test to one or more testrunners through
+      Redis. The testrunners run the tests in the sitespeed.io Docker
+      image, in Chrome, Firefox and Edge, on desktop, as an emulated
+      phone or on Android phones, with different connectivity.
+      PostgreSQL keeps the test history, so users can search all tests
+      and compare two of them, and the result pages go to an S3
+      compatible storage (SeaweedFS by default).
+
+
+      Organisations can run it for their teams without giving each
+      person command line access. The administrator limits which sites
+      the web GUI can test, gives each API user a key of their own, and
+      monitors the server and the testrunners with Prometheus and
+      Grafana. Tests and results stay on the organisation's own
+      machines.
+
+
+      The project is free software, developed and maintained from
+      Sweden, inside the European Union, by the sitespeed.io
+      contributors. It ships as Docker images for the server and the
+      testrunner, with a script that installs and updates a server with
+      HTTPS, and as npm packages.
+    documentation: "https://www.sitespeed.io/documentation/onlinetest/"
+    apiDocumentation: "https://www.sitespeed.io/documentation/onlinetest/#using-the-api"
+    features:
+      - Web GUI and REST API to run sitespeed.io tests
+      - Testrunners in many locations
+      - Chrome, Firefox and Edge on desktop, emulated mobile and Android phones
+      - Search and compare the test history
+      - Cookie consent choice for the first or the returning visit
+      - Test against a WebPageReplay recording for stable metrics
+      - Limit which sites users can test, and API keys per user
+      - Prometheus metrics and Grafana dashboard
+      - Multi-architecture Docker images (amd64, arm64)
+
+legal:
+  license: AGPL-3.0-only
+  mainCopyrightOwner: sitespeed.io contributors
+  repoOwner: sitespeed.io
+
+maintenance:
+  type: community
+  contacts:
+    - name: Peter Hedenskog
+      email: peter@soulgalore.com
+      affiliation: sitespeed.io
+
+localisation:
+  localisationReady: true
+  availableLanguages:
+    - en
+    - ar
+    - bn
+    - de
+    - es
+    - fr
+    - hi
+    - pt
+    - ru
+    - ur
+    - zh-CN
