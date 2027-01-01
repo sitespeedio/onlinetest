@@ -31,8 +31,6 @@ if [ "$CURRENT_BRANCH" != "main" ]; then
   exit 1
 fi
 
-npm whoami >/dev/null
-
 # The compose files pull the images of one major version, so each update
 # gets the newest release of that major. Set it to the major version of this
 # release, also in .env.example. Pre-releases keep the current version.
@@ -51,19 +49,25 @@ if [[ "$VERSION" != *-* ]]; then
   done
 fi
 
+# The tag starts .github/workflows/publish-npm-release.yml, which publishes
+# the packages with provenance
 echo "Releasing server version $VERSION"
 cd "${ROOT_DIR}/server"
 npm version "$VERSION" --no-git-tag-version
-npm publish
 
 echo "Releasing testrunner version $VERSION"
 cd "${ROOT_DIR}/testrunner"
 npm version "$VERSION" --no-git-tag-version
-npm publish
 
 cd "${ROOT_DIR}"
 
-git add server/package.json server/package-lock.json testrunner/package.json testrunner/package-lock.json .env.example "${COMPOSE_FILES[@]}"
+sed -i.bak \
+  -e "s/^softwareVersion: .*/softwareVersion: \"${VERSION}\"/" \
+  -e "s/^releaseDate: .*/releaseDate: \"$(date -u +%Y-%m-%d)\"/" \
+  publiccode.yml
+rm publiccode.yml.bak
+
+git add server/package.json server/package-lock.json testrunner/package.json testrunner/package-lock.json .env.example publiccode.yml "${COMPOSE_FILES[@]}"
 git commit -m "Release v$VERSION"
 git push
 
