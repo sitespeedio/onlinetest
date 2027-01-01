@@ -2,10 +2,21 @@
 
 This changelog combines the server and testrunner changes. The changelog do [semantic versioning](https://semver.org).
 
+## 8.6.0 - 2027-01-01
+
+### Added
+* The start page has a checkbox *The site is under EU law*. The coach then warns when a US company handles the traffic to the site, and when the test leaves the cookie banner, it checks the trackers that run before the user makes a choice. Update the server. The testrunner needs sitespeed.io 44.12.0 or later [#430](https://github.com/sitespeedio/onlinetest/pull/430).
+* Hide the *Cookie banner* choice with `html.useConsent: false` (`HTML_USECONSENT=false` in `.env`). Then all tests from the web GUI test the first visit, and the server ignores a consent that is sent anyway. Update the server [#430](https://github.com/sitespeedio/onlinetest/pull/430).
+* The Docker images of the server and the testrunner have a SLSA provenance and an SBOM, which Docker Hub shows as the security metadata, and they are signed with cosign. The npm packages are published from GitHub Actions with a provenance attestation. The repository also has a `publiccode.yml` that describes onlinetest for public organisations [#431](https://github.com/sitespeedio/onlinetest/pull/431).
+
+### Fixed
+* `update.sh` restarts the server when `server.local.yaml` has changed. Before, the server kept the old settings until the image or `.env` changed, because it reads the file only when it starts. Run `update.sh` again after you change the file [#427](https://github.com/sitespeedio/onlinetest/pull/427).
+* The Scripting tab explains what a script can do, and why it is turned off, when the server does not allow scripting tests. Update the server [#428](https://github.com/sitespeedio/onlinetest/pull/428).
+
 ## 8.5.1 - 2026-12-29
 
 ### Fixed
-* The supporter of a location shows only on the page of a running test, not on the start page. On the start page the text stood between the intro and the test form, where the user wants to start a test. On the page of a running test the user waits anyway. To name a sponsor on the start page, use `html.intro`. Update the server [#425](https://github.com/sitespeedio/onlinetest/pull/425).
+* The supporter of a location shows only on the page of a running test, not on the start page. On the start page the text stood between the intro and the test form, where the user wants to start a test. On the page of a running test the user waits anyway. To name a sponsor on the start page, use `html.intro`. Update the server [#426](https://github.com/sitespeedio/onlinetest/pull/426).
 
 ## 8.5.0 - 2026-12-29
 
