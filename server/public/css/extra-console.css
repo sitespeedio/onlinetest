@@ -1836,6 +1836,7 @@ p.has-background-white.has-text-black { color: var(--text-muted); }
 /* The Replay switch sits in the top card, next to Analyze */
 .replay-switch { display: flex; align-items: flex-start; gap: 10px; }
 .replay-switch input[type="checkbox"] { margin-top: 4px; flex-shrink: 0; }
+.eu-switch { margin-top: 12px; }
 /* Search: light chips that do not compete with the Search button */
 .button.search-chip {
   padding: 6px 14px;

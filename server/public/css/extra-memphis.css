@@ -2052,6 +2052,7 @@ kbd {
 .replay-switch input[type="checkbox"] { width: 24px; height: 24px; margin-top: 2px; flex-shrink: 0; }
 .replay-switch .checkbox-text { display: flex; flex-direction: column; gap: 4px; }
 .replay-switch label { font-weight: 700; color: var(--ink); }
+.eu-switch { margin-top: 12px; }
 /* Search: smaller chips that do not compete with the Search button */
 .button.search-chip {
   padding: 6px 14px;
