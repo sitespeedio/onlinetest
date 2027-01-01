@@ -197,6 +197,7 @@ export async function addTest(request) {
     crux,
     cruxKey,
     consent,
+    eu,
     lighthouse: useLighthouse
   } = request.body;
 
@@ -222,7 +223,8 @@ export async function addTest(request) {
     crux: crux ? { key: cruxKey || undefined, enable: true } : undefined,
     lighthouse: useLighthouse ? { enable: true } : undefined,
     webpagereplay: getReplay(request.body),
-    android: testType === 'android'
+    android: testType === 'android',
+    eu: eu ? true : undefined
   };
 
   if (testType === 'emulatedMobile') {
@@ -231,7 +233,10 @@ export async function addTest(request) {
 
   // Browsertime loads the page, accepts or rejects the cookie banner, and
   // then tests the page with the consent
-  if (consent === 'accept' || consent === 'reject') {
+  if (
+    nconf.get('html:useConsent') !== false &&
+    (consent === 'accept' || consent === 'reject')
+  ) {
     userConfig.browsertime.consent = consent;
   }
 
