@@ -3,8 +3,8 @@ publiccodeYmlVersion: "0.5.0"
 name: onlinetest
 url: "https://github.com/sitespeedio/onlinetest"
 landingURL: "https://www.sitespeed.io/documentation/onlinetest/"
-softwareVersion: "8.6.0"
-releaseDate: "2027-01-01"
+softwareVersion: "8.6.1"
+releaseDate: "2027-01-02"
 
 logo: server/public/img/logo.svg
 
