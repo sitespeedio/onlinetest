@@ -22,8 +22,5 @@ block content
       if domainRequestUrl
         p.has-text-centered.mb-4
           a(href=domainRequestUrl rel='noopener') #{getText('error.domainrequest', notAllowedDomain)}
-      if signOut
-        p.has-text-centered.mb-4
-          a(href='/oauth2/sign_out?rd=/') #{getText('navigationbar.signout')}
       p.has-text-centered
         a.button.is-primary.is-medium(href='/') #{getText('index.button.backtostart')}

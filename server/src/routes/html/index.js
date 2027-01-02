@@ -37,6 +37,7 @@ index.get('/signin/', function (request, response) {
     description: getText('signin.pagetitle'),
     github,
     minDays: github ? getMinAccountAgeDays() : 0,
+    expired: request.query.expired === '1',
     nconf,
     getText
   });
@@ -111,10 +112,14 @@ index.post(
       });
     }
     const userError = await checkSignedInUser(request);
+    // A new sign-in replaces the token that GitHub refused, and the start
+    // page sends the test again after it
+    if (isSignInExpired(userError)) {
+      return response.redirect(303, '/signin/?expired=1');
+    }
     if (userError) {
       return response.render('error', {
         message: userError,
-        signOut: isSignInExpired(userError),
         nconf,
         getText
       });
@@ -131,6 +136,9 @@ index.post('/', async (request, response) => {
   // const { id } = request.body;
   try {
     const userError = await checkSignedInUser(request);
+    if (isSignInExpired(userError)) {
+      return response.redirect(303, '/signin/?expired=1');
+    }
     if (userError) {
       throw new Error(userError);
     }
@@ -139,7 +147,6 @@ index.post('/', async (request, response) => {
   } catch (error) {
     return response.render('error', {
       message: error,
-      signOut: isSignInExpired(error.message),
       nconf,
       getText
     });

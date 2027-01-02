@@ -6,6 +6,7 @@
   "signin.heading": "Sign in to run your test",
   "signin.text": "This server asks you to sign in before you add a test. When you have signed in, your test starts.",
   "signin.textgithub": "This server asks you to sign in with GitHub before you add a test. When you have signed in, your test starts. We save your GitHub user name with your tests.",
+  "signin.expired": "Your GitHub sign-in has expired. Sign in again to run your test.",
   "signin.accountage": "Your GitHub account must be at least %s days old.",
   "signin.button": "Sign in",
   "signin.buttongithub": "Sign in with GitHub",
