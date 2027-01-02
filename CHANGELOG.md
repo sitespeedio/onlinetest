@@ -2,6 +2,11 @@
 
 This changelog combines the server and testrunner changes. The changelog do [semantic versioning](https://semver.org).
 
+## 8.6.1 - 2027-01-02
+
+### Fixed
+* The checkbox *The site is under EU law* is under the *Cookie banner* choice, in the same box, without the long hint. On a row of its own it took attention from the main settings and looked unrelated to the consent. Update the server [#432](https://github.com/sitespeedio/onlinetest/pull/432).
+
 ## 8.6.0 - 2027-01-01
 
 ### Added
