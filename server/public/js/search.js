@@ -65,6 +65,13 @@ function reRunTest(id, url, label) {
   document.getElementById("modalClose").onclick = closeRerunModal;
   document.getElementById("confirmRerun").onclick = function (e) {
     e.preventDefault();
+    // A re-run can go to the sign-in first. Then the start page must not
+    // send an older test from this tab again (signin-resume.js)
+    try {
+      sessionStorage.removeItem("onlinetest-pending-test");
+    } catch {
+      // Without session storage, nothing is saved
+    }
     document.getElementById("rerunForm").submit();
   };
   // The server can turn off the button with allowLabelEdit: false

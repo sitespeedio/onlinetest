@@ -7,7 +7,10 @@ block content
         .level-item.has-text-centered
           img(src=nconf.get('html:logo:path') + '?v=' + assetVersion width=nconf.get('html:logo:width') alt=nconf.get('html:logo:alt'))
       h1.title.has-text-centered #{getText('signin.heading')}
-      p.start-intro #{getText(github ? 'signin.textgithub' : 'signin.text')}
+      if expired
+        p.start-intro #{getText('signin.expired')}
+      else
+        p.start-intro #{getText(github ? 'signin.textgithub' : 'signin.text')}
       if minDays > 0
         p.start-intro #{getText('signin.accountage', minDays)}
       p.has-text-centered.mt-5
