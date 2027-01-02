@@ -2,6 +2,11 @@
 
 This changelog combines the server and testrunner changes. The changelog do [semantic versioning](https://semver.org).
 
+## 8.6.2 - 2027-01-02
+
+### Fixed
+* When GitHub refuses the token of a signed-in user, for example after many sign-ins with the same app, the user goes to the sign-in page with a short text instead of an error page. One click gives a new token and the test starts, without a sign-out first. Update the server [#433](https://github.com/sitespeedio/onlinetest/pull/433).
+
 ## 8.6.1 - 2027-01-02
 
 ### Fixed
